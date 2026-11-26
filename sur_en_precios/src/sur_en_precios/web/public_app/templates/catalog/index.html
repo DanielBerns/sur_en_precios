@@ -62,18 +62,10 @@
                         <!-- Multi-Brand Filter -->
                         <div class="search-field filter-field-wide">
                             <label for="brand_token_input" class="search-field-label">{{ _('Marcas (puede combinar varias)') }}</label>
-                            <div class="brand-chips-wrap" id="selected_brands_container">
-                                {% for b in params.brands %}
-                                <span class="brand-chip" data-brand="{{ b }}">
-                                    <input type="hidden" name="brand" value="{{ b }}">
-                                    <span>{{ b }}</span>
-                                    <button type="button" class="chip-remove-btn" data-remove-brand="{{ b }}" aria-label="{{ _('Quitar marca') }} {{ b }}">&times;</button>
-                                </span>
-                                {% endfor %}
-                            </div>
+                            <div class="brand-chips-wrap" id="selected_brands_container">{%- for b in params.brands -%}<span class="brand-chip" data-brand="{{ b }}"><input type="hidden" name="brand" value="{{ b }}"><span>{{ b }}</span><button type="button" class="chip-remove-btn" data-remove-brand="{{ b }}" aria-label="{{ _('Quitar marca') }} {{ b }}">&times;</button></span>{%- endfor -%}</div>
                             <div class="brand-input-row">
                                 <input type="text" id="brand_token_input" name="brands" list="brand_suggestions_datalist" placeholder="{{ _('Ej: Natura, Cocinero, Best') }}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">
-                                <button type="button" id="btn_add_brand" class="btn btn-sm btn-secondary">+ {{ _('Agregar') }}</button>
+                                <button type="button" id="btn_add_brand" class="btn btn-sm btn-secondary brand-add-btn">+ {{ _('Agregar') }}</button>
                             </div>
                             <datalist id="brand_suggestions_datalist">
                                 {% for f in facets.brands %}
@@ -116,41 +108,6 @@
                             </select>
                         </div>
 
-                        <!-- Monetary Price Range -->
-                        <fieldset class="filter-fieldset">
-                            <legend class="search-field-label">{{ _('Rango de precios (ARS)') }}</legend>
-                            <div class="range-pair">
-                                <div class="range-pair-item">
-                                    <label for="search_min_price" class="visually-hidden">{{ _('Precio mínimo (ARS)') }}</label>
-                                    <input type="text" id="search_min_price" name="min_price" value="{{ params.min_price if params.min_price is not none else '' }}" inputmode="numeric" pattern="[0-9.]*" placeholder="{{ _('Mín. $') }}" autocomplete="off">
-                                </div>
-                                <span class="range-sep" aria-hidden="true">–</span>
-                                <div class="range-pair-item">
-                                    <label for="search_max_price" class="visually-hidden">{{ _('Precio máximo (ARS)') }}</label>
-                                    <input type="text" id="search_max_price" name="max_price" value="{{ params.max_price if params.max_price is not none else '' }}" inputmode="numeric" pattern="[0-9.]*" placeholder="{{ _('Máx. $') }}" autocomplete="off">
-                                </div>
-                            </div>
-                        </fieldset>
-
-                        <!-- Date Window Range -->
-                        <fieldset class="filter-fieldset">
-                            <legend class="search-field-label">{{ _('Ventana de fechas') }}</legend>
-                            <div class="range-pair">
-                                <div class="range-pair-item">
-                                    <label for="search_date_from" class="visually-hidden">{{ _('Fecha desde') }}</label>
-                                    <input type="date" id="search_date_from" name="date_from" value="{{ params.date_from.isoformat() if params.date_from else '' }}"{% if available_date_min %} min="{{ available_date_min.isoformat() }}"{% endif %}{% if available_date_max %} max="{{ available_date_max.isoformat() }}"{% endif %}>
-                                </div>
-                                <span class="range-sep" aria-hidden="true">–</span>
-                                <div class="range-pair-item">
-                                    <label for="search_date_to" class="visually-hidden">{{ _('Fecha hasta') }}</label>
-                                    <input type="date" id="search_date_to" name="date_to" value="{{ params.date_to.isoformat() if params.date_to else '' }}"{% if available_date_min %} min="{{ available_date_min.isoformat() }}"{% endif %}{% if available_date_max %} max="{{ available_date_max.isoformat() }}"{% endif %}>
-                                </div>
-                            </div>
-                            {% if available_date_min and available_date_max %}
-                            <span class="field-hint">{{ _('Disponible: %(dmin)s a %(dmax)s', dmin=available_date_min.isoformat(), dmax=available_date_max.isoformat()) }}</span>
-                            {% endif %}
-                        </fieldset>
-
                         <!-- Supermarket Chain -->
                         <div class="search-field">
                             <label for="search_chain" class="search-field-label">{{ _('Cadena / Comercio') }}</label>
@@ -172,6 +129,41 @@
                                 {% endfor %}
                             </select>
                         </div>
+
+                        <!-- Monetary Price Range -->
+                        <fieldset class="filter-fieldset">
+                            <legend class="search-field-label">{{ _('Rango de precios (ARS)') }}</legend>
+                            <div class="range-pair">
+                                <div class="range-pair-item">
+                                    <label for="search_min_price" class="visually-hidden">{{ _('Precio mínimo (ARS)') }}</label>
+                                    <input type="text" id="search_min_price" name="min_price" value="{{ params.min_price if params.min_price is not none else '' }}" inputmode="numeric" pattern="[0-9.]*" placeholder="{{ _('Mín. $') }}" autocomplete="off">
+                                </div>
+                                <span class="range-sep" aria-hidden="true">–</span>
+                                <div class="range-pair-item">
+                                    <label for="search_max_price" class="visually-hidden">{{ _('Precio máximo (ARS)') }}</label>
+                                    <input type="text" id="search_max_price" name="max_price" value="{{ params.max_price if params.max_price is not none else '' }}" inputmode="numeric" pattern="[0-9.]*" placeholder="{{ _('Máx. $') }}" autocomplete="off">
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <!-- Date Window Range -->
+                        <fieldset class="filter-fieldset filter-field-wide">
+                            <legend class="search-field-label">{{ _('Ventana de fechas') }}</legend>
+                            <div class="range-pair range-pair-dates">
+                                <div class="range-pair-item">
+                                    <label for="search_date_from" class="visually-hidden">{{ _('Fecha desde') }}</label>
+                                    <input type="date" id="search_date_from" name="date_from" value="{{ params.date_from.isoformat() if params.date_from else '' }}"{% if available_date_min %} min="{{ available_date_min.isoformat() }}"{% endif %}{% if available_date_max %} max="{{ available_date_max.isoformat() }}"{% endif %}>
+                                </div>
+                                <span class="range-sep" aria-hidden="true">–</span>
+                                <div class="range-pair-item">
+                                    <label for="search_date_to" class="visually-hidden">{{ _('Fecha hasta') }}</label>
+                                    <input type="date" id="search_date_to" name="date_to" value="{{ params.date_to.isoformat() if params.date_to else '' }}"{% if available_date_min %} min="{{ available_date_min.isoformat() }}"{% endif %}{% if available_date_max %} max="{{ available_date_max.isoformat() }}"{% endif %}>
+                                </div>
+                            </div>
+                            {% if available_date_min and available_date_max %}
+                            <span class="field-hint">{{ _('Disponible: %(dmin)s a %(dmax)s', dmin=available_date_min.isoformat(), dmax=available_date_max.isoformat()) }}</span>
+                            {% endif %}
+                        </fieldset>
 
                         <!-- Sort Order -->
                         <div class="search-field">

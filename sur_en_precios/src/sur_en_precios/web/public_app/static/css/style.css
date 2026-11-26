@@ -1060,7 +1060,7 @@
 
   .filter-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-md);
     align-items: start;
   }
@@ -1069,30 +1069,69 @@
     grid-column: span 2;
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 960px) {
+    .filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .filter-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .filter-field-wide {
       grid-column: span 1;
     }
+  }
+
+  .filter-grid :where(input[type="text"], input[type="date"], select) {
+    height: var(--control-min-height);
+    min-width: 0;
+  }
+
+  .filter-grid input[type="date"] {
+    padding-block: var(--space-xs);
+    padding-inline: var(--space-xs);
   }
 
   .filter-fieldset {
     border: 0;
     padding: 0;
     margin: 0;
+    min-inline-size: 0;
+    width: 100%;
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
+  }
+
+  .filter-fieldset > legend {
+    padding: 0;
+    margin-block-end: 0.3rem;
   }
 
   .range-pair {
     display: flex;
     align-items: center;
     gap: var(--space-xs);
+    min-width: 0;
   }
 
   .range-pair-item {
     flex: 1 1 0;
     min-width: 0;
+  }
+
+  @media (max-width: 480px) {
+    .range-pair-dates {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .range-pair-dates .range-sep {
+      display: none;
+    }
   }
 
   .range-sep {
@@ -1138,11 +1177,21 @@
     display: flex;
     gap: var(--space-xs);
     align-items: stretch;
+    min-width: 0;
   }
 
   .brand-input-row input[type="text"] {
     flex: 1 1 auto;
     min-width: 0;
+  }
+
+  .brand-add-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: var(--control-min-height);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   /* Active Filter Chips & Disjunctive Facets */
@@ -1263,7 +1312,7 @@
 
   .editor-filter-pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-xs);
   }
 
