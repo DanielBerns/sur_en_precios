@@ -122,7 +122,7 @@
             <!-- Panel 1: Text Search -->
             <div id="panel_text_search">
                 <p class="section-hint-flush">
-                    {{ _('Busca por descripción, marca o código EAN. Puedes elegir búsqueda aproximada o exacta.') }}
+                    {{ _('Busca por descripción, marcas, exclusiones o rango de precios. Por defecto muestra solo artículos con precios activos.') }}
                 </p>
 
                 <div class="mode-selector">
@@ -136,21 +136,74 @@
                     </label>
                 </div>
 
-                <div class="form-group editor-city-group">
-                    <label for="search_city" class="search-field-label editor-city-label">{{ _('Ciudad') }}</label>
-                    <select id="search_city">
-                        <option value="">{{ _('Todas las ciudades') }}</option>
-                        {% for c in cities %}
-                        <option value="{{ c }}">{{ c }}</option>
-                        {% endfor %}
-                    </select>
+                <div class="editor-filter-pair">
+                    <div class="form-group editor-city-group">
+                        <label for="search_city" class="search-field-label editor-city-label">{{ _('Ciudad') }}</label>
+                        <select id="search_city">
+                            <option value="">{{ _('Todas las ciudades') }}</option>
+                            {% for c in cities %}
+                            <option value="{{ c }}">{{ c }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group editor-city-group">
+                        <label for="editor_window_days" class="search-field-label editor-city-label">{{ _('Ventana') }}</label>
+                        <select id="editor_window_days">
+                            <option value="">{{ _('Todos con precio') }}</option>
+                            <option value="1">{{ _('Último día') }}</option>
+                            <option value="3">{{ _('Últimos 3 días') }}</option>
+                            <option value="7">{{ _('Últimos 7 días') }}</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div class="editor-search-row">
                     <label for="search_input" class="visually-hidden">{{ _('Buscar producto') }}</label>
-                    <input type="search" id="search_input" placeholder="{{ _('Buscar producto (ej. leche, arroz, quilmes)...') }}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();searchArticles();}">
+                    <input type="search" id="search_input" placeholder="{{ _('Descripción o EAN (ej. aceite, leche)...') }}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search" onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();searchArticles();}">
                     <button type="button" onclick="searchArticles()" class="btn">{{ _('Buscar') }}</button>
                 </div>
+
+                <details class="advanced-filters editor-advanced-filters">
+                    <summary class="advanced-filters-summary">{{ _('Filtros múltiples (marcas, exclusiones, precios)') }}</summary>
+                    <div class="advanced-filters-body editor-advanced-body">
+                        <div class="search-field">
+                            <label for="editor_brands_input" class="search-field-label">{{ _('Marcas (separadas por coma)') }}</label>
+                            <input type="text" id="editor_brands_input" placeholder="{{ _('Ej: Natura, Cocinero, Best') }}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();searchArticles();}">
+                        </div>
+                        <div class="search-field">
+                            <label for="editor_exclude_input" class="search-field-label">{{ _('Excluir palabras (coma)') }}</label>
+                            <input type="text" id="editor_exclude_input" placeholder="{{ _('Ej: auto, motor, 20w, aerosol') }}" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" onkeydown="if(event.key==='Enter' && !event.isComposing){event.preventDefault();searchArticles();}">
+                        </div>
+                        <div class="editor-filter-pair">
+                            <div class="search-field">
+                                <label for="editor_min_price" class="search-field-label">{{ _('Precio mín. ($)') }}</label>
+                                <input type="text" id="editor_min_price" inputmode="numeric" pattern="[0-9.]*" placeholder="0" autocomplete="off">
+                            </div>
+                            <div class="search-field">
+                                <label for="editor_max_price" class="search-field-label">{{ _('Precio máx. ($)') }}</label>
+                                <input type="text" id="editor_max_price" inputmode="numeric" pattern="[0-9.]*" placeholder="{{ _('Sin límite') }}" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="editor-filter-pair">
+                            <div class="search-field">
+                                <label for="editor_sort" class="search-field-label">{{ _('Ordenar') }}</label>
+                                <select id="editor_sort">
+                                    <option value="relevance">{{ _('Relevancia') }}</option>
+                                    <option value="price_asc">{{ _('Menor precio') }}</option>
+                                    <option value="price_desc">{{ _('Mayor precio') }}</option>
+                                    <option value="stores_desc">{{ _('Más sucursales') }}</option>
+                                    <option value="name_asc">{{ _('Nombre (A-Z)') }}</option>
+                                </select>
+                            </div>
+                            <div class="search-priced-toggle editor-priced-toggle">
+                                <input type="checkbox" id="editor_include_unpriced" value="1">
+                                <label for="editor_include_unpriced">{{ _('Incluir sin precio') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <div id="editor_brand_facets" class="facet-strip editor-facet-strip" hidden></div>
             </div>
 
             <!-- Panel 2: Two-Level Category Browser -->
@@ -179,7 +232,7 @@
 
             <!-- Results Bar -->
             <div id="search_actions_bar" class="editor-results-bar">
-                <span id="search_results_count" class="section-hint"></span>
+                <span id="search_results_count" class="section-hint" role="status" aria-live="polite"></span>
                 <button type="button" id="btn_add_all_found" class="btn btn-sm btn-secondary" onclick="addAllFoundArticles()" disabled>
                     + {{ _('Agregar todos los artículos encontrados') }}
                 </button>
@@ -453,6 +506,30 @@
             infoDiv.appendChild(titleDiv);
             infoDiv.appendChild(subDiv);
 
+            const priceDiv = document.createElement('div');
+            priceDiv.className = 'result-card-price';
+            if (item.min_price !== null && item.min_price !== undefined) {
+                const rangeText = item.max_price && item.max_price !== item.min_price
+                    ? `${formatCurrency(item.min_price)} – ${formatCurrency(item.max_price)}`
+                    : formatCurrency(item.min_price);
+                const priceSpan = document.createElement('strong');
+                priceSpan.className = 'price-min';
+                priceSpan.textContent = rangeText;
+                priceDiv.appendChild(priceSpan);
+                if (item.stores_count) {
+                    const storesSpan = document.createElement('small');
+                    storesSpan.className = 'item-meta';
+                    storesSpan.textContent = ` · ${item.stores_count} suc.`;
+                    priceDiv.appendChild(storesSpan);
+                }
+            } else {
+                const noPriceBadge = document.createElement('span');
+                noPriceBadge.className = 'badge badge-unpriced';
+                noPriceBadge.textContent = 'Sin precio';
+                priceDiv.appendChild(noPriceBadge);
+            }
+            infoDiv.appendChild(priceDiv);
+
             const btnDiv = document.createElement('div');
             const addBtn = document.createElement('button');
             addBtn.type = 'button';
@@ -503,14 +580,80 @@
         }
     }
 
+    function parseEditorBrands() {
+        const el = document.getElementById('editor_brands_input');
+        if (!el) return [];
+        return el.value.split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function toggleEditorBrand(brandName) {
+        const el = document.getElementById('editor_brands_input');
+        if (!el) return;
+        const current = parseEditorBrands();
+        const low = brandName.toLowerCase();
+        const idx = current.findIndex(b => b.toLowerCase() === low);
+        if (idx >= 0) {
+            current.splice(idx, 1);
+        } else {
+            current.push(brandName);
+        }
+        el.value = current.join(', ');
+        searchArticles(1);
+    }
+
+    function renderEditorBrandFacets(facets) {
+        const strip = document.getElementById('editor_brand_facets');
+        if (!strip) return;
+        if (!facets || !facets.brands || facets.brands.length === 0) {
+            strip.innerHTML = '';
+            strip.hidden = true;
+            return;
+        }
+        const activeLower = new Set(parseEditorBrands().map(b => b.toLowerCase()));
+        strip.innerHTML = '';
+        const label = document.createElement('span');
+        label.className = 'facet-strip-label';
+        label.textContent = 'Marcas:';
+        strip.appendChild(label);
+
+        facets.brands.slice(0, 10).forEach(f => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isSelected = activeLower.has(f.value.toLowerCase());
+            btn.className = isSelected ? 'facet-pill facet-pill-active' : 'facet-pill';
+            btn.textContent = isSelected
+                ? `${f.label} (${f.count}) ×`
+                : `+ ${f.label} (${f.count})`;
+            btn.addEventListener('click', () => toggleEditorBrand(f.value));
+            strip.appendChild(btn);
+        });
+        strip.hidden = false;
+    }
+
     function searchArticles(page = 1) {
         const q = document.getElementById('search_input').value.trim();
-        if (!q) return;
+        const brands = parseEditorBrands();
+        const excludeEl = document.getElementById('editor_exclude_input');
+        const exclude = excludeEl ? excludeEl.value.trim() : '';
+        const minPriceEl = document.getElementById('editor_min_price');
+        const maxPriceEl = document.getElementById('editor_max_price');
+        const minPrice = minPriceEl ? minPriceEl.value.trim() : '';
+        const maxPrice = maxPriceEl ? maxPriceEl.value.trim() : '';
+        const windowEl = document.getElementById('editor_window_days');
+        const windowDays = windowEl ? windowEl.value.trim() : '';
+        const includeUnpricedEl = document.getElementById('editor_include_unpriced');
+        const includeUnpriced = includeUnpricedEl && includeUnpricedEl.checked;
+        const sortEl = document.getElementById('editor_sort');
+        const sortVal = sortEl ? sortEl.value : 'relevance';
+        const cityEl = document.getElementById('search_city');
+        const city = cityEl ? cityEl.value.trim() : '';
+
+        if (!q && brands.length === 0 && !exclude && !minPrice && !maxPrice && !windowDays && !city) {
+            return;
+        }
 
         currentSearchPage = page;
         const mode = document.getElementById('mode_exact').checked ? 'exact' : 'fuzzy';
-        const cityEl = document.getElementById('search_city');
-        const city = cityEl ? cityEl.value.trim() : '';
         const container = document.getElementById('search_results_container');
         const btnAll = document.getElementById('btn_add_all_found');
         const countSpan = document.getElementById('search_results_count');
@@ -527,10 +670,30 @@
 
         container.innerHTML = '<div class="status-message status-message-loading">Buscando productos...</div>';
 
-        const cityParam = city ? '&city=' + encodeURIComponent(city) : '';
-        fetch('{{ url_for("api.api_search_articles") }}?q=' + encodeURIComponent(q) + '&mode=' + mode + cityParam + '&page=' + page + '&per_page=20&paginated=1')
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        params.set('mode', mode);
+        if (city) params.set('city', city);
+        brands.forEach(b => params.append('brand', b));
+        if (exclude) params.set('exclude', exclude);
+        if (minPrice) params.set('min_price', minPrice);
+        if (maxPrice) params.set('max_price', maxPrice);
+        if (windowDays) params.set('window_days', windowDays);
+        if (includeUnpriced) params.set('include_unpriced', '1');
+        if (sortVal && sortVal !== 'relevance') params.set('sort', sortVal);
+        params.set('page', String(page));
+        params.set('per_page', '20');
+        params.set('paginated', '1');
+        params.set('include_facets', '1');
+
+        fetch('{{ url_for("api.api_search_articles") }}?' + params.toString())
             .then(r => r.json())
             .then(data => {
+                if (data && data.error) {
+                    container.innerHTML = `<div class="status-message status-message-error">${escapeHtml(data.error)}</div>`;
+                    return;
+                }
+                renderEditorBrandFacets(data ? data.facets : null);
                 renderArticleResults(data, city);
             })
             .catch(err => {

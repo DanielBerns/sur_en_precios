@@ -439,6 +439,7 @@ class DailyPrice(PublicBase):
     """Daily observed price for an article at a specific point of sale."""
 
     __tablename__ = "daily_prices"
+    __table_args__ = (Index("ix_daily_prices_ean_date_price", "ean", "date", "price"),)
 
     date: Mapped[dt.date] = mapped_column(
         Date, primary_key=True, nullable=False, index=True

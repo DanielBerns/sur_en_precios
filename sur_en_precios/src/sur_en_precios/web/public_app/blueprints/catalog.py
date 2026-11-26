@@ -1,5 +1,7 @@
+import json
 import logging
-from typing import Literal
+from datetime import date
+from typing import Any
 
 from flask import (
     Blueprint,
@@ -16,7 +18,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import joinedload
 
 from sur_en_precios.domain.cleaner.text_utils import strip_accents
+from sur_en_precios.domain.models import ArticleSearchFacets, ArticleSearchHit
 from sur_en_precios.domain.models_public import Category
+from sur_en_precios.use_cases.search_articles import SearchArticlesUseCase
 from sur_en_precios.web.public_app.database import (
     get_catalog_repository,
     get_price_repository,
@@ -60,73 +64,138 @@ def _resolve_search_cities(cat_repo, req_city: str | None) -> tuple[list[str], s
 
 
 def _parse_search_params() -> ArticleSearchQuery:
-    """Parses and clamps search query parameters from the current Flask request."""
-    query_param = request.args.get("q", "")
-    mode_param = request.args.get("mode", "fuzzy")
-    city_param = request.args.get("city")
-    page_param = request.args.get("page", 1)
-    per_page_param = request.args.get("per_page", 20)
+    """Parses and clamps multi-criteria search parameters from the current Flask request."""
+    return ArticleSearchQuery.from_request_args(request.args)
+
+
+def _render_search_page(
+    params: ArticleSearchQuery,
+    *,
+    form_endpoint: str,
+    run_search: bool,
+) -> str:
+    """Executes SearchArticlesUseCase and renders catalog/index.html with facets and filter context."""
+    hits: list[ArticleSearchHit] = []
+    products = []
+    total_count = 0
+    cities: list[str] = []
+    selected_city = params.city or ""
+    departments: list[Category] = []
+    departments_data: list[dict[str, Any]] = []
+    chains: list[str] = []
+    package_units: list[str] = []
+    facets = ArticleSearchFacets()
+    effective_date_from: date | None = None
+    effective_date_to: date | None = None
+    available_date_min: date | None = None
+    available_date_max: date | None = None
+    category_label_map: dict[str, str] = {}
+    department_label_map: dict[str, str] = {}
 
     try:
-        page = max(1, int(page_param))
-    except (ValueError, TypeError):
-        page = 1
+        with get_public_session() as pub_session:
+            cat_repo = get_catalog_repository(pub_session)
+            price_repo = get_price_repository(pub_session)
 
-    try:
-        per_page = max(1, min(500, int(per_page_param)))
-    except (ValueError, TypeError):
-        per_page = 20
+            cities, selected_city = _resolve_search_cities(cat_repo, params.city)
+            departments = cat_repo.get_departments()
+            departments_data = [
+                {
+                    "name": d.name,
+                    "slug": d.slug,
+                    "children": [
+                        {"name": c.name, "slug": c.slug} for c in (d.children or [])
+                    ],
+                }
+                for d in departments
+            ]
+            for d in departments:
+                department_label_map[d.slug] = d.name
+                for c in d.children or []:
+                    category_label_map[c.slug] = c.name
 
-    mode: Literal["fuzzy", "exact"] = "exact" if mode_param == "exact" else "fuzzy"
-    return ArticleSearchQuery(
-        q=query_param,
-        mode=mode,
-        city=city_param,
-        page=page,
-        per_page=per_page,
+            chains = cat_repo.get_available_chains(city=selected_city or None)
+            package_units = cat_repo.get_available_package_units()
+            available_date_min, available_date_max = price_repo.get_price_date_bounds()
+
+            if run_search:
+                use_case = SearchArticlesUseCase(cat_repo, price_repo)
+                criteria = params.to_criteria(
+                    city_override=selected_city or "",
+                    include_facets=True,
+                )
+                page_result = use_case.execute(criteria)
+                hits = list(page_result.hits)
+                products = page_result.articles
+                total_count = page_result.total
+                facets = page_result.facets
+                effective_date_from = page_result.effective_date_from
+                effective_date_to = page_result.effective_date_to
+    except ValueError as val_err:
+        logger.warning("Invalid search filter bounds: %s", val_err)
+        flash(
+            _(
+                "Los rangos de precios o fechas son inválidos (el valor mínimo no puede superar al máximo)."
+            ),
+            "error",
+        )
+    except Exception as exc:
+        logger.exception("Error searching articles: %s", exc)
+        flash(_("Ocurrió un error al realizar la búsqueda."), "error")
+
+    pagination = Pagination(
+        page=params.page,
+        per_page=params.per_page,
+        total_items=total_count,
+        items=hits,
+    )
+
+    def build_search_url(**overrides: Any) -> str:
+        url_kwargs = params.to_url_kwargs(
+            city_override=selected_city,
+            **overrides,
+        )
+        return url_for(form_endpoint, **url_kwargs)
+
+    return render_template(
+        "catalog/index.html",
+        query=params.q,
+        mode=params.mode,
+        params=params,
+        cities=cities,
+        selected_city=selected_city,
+        departments=departments,
+        departments_data=departments_data,
+        departments_json=json.dumps(departments_data),
+        department_label_map=department_label_map,
+        category_label_map=category_label_map,
+        chains=chains,
+        package_units=package_units,
+        hits=hits,
+        products=products,
+        facets=facets,
+        effective_date_from=effective_date_from,
+        effective_date_to=effective_date_to,
+        available_date_min=available_date_min,
+        available_date_max=available_date_max,
+        pagination=pagination,
+        search_executed=run_search,
+        form_endpoint=form_endpoint,
+        build_search_url=build_search_url,
     )
 
 
 @catalog_bp.route("/")
 def index():
     params = _parse_search_params()
-    if params.q:
-        products = []
-        total_count = 0
-        cities: list[str] = []
-        selected_city = params.city or ""
-        try:
-            with get_public_session() as pub_session:
-                cat_repo = get_catalog_repository(pub_session)
-                cities, selected_city = _resolve_search_cities(cat_repo, params.city)
-                products, total_count = cat_repo.search_articles_paginated(
-                    query=params.q,
-                    page=params.page,
-                    per_page=params.per_page,
-                    mode=params.mode,
-                    city=selected_city or None,
-                )
-        except Exception as exc:
-            logger.error("Error searching in index: %s", exc)
-            flash(_("Ocurrió un error al realizar la búsqueda."), "error")
-
-        pagination = Pagination(
-            page=params.page,
-            per_page=params.per_page,
-            total_items=total_count,
-            items=products,
-        )
-        return render_template(
-            "catalog/index.html",
-            query=params.q,
-            mode=params.mode,
-            cities=cities,
-            selected_city=selected_city,
-            products=products,
-            pagination=pagination,
+    if params.has_active_filters:
+        return _render_search_page(
+            params,
+            form_endpoint="catalog.index",
+            run_search=True,
         )
 
-    # When no query is provided, render the rich institutional landing page
+    # When no search criteria are provided, render the rich institutional landing page
     departments = []
     cities = []
     selected_city = params.city or ""
@@ -173,40 +242,11 @@ def landing():
 @catalog_bp.route("/productos")
 def search_view():
     params = _parse_search_params()
-    products = []
-    total_count = 0
-    cities: list[str] = []
-    selected_city = params.city or ""
-    try:
-        with get_public_session() as pub_session:
-            cat_repo = get_catalog_repository(pub_session)
-            cities, selected_city = _resolve_search_cities(cat_repo, params.city)
-            if params.q:
-                products, total_count = cat_repo.search_articles_paginated(
-                    query=params.q,
-                    page=params.page,
-                    per_page=params.per_page,
-                    mode=params.mode,
-                    city=selected_city or None,
-                )
-    except Exception as exc:
-        logger.error("Error searching: %s", exc)
-        flash(_("Ocurrió un error al realizar la búsqueda."), "error")
-
-    pagination = Pagination(
-        page=params.page,
-        per_page=params.per_page,
-        total_items=total_count,
-        items=products,
-    )
-    return render_template(
-        "catalog/index.html",
-        query=params.q,
-        mode=params.mode,
-        cities=cities,
-        selected_city=selected_city,
-        products=products,
-        pagination=pagination,
+    run_search = params.has_active_filters or bool(request.args)
+    return _render_search_page(
+        params,
+        form_endpoint="catalog.search_view",
+        run_search=run_search,
     )
 
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import logging
 import re
 import uuid
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from sqlalchemy import and_, delete, func, or_, select, text
+from sqlalchemy import and_, case, delete, distinct, func, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, aliased, joinedload, noload, selectinload
 
@@ -17,7 +17,17 @@ from sur_en_precios.domain.cleaner.text_utils import (
     slugify,
     strip_accents,
 )
-from sur_en_precios.domain.models import ArticlePriceStats, StorePriceDetail
+from sur_en_precios.domain.models import (
+    ArticlePriceStats,
+    ArticlePriceSummary,
+    ArticleSearchCriteria,
+    ArticleSearchFacets,
+    ArticleSearchHit,
+    ArticleSearchPage,
+    PriceWindow,
+    SearchFacetValue,
+    StorePriceDetail,
+)
 from sur_en_precios.domain.models_public import (
     Article,
     Brand,
@@ -378,6 +388,1188 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
         self._session.commit()
         return int(getattr(res, "rowcount", 0) or 0)
 
+    def _resolve_store_codes(
+        self, price_window: PriceWindow
+    ) -> Tuple[Optional[List[str]], bool]:
+        """Resolves matching PointOfSale codes for optional city and chain filters.
+
+        Returns ``(store_codes_or_none, is_impossible)``.
+        """
+        city_clean = _normalize_city_filter(price_window.city)
+        norm_chains = [
+            strip_accents(c.strip().lower())
+            for c in price_window.chains
+            if c and c.strip()
+        ]
+        if not city_clean and not norm_chains:
+            return None, False
+
+        stmt = select(PointOfSale.code)
+        if city_clean:
+            city_norm = strip_accents(city_clean.lower())
+            stmt = stmt.where(_sql_unaccent_lower(PointOfSale.city) == city_norm)
+        if norm_chains:
+            stmt = stmt.where(
+                _sql_unaccent_lower(PointOfSale.brand_name).in_(norm_chains)
+            )
+        codes = list(self._session.execute(stmt).scalars().all())
+        if not codes:
+            return [], True
+        return codes, False
+
+    def _build_price_window_predicates(
+        self,
+        price_window: PriceWindow,
+        store_codes: Optional[List[str]],
+    ) -> Tuple[List[Any], bool]:
+        """Builds DailyPrice filter predicates for the given PriceWindow."""
+        conds: List[Any] = [DailyPrice.price > 0]
+        needs_pos_join = False
+
+        if store_codes is not None:
+            if len(store_codes) <= CHUNK_SIZE:
+                conds.append(DailyPrice.store_code.in_(store_codes))
+            else:
+                needs_pos_join = True
+                city_clean = _normalize_city_filter(price_window.city)
+                if city_clean:
+                    conds.append(
+                        _sql_unaccent_lower(PointOfSale.city)
+                        == strip_accents(city_clean.lower())
+                    )
+                norm_chains = [
+                    strip_accents(c.strip().lower())
+                    for c in price_window.chains
+                    if c and c.strip()
+                ]
+                if norm_chains:
+                    conds.append(
+                        _sql_unaccent_lower(PointOfSale.brand_name).in_(norm_chains)
+                    )
+
+        if price_window.date_from is not None:
+            conds.append(DailyPrice.date >= price_window.date_from)
+        if price_window.date_to is not None:
+            conds.append(DailyPrice.date <= price_window.date_to)
+        if price_window.min_price is not None:
+            conds.append(DailyPrice.price >= price_window.min_price)
+        if price_window.max_price is not None:
+            conds.append(DailyPrice.price <= price_window.max_price)
+
+        return conds, needs_pos_join
+
+    def _build_price_window_exists(
+        self,
+        price_window: PriceWindow,
+        store_codes: Optional[List[str]],
+    ) -> Any:
+        """Builds a correlated EXISTS clause matching articles with prices in price_window."""
+        if not price_window.requires_price_match:
+            return None
+
+        dp_conds, needs_pos_join = self._build_price_window_predicates(
+            price_window, store_codes
+        )
+        subq = select(1).select_from(DailyPrice)
+        if needs_pos_join:
+            subq = subq.join(PointOfSale, DailyPrice.store_code == PointOfSale.code)
+        subq = subq.where(DailyPrice.ean == Article.ean, *dp_conds)
+        return subq.exists()
+
+    def _build_brand_clause(self, brands: Tuple[str, ...]) -> Tuple[Any, bool]:
+        """Builds an exact accent- and case-insensitive OR filter for requested brands."""
+        if not brands:
+            return None, False
+
+        norm_names = {
+            strip_accents(b.strip().lower()) for b in brands if b and b.strip()
+        }
+        brand_slugs = {slugify(b) for b in brands if b and slugify(b)}
+        if not norm_names and not brand_slugs:
+            return None, False
+
+        brand_conds: List[Any] = []
+        if brand_slugs:
+            brand_conds.append(Brand.slug.in_(brand_slugs))
+        if norm_names:
+            brand_conds.append(_sql_unaccent_lower(Brand.name).in_(norm_names))
+
+        matched_brand_ids = list(
+            self._session.execute(select(Brand.id).where(or_(*brand_conds)))
+            .scalars()
+            .all()
+        )
+
+        # Check quickly via ix_articles_brand_id whether any unlinked brand_name rows exist
+        has_unlinked_brands = (
+            self._session.execute(
+                select(Article.id)
+                .where(Article.brand_id.is_(None), Article.brand_name.isnot(None))
+                .limit(1)
+            ).scalar()
+            is not None
+        )
+
+        if matched_brand_ids and not has_unlinked_brands:
+            return Article.brand_id.in_(matched_brand_ids), False
+        if matched_brand_ids and has_unlinked_brands:
+            return (
+                or_(
+                    Article.brand_id.in_(matched_brand_ids),
+                    and_(
+                        Article.brand_id.is_(None),
+                        _sql_unaccent_lower(Article.brand_name).in_(norm_names),
+                    ),
+                ),
+                False,
+            )
+        if has_unlinked_brands:
+            return (
+                and_(
+                    Article.brand_id.is_(None),
+                    _sql_unaccent_lower(Article.brand_name).in_(norm_names),
+                ),
+                False,
+            )
+        return None, True
+
+    def _build_taxonomy_clause(
+        self,
+        department_slug: Optional[str],
+        category_slugs: Tuple[str, ...],
+    ) -> Tuple[Any, bool]:
+        """Builds a Category.id IN (...) clause from optional department and subcategory slugs."""
+        dept_clean = (department_slug or "").strip().lower()
+        sub_slugs = [s.strip().lower() for s in category_slugs if s and s.strip()]
+        if not dept_clean and not sub_slugs:
+            return None, False
+
+        dept_cat_ids: Optional[set[int]] = None
+        if dept_clean:
+            dept_id = self._session.execute(
+                select(Category.id).where(
+                    func.lower(Category.slug) == dept_clean, Category.level == 1
+                )
+            ).scalar()
+            if dept_id is None:
+                return None, True
+            child_ids = set(
+                self._session.execute(
+                    select(Category.id).where(Category.parent_id == dept_id)
+                )
+                .scalars()
+                .all()
+            )
+            dept_cat_ids = child_ids | {int(dept_id)}
+
+        sub_cat_ids: Optional[set[int]] = None
+        if sub_slugs:
+            cat_rows = self._session.execute(
+                select(Category.id, Category.level).where(
+                    func.lower(Category.slug).in_(sub_slugs)
+                )
+            ).all()
+            if not cat_rows:
+                return None, True
+            resolved: set[int] = set()
+            l1_ids: List[int] = []
+            for cid, clevel in cat_rows:
+                resolved.add(int(cid))
+                if clevel == 1:
+                    l1_ids.append(int(cid))
+            if l1_ids:
+                child_ids = set(
+                    self._session.execute(
+                        select(Category.id).where(Category.parent_id.in_(l1_ids))
+                    )
+                    .scalars()
+                    .all()
+                )
+                resolved |= child_ids
+            sub_cat_ids = resolved
+
+        if dept_cat_ids is not None and sub_cat_ids is not None:
+            final_ids = dept_cat_ids & sub_cat_ids
+        elif sub_cat_ids is not None:
+            final_ids = sub_cat_ids
+        else:
+            final_ids = dept_cat_ids or set()
+
+        if not final_ids:
+            return None, True
+        return Article.category_id.in_(sorted(final_ids)), False
+
+    def _build_extra_attribute_clauses(
+        self, criteria: ArticleSearchCriteria
+    ) -> List[Any]:
+        """Builds SQLAlchemy clauses for package units, tags, and excluded terms."""
+        clauses: List[Any] = []
+
+        norm_units = {
+            u.strip().lower() for u in criteria.package_units if u and u.strip()
+        }
+        if norm_units:
+            clauses.append(
+                func.lower(func.coalesce(Article.package_unit, "")).in_(norm_units)
+            )
+
+        if criteria.tags:
+            norm_tags = {
+                strip_accents(t.strip().lower())
+                for t in criteria.tags
+                if t and t.strip()
+            }
+            tag_slugs = {slugify(t) for t in criteria.tags if t and slugify(t)}
+            tag_conds: List[Any] = []
+            if tag_slugs:
+                tag_conds.append(Tag.slug.in_(tag_slugs))
+            if norm_tags:
+                tag_conds.append(_sql_unaccent_lower(Tag.name).in_(norm_tags))
+            if tag_conds:
+                clauses.append(Article.tags.any(or_(*tag_conds)))
+
+        for term in criteria.exclude_terms:
+            t_norm = strip_accents(term.strip().lower())
+            if not t_norm:
+                continue
+            pat = f"%{t_norm}%"
+            clauses.append(~_sql_unaccent_lower(Article.name).like(pat))
+            clauses.append(~_sql_unaccent_lower(Article.clean_description).like(pat))
+
+        return clauses
+
+    def _hydrate_price_summaries(
+        self,
+        eans: Sequence[str],
+        price_window: PriceWindow,
+        store_codes: Optional[List[str]],
+    ) -> Dict[str, ArticlePriceSummary]:
+        """Computes window-scoped min/max/reference prices and store counts for a page of EANs."""
+        if not eans:
+            return {}
+
+        dp_conds, needs_pos_join = self._build_price_window_predicates(
+            price_window, store_codes
+        )
+
+        # Deduplicate to latest observation per (ean, store_code) within the window
+        per_ean_store: Dict[str, Dict[str, Tuple[date, int]]] = defaultdict(dict)
+        ean_list = list(dict.fromkeys(eans))
+
+        for i in range(0, len(ean_list), CHUNK_SIZE):
+            chunk = ean_list[i : i + CHUNK_SIZE]
+            stmt = select(
+                DailyPrice.ean,
+                DailyPrice.store_code,
+                DailyPrice.price,
+                DailyPrice.date,
+            )
+            if needs_pos_join:
+                stmt = stmt.join(PointOfSale, DailyPrice.store_code == PointOfSale.code)
+            stmt = stmt.where(DailyPrice.ean.in_(chunk), *dp_conds)
+            for row_ean, row_store, row_price, row_date in self._session.execute(
+                stmt
+            ).all():
+                parsed_date = (
+                    date.fromisoformat(row_date)
+                    if isinstance(row_date, str)
+                    else row_date
+                )
+                prev = per_ean_store[row_ean].get(row_store)
+                if prev is None or parsed_date > prev[0]:
+                    per_ean_store[row_ean][row_store] = (parsed_date, int(row_price))
+
+        summaries: Dict[str, ArticlePriceSummary] = {}
+        for ean_val, store_obs in per_ean_store.items():
+            prices = [p for _, p in store_obs.values() if p > 0]
+            dates = [d for d, _ in store_obs.values() if d is not None]
+            if not prices:
+                continue
+            summaries[ean_val] = ArticlePriceSummary(
+                min_price=min(prices),
+                max_price=max(prices),
+                reference_price=PriceMetricsCalculator.calculate_reference_price(
+                    prices
+                ),
+                stores_count=len(store_obs),
+                latest_date=max(dates) if dates else None,
+            )
+        return summaries
+
+    def _fetch_sort_metrics_for_eans(
+        self,
+        eans: Sequence[str],
+        price_window: PriceWindow,
+        store_codes: Optional[List[str]],
+    ) -> Dict[str, Tuple[int, int, int]]:
+        """Fetches (min_price, max_price, stores_count) per EAN for global candidate sorting."""
+        if not eans:
+            return {}
+
+        dp_conds, needs_pos_join = self._build_price_window_predicates(
+            price_window, store_codes
+        )
+        metrics: Dict[str, Tuple[int, int, int]] = {}
+        ean_list = list(dict.fromkeys(eans))
+
+        for i in range(0, len(ean_list), CHUNK_SIZE):
+            chunk = ean_list[i : i + CHUNK_SIZE]
+            stmt = select(
+                DailyPrice.ean,
+                func.min(DailyPrice.price),
+                func.max(DailyPrice.price),
+                func.count(distinct(DailyPrice.store_code)),
+            )
+            if needs_pos_join:
+                stmt = stmt.join(PointOfSale, DailyPrice.store_code == PointOfSale.code)
+            stmt = stmt.where(DailyPrice.ean.in_(chunk), *dp_conds).group_by(
+                DailyPrice.ean
+            )
+            for row_ean, min_p, max_p, store_cnt in self._session.execute(stmt).all():
+                if min_p is not None and max_p is not None:
+                    metrics[row_ean] = (int(min_p), int(max_p), int(store_cnt or 0))
+        return metrics
+
+    def _collect_fuzzy_scored_candidates(
+        self,
+        q: str,
+        hard_filters: List[Any],
+        include_brand_in_text: bool,
+    ) -> List[Tuple[float, str, str, str, int, Optional[str], Optional[str]]]:
+        """Collects and scores fuzzy text candidates with hard SQL filters applied first.
+
+        Returns tuples of:
+        ``(score, art_name, art_brand, art_ean, art_id, cat_slug, cat_name)``.
+        """
+        q_lower = q.lower()
+        q_norm = strip_accents(q_lower)
+
+        # Candidate tuple layout:
+        # (id, ean, name, clean_description, brand_name, category_slug, category_name)
+        candidates_map: Dict[
+            str, Tuple[int, str, str, str, str, Optional[str], str]
+        ] = {}
+
+        cand_base = select(
+            Article.id,
+            Article.ean,
+            Article.name,
+            Article.clean_description,
+            Article.brand_name,
+            Category.slug,
+            Category.name,
+        ).outerjoin(Category, Article.category_id == Category.id)
+        for filt in hard_filters:
+            cand_base = cand_base.where(filt)
+
+        def _collect_candidates(
+            where_cond: Any, limit_rows: Optional[int] = None
+        ) -> None:
+            c_stmt = cand_base.where(where_cond)
+            if limit_rows is not None:
+                c_stmt = c_stmt.limit(limit_rows)
+            for row in self._session.execute(c_stmt).all():
+                candidates_map[row[1]] = (
+                    row[0],
+                    row[1],
+                    row[2] or "",
+                    row[3] or "",
+                    row[4] or "",
+                    row[5],
+                    row[6] or "",
+                )
+
+        # Exact EAN check
+        _collect_candidates(Article.ean == q)
+
+        if include_brand_in_text:
+            searchable_col = _sql_unaccent_lower(
+                func.coalesce(Article.name, "")
+                + " "
+                + func.coalesce(Article.clean_description, "")
+                + " "
+                + func.coalesce(Article.brand_name, "")
+            )
+        else:
+            searchable_col = _sql_unaccent_lower(
+                func.coalesce(Article.name, "")
+                + " "
+                + func.coalesce(Article.clean_description, "")
+            )
+
+        raw_tokens = [t.lower() for t in q.split() if t]
+        norm_tokens = [strip_accents(t) for t in raw_tokens if strip_accents(t)]
+        significant_tokens = [
+            t for t in norm_tokens if t not in _SEARCH_STOPWORDS and len(t) >= 3
+        ]
+
+        if len(significant_tokens) > 1:
+            _collect_candidates(
+                and_(*[searchable_col.like(f"%{tok}%") for tok in significant_tokens]),
+                limit_rows=3000,
+            )
+            if len(candidates_map) < 50:
+                _collect_candidates(
+                    or_(
+                        *[searchable_col.like(f"%{tok}%") for tok in significant_tokens]
+                    ),
+                    limit_rows=1500,
+                )
+        elif len(significant_tokens) == 1:
+            _collect_candidates(
+                searchable_col.like(f"%{significant_tokens[0]}%"),
+                limit_rows=3000,
+            )
+        elif q_norm:
+            short_conds: List[Any] = [
+                searchable_col.like(f"{q_norm}%"),
+                searchable_col.like(f"% {q_norm}%"),
+            ]
+            if include_brand_in_text:
+                short_conds.append(
+                    _sql_unaccent_lower(Article.brand_name).like(f"%{q_norm}%")
+                )
+            _collect_candidates(or_(*short_conds), limit_rows=1000)
+
+        eval_tokens = significant_tokens if significant_tokens else norm_tokens
+
+        # Fallback if few candidates: check brands with accent-normalized similarity
+        # Only when the user has NOT explicitly constrained brands.
+        if include_brand_in_text and len(candidates_map) < 50 and eval_tokens:
+            all_brand_names = self._session.execute(select(Brand.name)).scalars().all()
+            matched_brand_names: List[str] = []
+            for b_name in all_brand_names:
+                b_norm = strip_accents(b_name).lower()
+                if not b_norm:
+                    continue
+                if _fast_fuzzy_ratio(q_norm, b_norm, 0.75) >= 0.75:
+                    matched_brand_names.append(b_name)
+                    continue
+                b_words = [w for w in b_norm.split() if len(w) >= 3]
+                if any(
+                    _fast_fuzzy_ratio(tok, b_norm, 0.75) >= 0.75
+                    or any(_fast_fuzzy_ratio(tok, bw, 0.75) >= 0.75 for bw in b_words)
+                    for tok in eval_tokens
+                ):
+                    matched_brand_names.append(b_name)
+
+            if matched_brand_names:
+                _collect_candidates(
+                    Article.brand_name.in_(matched_brand_names),
+                    limit_rows=1500,
+                )
+
+        # Bounded typo-stem SQL fallback: only trigger when direct token matching
+        # yielded zero candidates (e.g. genuine typos like "leceh" -> "leche"),
+        # avoiding false positives like "aceto" when searching filtered "aceite".
+        if not candidates_map:
+            stem_conds = []
+            for tok in significant_tokens:
+                if len(tok) >= 4:
+                    p3 = tok[:3]
+                    s3 = tok[-3:]
+                    stem_conds.extend(
+                        [
+                            searchable_col.like(f"{p3}%"),
+                            searchable_col.like(f"% {p3}%"),
+                            searchable_col.like(f"%{s3} %"),
+                            searchable_col.like(f"%{s3}"),
+                        ]
+                    )
+            if stem_conds:
+                _collect_candidates(or_(*stem_conds), limit_rows=1200)
+
+            if not candidates_map:
+                short_stem_conds = [
+                    or_(
+                        searchable_col.like(f"{tok[:2]}%"),
+                        searchable_col.like(f"% {tok[:2]}%"),
+                    )
+                    for tok in significant_tokens
+                    if 4 <= len(tok) <= 8
+                ]
+                if short_stem_conds:
+                    _collect_candidates(or_(*short_stem_conds), limit_rows=800)
+
+        word_q_re = re.compile(r"\b" + re.escape(q_norm) + r"\b")
+        deriv_q_re = re.compile(
+            r"\b(de|con|sabor|a base de)\s+" + re.escape(q_norm) + r"\b"
+        )
+        deriv_prefix_re = re.compile(
+            r"^(tostadas?|galletit?as?|alfajor(es)?|oblea|snack|fideos?|harina|cerveza|copos|cereal(es)?|barra|condimento)\b"
+        )
+        vinagre_prefix_re = re.compile(r"^(v\s+|vinagre\s+)")
+        std_pkg_re = re.compile(r"\b(1\s*kg|500\s*g|1000\s*g)\b")
+        dirty_unit_re = re.compile(r"\b(para\s+1\s*u)\b")
+
+        scored: List[
+            Tuple[float, str, str, str, int, Optional[str], Optional[str]]
+        ] = []
+
+        for (
+            art_id,
+            art_ean,
+            art_name,
+            art_clean_desc,
+            art_brand,
+            cat_slug,
+            art_cat,
+        ) in candidates_map.values():
+            if art_ean == q:
+                scored.append(
+                    (1000.0, art_name, art_brand, art_ean, art_id, cat_slug, art_cat)
+                )
+                continue
+
+            desc_str = (art_name or art_clean_desc).lower()
+            desc_norm = strip_accents(desc_str)
+            b_norm = strip_accents(art_brand.lower())
+            cat_norm = strip_accents(art_cat.lower())
+
+            if desc_norm == q_norm:
+                scored.append(
+                    (500.0, art_name, art_brand, art_ean, art_id, cat_slug, art_cat)
+                )
+                continue
+
+            score = 0.0
+
+            if desc_norm.startswith(q_norm + " "):
+                score += 100.0
+            elif q_norm in desc_norm:
+                score += 40.0
+
+            if include_brand_in_text and b_norm:
+                if b_norm == q_norm:
+                    score += 45.0
+                elif len(q_norm) >= 3 and q_norm in b_norm:
+                    score += 25.0
+
+            if word_q_re.search(desc_norm):
+                score += 20.0
+
+            if q_norm in cat_norm:
+                score += 15.0
+                if desc_norm.startswith(q_norm + " "):
+                    score += 15.0
+
+            if deriv_q_re.search(desc_norm):
+                score -= 50.0
+            if "con leche" in desc_norm or "con salsa" in desc_norm:
+                score -= 50.0
+            if deriv_prefix_re.match(desc_norm):
+                score -= 60.0
+            if vinagre_prefix_re.match(desc_norm):
+                score -= 60.0
+
+            if score < 30.0 and eval_tokens:
+                words_source = (
+                    f"{desc_norm} {b_norm}" if include_brand_in_text else desc_norm
+                )
+                words = words_source.split()
+                words_set = set(words)
+                tok_scores = []
+                for tok in eval_tokens:
+                    if tok in words_set:
+                        tok_scores.append(1.0)
+                        continue
+                    best_tok = 0.0
+                    for word in words:
+                        sim = _fast_fuzzy_ratio(tok, word, max(0.45, best_tok))
+                        if sim > best_tok:
+                            best_tok = sim
+                    tok_scores.append(best_tok)
+                avg_tok = sum(tok_scores) / len(tok_scores)
+                fuzzy_candidates = [_fast_fuzzy_ratio(q_norm, desc_norm, 0.55), avg_tok]
+                if include_brand_in_text:
+                    fuzzy_candidates.append(_fast_fuzzy_ratio(q_norm, b_norm, 0.55))
+                fuzzy_score = max(fuzzy_candidates)
+                if fuzzy_score >= 0.55:
+                    score = max(score, fuzzy_score * 30.0)
+
+            if score > 0:
+                if b_norm:
+                    score += 5.0
+                if std_pkg_re.search(desc_norm):
+                    score += 5.0
+
+            if dirty_unit_re.search(desc_norm):
+                score -= 40.0
+
+            if score >= 3.5:
+                scored.append(
+                    (score, art_name, art_brand, art_ean, art_id, cat_slug, art_cat)
+                )
+
+        return scored
+
+    def _build_exact_text_clause(self, q: str, include_brand_in_text: bool) -> Any:
+        """Builds an exact accent- and case-insensitive substring clause for text search."""
+        q_norm = strip_accents(q.lower())
+        norm_pattern = f"%{q_norm}%"
+        conds: List[Any] = [
+            _sql_unaccent_lower(Article.name).like(norm_pattern),
+            _sql_unaccent_lower(Article.clean_description).like(norm_pattern),
+            Article.ean == q,
+        ]
+        if include_brand_in_text:
+            conds.append(_sql_unaccent_lower(Article.brand_name).like(norm_pattern))
+        return or_(*conds)
+
+    def _compute_sql_facets(
+        self,
+        brand_filters: List[Any],
+        category_filters: List[Any],
+        brand_limit: int = 30,
+        category_limit: int = 20,
+    ) -> ArticleSearchFacets:
+        """Computes disjunctive brand and category facets directly in SQL."""
+        brand_stmt = select(
+            Article.brand_name, func.count(Article.id).label("cnt")
+        ).where(Article.brand_name.isnot(None), Article.brand_name != "")
+        for filt in brand_filters:
+            brand_stmt = brand_stmt.where(filt)
+        brand_stmt = (
+            brand_stmt.group_by(Article.brand_name)
+            .order_by(func.count(Article.id).desc(), Article.brand_name.asc())
+            .limit(brand_limit)
+        )
+        brand_facets = tuple(
+            SearchFacetValue(value=str(b_name), label=str(b_name), count=int(cnt))
+            for b_name, cnt in self._session.execute(brand_stmt).all()
+            if b_name
+        )
+
+        cat_stmt = select(
+            Category.slug, Category.name, func.count(Article.id).label("cnt")
+        ).join(Category, Article.category_id == Category.id)
+        for filt in category_filters:
+            cat_stmt = cat_stmt.where(filt)
+        cat_stmt = (
+            cat_stmt.group_by(Category.id)
+            .order_by(func.count(Article.id).desc(), Category.name.asc())
+            .limit(category_limit)
+        )
+        cat_facets = tuple(
+            SearchFacetValue(value=str(c_slug), label=str(c_name), count=int(cnt))
+            for c_slug, c_name, cnt in self._session.execute(cat_stmt).all()
+            if c_slug and c_name
+        )
+        return ArticleSearchFacets(brands=brand_facets, categories=cat_facets)
+
+    def _facets_from_scored(
+        self,
+        brand_scored: Sequence[
+            Tuple[float, str, str, str, int, Optional[str], Optional[str]]
+        ],
+        cat_scored: Sequence[
+            Tuple[float, str, str, str, int, Optional[str], Optional[str]]
+        ],
+        brand_limit: int = 30,
+        category_limit: int = 20,
+    ) -> ArticleSearchFacets:
+        """Computes brand and category facet buckets from scored fuzzy candidate tuples."""
+        brand_counter: Counter[str] = Counter()
+        for _, _, art_brand, _, _, _, _ in brand_scored:
+            if art_brand:
+                brand_counter[art_brand] += 1
+        brand_facets = tuple(
+            SearchFacetValue(value=name, label=name, count=cnt)
+            for name, cnt in sorted(
+                brand_counter.items(), key=lambda kv: (-kv[1], kv[0].lower())
+            )[:brand_limit]
+        )
+
+        cat_counter: Counter[Tuple[str, str]] = Counter()
+        for _, _, _, _, _, cat_slug, cat_name in cat_scored:
+            if cat_slug and cat_name:
+                cat_counter[(cat_slug, cat_name)] += 1
+        cat_facets = tuple(
+            SearchFacetValue(value=slug, label=name, count=cnt)
+            for (slug, name), cnt in sorted(
+                cat_counter.items(), key=lambda kv: (-kv[1], kv[0][1].lower())
+            )[:category_limit]
+        )
+        return ArticleSearchFacets(brands=brand_facets, categories=cat_facets)
+
+    def search_articles_by_criteria(
+        self, criteria: ArticleSearchCriteria
+    ) -> ArticleSearchPage:
+        """Executes composable multi-criteria and price-window article search."""
+        try:
+            q = (criteria.query or "").strip()
+            page = max(1, criteria.page)
+            per_page = max(1, criteria.per_page)
+            price_window = criteria.price_window
+            sort_by = criteria.sort_by
+
+            # 1. Resolve store codes & price window EXISTS predicate
+            store_codes, store_impossible = self._resolve_store_codes(price_window)
+            if store_impossible:
+                return ArticleSearchPage(
+                    hits=(),
+                    total=0,
+                    page=page,
+                    per_page=per_page,
+                    effective_date_from=price_window.date_from,
+                    effective_date_to=price_window.date_to,
+                )
+
+            price_exists_clause = self._build_price_window_exists(
+                price_window, store_codes
+            )
+
+            # 2. Build independent attribute clauses (kept separate for disjunctive facets)
+            brand_clause, brand_impossible = self._build_brand_clause(criteria.brands)
+            taxonomy_clause, taxonomy_impossible = self._build_taxonomy_clause(
+                criteria.department_slug, criteria.category_slugs
+            )
+            extra_clauses = self._build_extra_attribute_clauses(criteria)
+
+            shared_base_filters: List[Any] = []
+            if price_exists_clause is not None:
+                shared_base_filters.append(price_exists_clause)
+            shared_base_filters.extend(extra_clauses)
+
+            # Disjunctive filter sets (still compute sibling facets if only brand/category failed)
+            def _compute_empty_facets() -> ArticleSearchFacets:
+                if not criteria.include_facets:
+                    return ArticleSearchFacets()
+                b_filts = list(shared_base_filters)
+                if taxonomy_clause is not None and not taxonomy_impossible:
+                    b_filts.append(taxonomy_clause)
+                c_filts = list(shared_base_filters)
+                if brand_clause is not None and not brand_impossible:
+                    c_filts.append(brand_clause)
+                if q:
+                    exact_text = self._build_exact_text_clause(
+                        q, include_brand_in_text=not bool(criteria.brands)
+                    )
+                    b_filts.append(exact_text)
+                    c_filts.append(exact_text)
+                return self._compute_sql_facets(
+                    brand_filters=b_filts
+                    if not taxonomy_impossible
+                    else [Article.id < 0],
+                    category_filters=c_filts
+                    if not brand_impossible
+                    else [Article.id < 0],
+                )
+
+            if brand_impossible or taxonomy_impossible:
+                return ArticleSearchPage(
+                    hits=(),
+                    total=0,
+                    page=page,
+                    per_page=per_page,
+                    facets=_compute_empty_facets(),
+                    effective_date_from=price_window.date_from,
+                    effective_date_to=price_window.date_to,
+                )
+
+            hard_filters: List[Any] = list(shared_base_filters)
+            if brand_clause is not None:
+                hard_filters.append(brand_clause)
+            if taxonomy_clause is not None:
+                hard_filters.append(taxonomy_clause)
+
+            base_stmt = select(Article).options(
+                joinedload(Article.brand),
+                joinedload(Article.category),
+                selectinload(Article.tags),
+            )
+
+            include_brand_in_text = not bool(criteria.brands)
+
+            def _hydrate_hits_from_articles(
+                articles: Sequence[Article],
+                score_map: Optional[Dict[int, float]] = None,
+            ) -> Tuple[ArticleSearchHit, ...]:
+                if not articles:
+                    return ()
+                eans = [a.ean for a in articles]
+                summaries = self._hydrate_price_summaries(
+                    eans, price_window, store_codes
+                )
+                return tuple(
+                    ArticleSearchHit(
+                        article=art,
+                        price_summary=summaries.get(art.ean),
+                        score=(score_map.get(art.id, 0.0) if score_map else 0.0),
+                    )
+                    for art in articles
+                )
+
+            # 3. Direct exact EAN search if numeric query (>= 6 digits)
+            if q and q.isdigit() and len(q) >= 6:
+                ean_stmt = base_stmt.where(Article.ean == q, *hard_filters)
+                ean_res = list(self._session.execute(ean_stmt).scalars().unique().all())
+                if ean_res:
+                    total = len(ean_res)
+                    start = (page - 1) * per_page
+                    page_articles = ean_res[start : start + per_page]
+                    hits = _hydrate_hits_from_articles(
+                        page_articles,
+                        score_map={a.id: 1000.0 for a in page_articles},
+                    )
+                    facets = (
+                        self._compute_sql_facets(
+                            brand_filters=[Article.ean == q, *shared_base_filters]
+                            + (
+                                [taxonomy_clause] if taxonomy_clause is not None else []
+                            ),
+                            category_filters=[Article.ean == q, *shared_base_filters]
+                            + ([brand_clause] if brand_clause is not None else []),
+                        )
+                        if criteria.include_facets
+                        else ArticleSearchFacets()
+                    )
+                    return ArticleSearchPage(
+                        hits=hits,
+                        total=total,
+                        page=page,
+                        per_page=per_page,
+                        facets=facets,
+                        effective_date_from=price_window.date_from,
+                        effective_date_to=price_window.date_to,
+                    )
+
+            # 4. SQL-native path: Filter-only (no text query) OR Exact text mode
+            if not q or criteria.mode == "exact":
+                sql_filters = list(hard_filters)
+                text_clause: Any = None
+                if q:
+                    text_clause = self._build_exact_text_clause(
+                        q, include_brand_in_text=include_brand_in_text
+                    )
+                    sql_filters.append(text_clause)
+
+                count_stmt = select(func.count(Article.id))
+                if sql_filters:
+                    count_stmt = count_stmt.where(*sql_filters)
+                total = int(self._session.execute(count_stmt).scalar() or 0)
+
+                offset = (page - 1) * per_page
+                if total == 0:
+                    page_articles = []
+                elif sort_by in ("price_asc", "price_desc", "stores_desc"):
+                    dp_conds, needs_pos_join = self._build_price_window_predicates(
+                        price_window, store_codes
+                    )
+                    agg_subq = select(
+                        DailyPrice.ean.label("dp_ean"),
+                        func.min(DailyPrice.price).label("min_p"),
+                        func.max(DailyPrice.price).label("max_p"),
+                        func.count(distinct(DailyPrice.store_code)).label("store_cnt"),
+                    )
+                    if needs_pos_join:
+                        agg_subq = agg_subq.join(
+                            PointOfSale, DailyPrice.store_code == PointOfSale.code
+                        )
+                    agg_subq = agg_subq.where(*dp_conds).group_by(DailyPrice.ean)
+                    price_agg = agg_subq.subquery()
+
+                    id_stmt = select(Article.id).outerjoin(
+                        price_agg, Article.ean == price_agg.c.dp_ean
+                    )
+                    if sql_filters:
+                        id_stmt = id_stmt.where(*sql_filters)
+
+                    if sort_by == "price_asc":
+                        order_cols: List[Any] = [
+                            case((price_agg.c.min_p.is_(None), 1), else_=0),
+                            price_agg.c.min_p.asc(),
+                            Article.name.asc(),
+                        ]
+                    elif sort_by == "price_desc":
+                        order_cols = [
+                            case((price_agg.c.max_p.is_(None), 1), else_=0),
+                            price_agg.c.max_p.desc(),
+                            Article.name.asc(),
+                        ]
+                    else:  # stores_desc
+                        order_cols = [
+                            case((price_agg.c.store_cnt.is_(None), 1), else_=0),
+                            price_agg.c.store_cnt.desc(),
+                            Article.name.asc(),
+                        ]
+
+                    page_ids = list(
+                        self._session.execute(
+                            id_stmt.order_by(*order_cols).offset(offset).limit(per_page)
+                        )
+                        .scalars()
+                        .all()
+                    )
+                    if page_ids:
+                        loaded = (
+                            self._session.execute(
+                                base_stmt.where(Article.id.in_(page_ids))
+                            )
+                            .scalars()
+                            .unique()
+                            .all()
+                        )
+                        by_id = {a.id: a for a in loaded}
+                        page_articles = [by_id[aid] for aid in page_ids if aid in by_id]
+                    else:
+                        page_articles = []
+                else:
+                    stmt = base_stmt
+                    if sql_filters:
+                        stmt = stmt.where(*sql_filters)
+                    if sort_by == "brand_asc":
+                        stmt = stmt.order_by(
+                            case((Article.brand_name.is_(None), 1), else_=0),
+                            func.lower(func.coalesce(Article.brand_name, "")).asc(),
+                            Article.name.asc(),
+                        )
+                    else:
+                        stmt = stmt.order_by(Article.name.asc())
+                    page_articles = list(
+                        self._session.execute(stmt.offset(offset).limit(per_page))
+                        .scalars()
+                        .unique()
+                        .all()
+                    )
+
+                hits = _hydrate_hits_from_articles(page_articles)
+
+                if criteria.include_facets:
+                    brand_facet_filters = list(shared_base_filters)
+                    if taxonomy_clause is not None:
+                        brand_facet_filters.append(taxonomy_clause)
+                    if text_clause is not None:
+                        brand_facet_filters.append(text_clause)
+
+                    cat_facet_filters = list(shared_base_filters)
+                    if brand_clause is not None:
+                        cat_facet_filters.append(brand_clause)
+                    if text_clause is not None:
+                        cat_facet_filters.append(text_clause)
+
+                    facets = self._compute_sql_facets(
+                        brand_filters=brand_facet_filters,
+                        category_filters=cat_facet_filters,
+                    )
+                else:
+                    facets = ArticleSearchFacets()
+
+                return ArticleSearchPage(
+                    hits=hits,
+                    total=total,
+                    page=page,
+                    per_page=per_page,
+                    facets=facets,
+                    effective_date_from=price_window.date_from,
+                    effective_date_to=price_window.date_to,
+                )
+
+            # 5. Fuzzy text mode with hard SQL filters applied first
+            scored = self._collect_fuzzy_scored_candidates(
+                q=q,
+                hard_filters=hard_filters,
+                include_brand_in_text=include_brand_in_text,
+            )
+
+            # Apply requested global sorting
+            if sort_by == "name_asc":
+                scored.sort(key=lambda item: (item[1].lower(), item[4]))
+            elif sort_by == "brand_asc":
+                scored.sort(
+                    key=lambda item: (
+                        0 if item[2] else 1,
+                        item[2].lower(),
+                        item[1].lower(),
+                    )
+                )
+            elif sort_by in ("price_asc", "price_desc", "stores_desc"):
+                cand_eans = [item[3] for item in scored]
+                sort_metrics = self._fetch_sort_metrics_for_eans(
+                    cand_eans, price_window, store_codes
+                )
+                if sort_by == "price_asc":
+                    scored.sort(
+                        key=lambda item: (
+                            0 if item[3] in sort_metrics else 1,
+                            sort_metrics[item[3]][0] if item[3] in sort_metrics else 0,
+                            -item[0],
+                            item[1].lower(),
+                        )
+                    )
+                elif sort_by == "price_desc":
+                    scored.sort(
+                        key=lambda item: (
+                            0 if item[3] in sort_metrics else 1,
+                            -sort_metrics[item[3]][1] if item[3] in sort_metrics else 0,
+                            -item[0],
+                            item[1].lower(),
+                        )
+                    )
+                else:  # stores_desc
+                    scored.sort(
+                        key=lambda item: (
+                            0 if item[3] in sort_metrics else 1,
+                            -sort_metrics[item[3]][2] if item[3] in sort_metrics else 0,
+                            -item[0],
+                            item[1].lower(),
+                        )
+                    )
+            else:  # relevance
+                scored.sort(key=lambda item: (-item[0], item[1]))
+
+            total = len(scored)
+            start = (page - 1) * per_page
+            page_slice = scored[start : start + per_page]
+
+            if page_slice:
+                page_ids = [item[4] for item in page_slice]
+                score_map = {item[4]: item[0] for item in page_slice}
+                loaded_articles = (
+                    self._session.execute(base_stmt.where(Article.id.in_(page_ids)))
+                    .scalars()
+                    .unique()
+                    .all()
+                )
+                articles_by_id = {a.id: a for a in loaded_articles}
+                ordered_articles = [
+                    articles_by_id[art_id]
+                    for art_id in page_ids
+                    if art_id in articles_by_id
+                ]
+                hits = _hydrate_hits_from_articles(
+                    ordered_articles, score_map=score_map
+                )
+            else:
+                hits = ()
+
+            if criteria.include_facets:
+                if brand_clause is not None:
+                    b_hard = list(shared_base_filters)
+                    if taxonomy_clause is not None:
+                        b_hard.append(taxonomy_clause)
+                    brand_scored = self._collect_fuzzy_scored_candidates(
+                        q=q,
+                        hard_filters=b_hard,
+                        include_brand_in_text=False,
+                    )
+                else:
+                    brand_scored = scored
+
+                if taxonomy_clause is not None:
+                    c_hard = list(shared_base_filters)
+                    if brand_clause is not None:
+                        c_hard.append(brand_clause)
+                    cat_scored = self._collect_fuzzy_scored_candidates(
+                        q=q,
+                        hard_filters=c_hard,
+                        include_brand_in_text=include_brand_in_text,
+                    )
+                else:
+                    cat_scored = scored
+
+                facets = self._facets_from_scored(brand_scored, cat_scored)
+            else:
+                facets = ArticleSearchFacets()
+
+            return ArticleSearchPage(
+                hits=hits,
+                total=total,
+                page=page,
+                per_page=per_page,
+                facets=facets,
+                effective_date_from=price_window.date_from,
+                effective_date_to=price_window.date_to,
+            )
+        except Exception as exc:
+            logger.exception(
+                "Error executing search_articles_by_criteria (query=%r, brands=%r, mode=%s, city=%r, page=%s): %s",
+                criteria.query,
+                criteria.brands,
+                criteria.mode,
+                criteria.price_window.city,
+                criteria.page,
+                exc,
+            )
+            raise
+
+    def suggest_brands(
+        self,
+        prefix: str = "",
+        limit: int = 20,
+        price_window: Optional[PriceWindow] = None,
+    ) -> List[Tuple[str, int]]:
+        """Returns matching (brand_name, article_count) pairs for brand autocomplete."""
+        clean_prefix = strip_accents((prefix or "").strip().lower())
+        clamped_limit = max(1, min(100, limit))
+
+        stmt = select(Article.brand_name, func.count(Article.id).label("cnt")).where(
+            Article.brand_name.isnot(None), Article.brand_name != ""
+        )
+
+        if clean_prefix:
+            stmt = stmt.where(
+                _sql_unaccent_lower(Article.brand_name).like(f"%{clean_prefix}%")
+            )
+
+        if price_window is not None and price_window.requires_price_match:
+            store_codes, impossible = self._resolve_store_codes(price_window)
+            if impossible:
+                return []
+            exists_clause = self._build_price_window_exists(price_window, store_codes)
+            if exists_clause is not None:
+                stmt = stmt.where(exists_clause)
+
+        stmt = stmt.group_by(Article.brand_name)
+        if clean_prefix:
+            stmt = stmt.order_by(
+                case(
+                    (
+                        _sql_unaccent_lower(Article.brand_name).like(
+                            f"{clean_prefix}%"
+                        ),
+                        0,
+                    ),
+                    else_=1,
+                ),
+                func.count(Article.id).desc(),
+                Article.brand_name.asc(),
+            )
+        else:
+            stmt = stmt.order_by(
+                func.count(Article.id).desc(), Article.brand_name.asc()
+            )
+
+        rows = self._session.execute(stmt.limit(clamped_limit)).all()
+        return [(str(name), int(cnt)) for name, cnt in rows if name]
+
+    def get_available_chains(self, city: Optional[str] = None) -> List[str]:
+        """Returns distinct supermarket chain names with active prices."""
+        city_clean = _normalize_city_filter(city)
+        stmt = (
+            select(PointOfSale.brand_name)
+            .join(DailyPrice, DailyPrice.store_code == PointOfSale.code)
+            .where(PointOfSale.brand_name.isnot(None), PointOfSale.brand_name != "")
+        )
+        if city_clean:
+            stmt = stmt.where(
+                _sql_unaccent_lower(PointOfSale.city)
+                == strip_accents(city_clean.lower())
+            )
+        stmt = stmt.distinct().order_by(PointOfSale.brand_name.asc())
+        return [str(c) for c in self._session.execute(stmt).scalars().all() if c]
+
+    def get_available_package_units(self) -> List[str]:
+        """Returns distinct standardized package units ordered by frequency."""
+        stmt = (
+            select(Article.package_unit, func.count(Article.id).label("cnt"))
+            .where(Article.package_unit.isnot(None), Article.package_unit != "")
+            .group_by(Article.package_unit)
+            .order_by(func.count(Article.id).desc(), Article.package_unit.asc())
+            .limit(25)
+        )
+        return [str(u) for u, _ in self._session.execute(stmt).all() if u]
+
     def search_articles_paginated(
         self,
         query: str,
@@ -386,386 +1578,24 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
         mode: str = "fuzzy",
         city: Optional[str] = None,
     ) -> Tuple[List[Article], int]:
-        try:
-            q = (query or "").strip()
-            if not q:
-                return [], 0
+        q = (query or "").strip()
+        if not q:
+            return [], 0
 
-            page = max(1, page)
-            per_page = max(1, per_page)
-
-            city_clean = _normalize_city_filter(city)
-            city_filter: Any = None
-            if city_clean:
-                city_norm_lower = strip_accents(city_clean.lower())
-                city_store_codes = list(
-                    self._session.execute(
-                        select(PointOfSale.code).where(
-                            _sql_unaccent_lower(PointOfSale.city) == city_norm_lower
-                        )
-                    )
-                    .scalars()
-                    .all()
-                )
-                if not city_store_codes:
-                    return [], 0
-                if len(city_store_codes) <= CHUNK_SIZE:
-                    city_filter = (
-                        select(1)
-                        .select_from(DailyPrice)
-                        .where(
-                            DailyPrice.ean == Article.ean,
-                            DailyPrice.store_code.in_(city_store_codes),
-                        )
-                        .exists()
-                    )
-                else:
-                    city_filter = (
-                        select(1)
-                        .select_from(DailyPrice)
-                        .join(PointOfSale, DailyPrice.store_code == PointOfSale.code)
-                        .where(
-                            DailyPrice.ean == Article.ean,
-                            _sql_unaccent_lower(PointOfSale.city) == city_norm_lower,
-                        )
-                        .exists()
-                    )
-
-            base_stmt = select(Article).options(
-                joinedload(Article.brand),
-                joinedload(Article.category),
-                selectinload(Article.tags),
-            )
-
-            # 1. Exact / Direct EAN search if numeric
-            if q.isdigit() and len(q) >= 6:
-                ean_stmt = base_stmt.where(Article.ean == q)
-                if city_filter is not None:
-                    ean_stmt = ean_stmt.where(city_filter)
-                ean_res = self._session.execute(ean_stmt).scalars().unique().all()
-                if ean_res:
-                    total = len(ean_res)
-                    start = (page - 1) * per_page
-                    return list(ean_res[start : start + per_page]), total
-
-            q_lower = q.lower()
-            q_norm = strip_accents(q_lower)
-
-            if mode == "exact":
-                norm_pattern = f"%{q_norm}%"
-                filter_cond: Any = (
-                    (_sql_unaccent_lower(Article.name).like(norm_pattern))
-                    | (
-                        _sql_unaccent_lower(Article.clean_description).like(
-                            norm_pattern
-                        )
-                    )
-                    | (_sql_unaccent_lower(Article.brand_name).like(norm_pattern))
-                    | (Article.ean == q)
-                )
-                if city_filter is not None:
-                    filter_cond = and_(filter_cond, city_filter)
-                count_stmt = select(func.count(Article.id)).where(filter_cond)
-                total = self._session.execute(count_stmt).scalar() or 0
-
-                offset = (page - 1) * per_page
-                stmt = (
-                    base_stmt.where(filter_cond)
-                    .order_by(Article.name)
-                    .offset(offset)
-                    .limit(per_page)
-                )
-                items = list(self._session.execute(stmt).scalars().unique().all())
-                return items, total
-
-            # Fuzzy / Approximate Token Matching using lightweight candidate tuples
-            # Tuple layout: (id, ean, name, clean_description, brand_name, category_name)
-            candidates_map: Dict[str, Tuple[int, str, str, str, str, str]] = {}
-
-            cand_base = select(
-                Article.id,
-                Article.ean,
-                Article.name,
-                Article.clean_description,
-                Article.brand_name,
-                Category.name,
-            ).outerjoin(Category, Article.category_id == Category.id)
-            if city_filter is not None:
-                cand_base = cand_base.where(city_filter)
-
-            def _collect_candidates(
-                where_cond: Any, limit_rows: Optional[int] = None
-            ) -> None:
-                c_stmt = cand_base.where(where_cond)
-                if limit_rows is not None:
-                    c_stmt = c_stmt.limit(limit_rows)
-                for row in self._session.execute(c_stmt).all():
-                    candidates_map[row[1]] = (
-                        row[0],
-                        row[1],
-                        row[2] or "",
-                        row[3] or "",
-                        row[4] or "",
-                        row[5] or "",
-                    )
-
-            # Exact EAN check
-            _collect_candidates(Article.ean == q)
-
-            searchable_col = _sql_unaccent_lower(
-                func.coalesce(Article.name, "")
-                + " "
-                + func.coalesce(Article.clean_description, "")
-                + " "
-                + func.coalesce(Article.brand_name, "")
-            )
-
-            raw_tokens = [t.lower() for t in q.split() if t]
-            norm_tokens = [strip_accents(t) for t in raw_tokens if strip_accents(t)]
-            significant_tokens = [
-                t for t in norm_tokens if t not in _SEARCH_STOPWORDS and len(t) >= 3
-            ]
-
-            if len(significant_tokens) > 1:
-                # Prefer articles containing all significant tokens first
-                _collect_candidates(
-                    and_(
-                        *[searchable_col.like(f"%{tok}%") for tok in significant_tokens]
-                    ),
-                    limit_rows=3000,
-                )
-                if len(candidates_map) < 50:
-                    _collect_candidates(
-                        or_(
-                            *[
-                                searchable_col.like(f"%{tok}%")
-                                for tok in significant_tokens
-                            ]
-                        ),
-                        limit_rows=1500,
-                    )
-            elif len(significant_tokens) == 1:
-                _collect_candidates(
-                    searchable_col.like(f"%{significant_tokens[0]}%"),
-                    limit_rows=3000,
-                )
-            elif q_norm:
-                # Query consists solely of short tokens / stopwords (e.g. "te", "3d", "la")
-                _collect_candidates(
-                    or_(
-                        searchable_col.like(f"{q_norm}%"),
-                        searchable_col.like(f"% {q_norm}%"),
-                        _sql_unaccent_lower(Article.brand_name).like(f"%{q_norm}%"),
-                    ),
-                    limit_rows=1000,
-                )
-
-            eval_tokens = significant_tokens if significant_tokens else norm_tokens
-
-            # Fallback if few candidates: check brands with accent-normalized similarity
-            if len(candidates_map) < 50 and eval_tokens:
-                all_brand_names = (
-                    self._session.execute(select(Brand.name)).scalars().all()
-                )
-                matched_brand_names: List[str] = []
-                for b_name in all_brand_names:
-                    b_norm = strip_accents(b_name).lower()
-                    if not b_norm:
-                        continue
-                    if _fast_fuzzy_ratio(q_norm, b_norm, 0.75) >= 0.75:
-                        matched_brand_names.append(b_name)
-                        continue
-                    b_words = [w for w in b_norm.split() if len(w) >= 3]
-                    if any(
-                        _fast_fuzzy_ratio(tok, b_norm, 0.75) >= 0.75
-                        or any(
-                            _fast_fuzzy_ratio(tok, bw, 0.75) >= 0.75 for bw in b_words
-                        )
-                        for tok in eval_tokens
-                    ):
-                        matched_brand_names.append(b_name)
-
-                if matched_brand_names:
-                    _collect_candidates(
-                        Article.brand_name.in_(matched_brand_names),
-                        limit_rows=1500,
-                    )
-
-            # Bounded typo-stem SQL fallback (avoids full-table ORM scans on 50k+ catalogs)
-            if len(candidates_map) < 50:
-                stem_conds = []
-                for tok in significant_tokens:
-                    if len(tok) >= 4:
-                        p3 = tok[:3]
-                        s3 = tok[-3:]
-                        stem_conds.extend(
-                            [
-                                searchable_col.like(f"{p3}%"),
-                                searchable_col.like(f"% {p3}%"),
-                                searchable_col.like(f"%{s3} %"),
-                                searchable_col.like(f"%{s3}"),
-                            ]
-                        )
-                if stem_conds:
-                    _collect_candidates(or_(*stem_conds), limit_rows=1200)
-
-                if len(candidates_map) < 20:
-                    short_stem_conds = [
-                        or_(
-                            searchable_col.like(f"{tok[:2]}%"),
-                            searchable_col.like(f"% {tok[:2]}%"),
-                        )
-                        for tok in significant_tokens
-                        if 4 <= len(tok) <= 8
-                    ]
-                    if short_stem_conds:
-                        _collect_candidates(or_(*short_stem_conds), limit_rows=800)
-
-            # Precompile per-query regexes outside the scoring loop
-            word_q_re = re.compile(r"\b" + re.escape(q_norm) + r"\b")
-            deriv_q_re = re.compile(
-                r"\b(de|con|sabor|a base de)\s+" + re.escape(q_norm) + r"\b"
-            )
-            deriv_prefix_re = re.compile(
-                r"^(tostadas?|galletit?as?|alfajor(es)?|oblea|snack|fideos?|harina|cerveza|copos|cereal(es)?|barra|condimento)\b"
-            )
-            vinagre_prefix_re = re.compile(r"^(v\s+|vinagre\s+)")
-            std_pkg_re = re.compile(r"\b(1\s*kg|500\s*g|1000\s*g)\b")
-            dirty_unit_re = re.compile(r"\b(para\s+1\s*u)\b")
-
-            # Rank candidates by relevance and similarity score
-            scored: List[Tuple[float, str, int]] = []
-
-            for (
-                art_id,
-                art_ean,
-                art_name,
-                art_clean_desc,
-                art_brand,
-                art_cat,
-            ) in candidates_map.values():
-                if art_ean == q:
-                    scored.append((1000.0, art_name, art_id))
-                    continue
-
-                desc_str = (art_name or art_clean_desc).lower()
-                desc_norm = strip_accents(desc_str)
-                b_norm = strip_accents(art_brand.lower())
-                cat_norm = strip_accents(art_cat.lower())
-
-                # Exact match on name
-                if desc_norm == q_norm:
-                    scored.append((500.0, art_name, art_id))
-                    continue
-
-                score = 0.0
-
-                # 1. Primary Product: Does the description start with the query?
-                # e.g. "Arroz Gallo..." when searching "arroz"
-                if desc_norm.startswith(q_norm + " "):
-                    score += 100.0
-                elif q_norm in desc_norm:
-                    score += 40.0
-
-                # Direct brand match boost (e.g. "la anonima", "bimbo", "la serenisima")
-                if b_norm:
-                    if b_norm == q_norm:
-                        score += 45.0
-                    elif len(q_norm) >= 3 and q_norm in b_norm:
-                        score += 25.0
-
-                # 2. Whole word match
-                if word_q_re.search(desc_norm):
-                    score += 20.0
-
-                # 3. Category match
-                if q_norm in cat_norm:
-                    score += 15.0
-                    if desc_norm.startswith(q_norm + " "):
-                        score += 15.0
-
-                # 4. Derivative penalty
-                # When searching a staple (like "arroz"), items that are snacks, desserts,
-                # or derivatives ("tostadas de arroz", "galletitas de arroz", "arroz con leche",
-                # "vinagre de arroz") should be penalized so pure products rank first.
-                if deriv_q_re.search(desc_norm):
-                    score -= 50.0
-                if "con leche" in desc_norm or "con salsa" in desc_norm:
-                    score -= 50.0
-                if deriv_prefix_re.match(desc_norm):
-                    score -= 60.0
-                if vinagre_prefix_re.match(desc_norm):
-                    score -= 60.0
-
-                # 5. Fuzzy token fallback / typo tolerance
-                # Note: fuzzy_score * 30.0 <= 30.0, so only compute Levenshtein when score < 30.0
-                if score < 30.0 and eval_tokens:
-                    words = f"{desc_norm} {b_norm}".split()
-                    words_set = set(words)
-                    tok_scores = []
-                    for tok in eval_tokens:
-                        if tok in words_set:
-                            tok_scores.append(1.0)
-                            continue
-                        best_tok = 0.0
-                        for word in words:
-                            sim = _fast_fuzzy_ratio(tok, word, max(0.45, best_tok))
-                            if sim > best_tok:
-                                best_tok = sim
-                        tok_scores.append(best_tok)
-                    avg_tok = sum(tok_scores) / len(tok_scores)
-                    fuzzy_score = max(
-                        _fast_fuzzy_ratio(q_norm, desc_norm, 0.55),
-                        _fast_fuzzy_ratio(q_norm, b_norm, 0.55),
-                        avg_tok,
-                    )
-                    if fuzzy_score >= 0.55:
-                        score = max(score, fuzzy_score * 30.0)
-
-                # 6. Brand and packaging quality boosts (only if the product matched the search query)
-                if score > 0:
-                    if b_norm:
-                        score += 5.0
-                    if std_pkg_re.search(desc_norm):
-                        score += 5.0
-
-                # Penalize dirty or truncated items (e.g. "arroz para 1 u")
-                if dirty_unit_re.search(desc_norm):
-                    score -= 40.0
-
-                if score >= 3.5:
-                    scored.append((score, art_name, art_id))
-
-            scored.sort(key=lambda item: (-item[0], item[1]))
-            total = len(scored)
-            start = (page - 1) * per_page
-            page_slice = scored[start : start + per_page]
-            if not page_slice:
-                return [], total
-
-            page_ids = [art_id for _, _, art_id in page_slice]
-            loaded_articles = (
-                self._session.execute(base_stmt.where(Article.id.in_(page_ids)))
-                .scalars()
-                .unique()
-                .all()
-            )
-            articles_by_id = {a.id: a for a in loaded_articles}
-            return [
-                articles_by_id[art_id]
-                for _, _, art_id in page_slice
-                if art_id in articles_by_id
-            ], total
-        except Exception as exc:
-            logger.error(
-                "Error executing search_articles_paginated (query=%r, mode=%s, city=%r, page=%s): %s",
-                query,
-                mode,
-                city,
-                page,
-                exc,
-            )
-            raise
+        city_clean = _normalize_city_filter(city)
+        criteria = ArticleSearchCriteria(
+            query=q,
+            mode="exact" if mode == "exact" else "fuzzy",
+            price_window=PriceWindow(
+                priced_only=False,
+                city=city_clean,
+            ),
+            page=max(1, page),
+            per_page=max(1, per_page),
+            include_facets=False,
+        )
+        result = self.search_articles_by_criteria(criteria)
+        return result.articles, result.total
 
     def search_articles(
         self,
@@ -1210,6 +2040,16 @@ class SqlAlchemyPriceRepository(PriceRepositoryPort):
                 return date.fromisoformat(res)
             return res
         return None
+
+    def get_price_date_bounds(self) -> Tuple[Optional[date], Optional[date]]:
+        stmt = select(func.min(DailyPrice.date), func.max(DailyPrice.date))
+        row = self._session.execute(stmt).first()
+        if not row:
+            return None, None
+        min_d, max_d = row[0], row[1]
+        parsed_min = date.fromisoformat(min_d) if isinstance(min_d, str) else min_d
+        parsed_max = date.fromisoformat(max_d) if isinstance(max_d, str) else max_d
+        return parsed_min, parsed_max
 
     def get_article_price_stats(
         self, ean: str, city: Optional[str] = None, price_date: Optional[date] = None

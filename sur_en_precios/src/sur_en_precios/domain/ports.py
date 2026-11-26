@@ -3,7 +3,13 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from sur_en_precios.domain.models import ArticlePriceStats
+from sur_en_precios.domain.models import (
+    ArticlePriceStats,
+    ArticleSearchCriteria,
+    ArticleSearchHit,
+    ArticleSearchPage,
+    PriceWindow,
+)
 from sur_en_precios.domain.models_public import (
     ArticleCard,
     ArticleMetric,
@@ -114,6 +120,43 @@ class CatalogRepositoryPort(ABC):
         items = self.search_articles(query, limit=per_page, mode=mode, city=city)
         return items, len(items)
 
+    def search_articles_by_criteria(
+        self, criteria: ArticleSearchCriteria
+    ) -> ArticleSearchPage:
+        """Executes a composable multi-criteria article search returning hits and optional facets."""
+        items, total = self.search_articles_paginated(
+            query=criteria.query,
+            page=criteria.page,
+            per_page=criteria.per_page,
+            mode=criteria.mode,
+            city=criteria.price_window.city,
+        )
+        return ArticleSearchPage(
+            hits=tuple(ArticleSearchHit(article=item) for item in items),
+            total=total,
+            page=criteria.page,
+            per_page=criteria.per_page,
+            effective_date_from=criteria.price_window.date_from,
+            effective_date_to=criteria.price_window.date_to,
+        )
+
+    def suggest_brands(
+        self,
+        prefix: str = "",
+        limit: int = 20,
+        price_window: Optional[PriceWindow] = None,
+    ) -> List[Tuple[str, int]]:
+        """Returns matching (brand_name, article_count) pairs for autocomplete."""
+        return []
+
+    def get_available_chains(self, city: Optional[str] = None) -> List[str]:
+        """Returns distinct supermarket chain names with active points of sale."""
+        return []
+
+    def get_available_package_units(self) -> List[str]:
+        """Returns distinct standardized package units present in the catalog."""
+        return []
+
     @abstractmethod
     def get_article_by_ean(self, ean: str) -> Optional[ArticleCard]: ...
 
@@ -169,6 +212,11 @@ class PriceRepositoryPort(ABC):
     def get_latest_price_date(self) -> Optional[date]:
         """Returns the latest date present in daily prices, if available."""
         return None
+
+    def get_price_date_bounds(self) -> Tuple[Optional[date], Optional[date]]:
+        """Returns (earliest_date, latest_date) present in daily prices, if available."""
+        latest = self.get_latest_price_date()
+        return (latest, latest)
 
     def get_article_price_stats(
         self, ean: str, city: Optional[str] = None, price_date: Optional[date] = None

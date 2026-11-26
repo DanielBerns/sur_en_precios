@@ -1,12 +1,18 @@
 """Unit and integration tests for article search pagination."""
 
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
 from sur_en_precios.adapters.database.repositories import SqlAlchemyCatalogRepository
-from sur_en_precios.domain.models_public import Article, PublicBase
+from sur_en_precios.domain.models_public import (
+    Article,
+    DailyPrice,
+    PointOfSale,
+    PublicBase,
+)
 from sur_en_precios.web.public_app import create_public_app
 from sur_en_precios.web.public_app.schemas import Pagination
 
@@ -146,12 +152,21 @@ def test_public_app_search_pagination_view(tmp_path: Path):
     app = create_public_app(workdir=workdir)
     app.config["TESTING"] = True
 
-    # Seed public DB with 35 articles
+    # Seed public DB with 35 priced articles + 2 unpriced articles
     config = app.config["APP_CONFIG"]
     public_engine = create_engine(f"sqlite:///{config.get_public_db_path()}")
     PublicBase.metadata.create_all(public_engine)
 
+    today = date(2026, 11, 18)
     with Session(public_engine) as session:
+        store = PointOfSale(
+            code="pos-cr-1",
+            brand_name="La Anónima",
+            branch_name="Centro",
+            city="Comodoro Rivadavia",
+            province="Chubut",
+            province_code="AR-U",
+        )
         articles = [
             Article(
                 ean=f"7792000{i:03d}",
@@ -162,21 +177,48 @@ def test_public_app_search_pagination_view(tmp_path: Path):
             )
             for i in range(1, 36)
         ]
-        session.add_all(articles)
+        unpriced_articles = [
+            Article(
+                ean=f"7792999{i:03d}",
+                name=f"Leche Entera Sin Precio {i:02d} 1L",
+                clean_description=f"Leche Entera Sin Precio {i:02d} 1L",
+                raw_description=f"LECHE SIN PRECIO {i:02d}",
+                brand_name="La Serenísima",
+            )
+            for i in range(1, 3)
+        ]
+        prices = [
+            DailyPrice(
+                date=today,
+                ean=f"7792000{i:03d}",
+                store_code="pos-cr-1",
+                price=1500 + i,
+            )
+            for i in range(1, 36)
+        ]
+        session.add_all([store, *articles, *unpriced_articles, *prices])
         session.commit()
 
     client = app.test_client()
 
-    # 1. Search page 1 (default per_page=20)
+    # 1. Search page 1 (default per_page=20, priced_only=True excludes 2 unpriced articles)
     res_p1 = client.get("/?q=Leche")
     assert res_p1.status_code == 200
     html_p1 = res_p1.get_data(as_text=True)
 
     assert "Mostrando 1-20 de 35 artículos encontrados" in html_p1
     assert "Leche Entera Clasica 01 1L" in html_p1
+    assert "Leche Entera Sin Precio" not in html_p1
     assert 'class="pagination"' in html_p1
     assert 'class="page-link active">1</span>' in html_p1
     assert "page=2" in html_p1
+
+    # 1b. Explicitly including unpriced articles returns all 37
+    res_inc = client.get("/?q=Leche&include_unpriced=1")
+    assert res_inc.status_code == 200
+    assert "Mostrando 1-20 de 37 artículos encontrados" in res_inc.get_data(
+        as_text=True
+    )
 
     # 2. Search page 2 (remaining 15 articles)
     res_p2 = client.get("/?q=Leche&page=2")

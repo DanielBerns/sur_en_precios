@@ -1,9 +1,19 @@
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional, Tuple
 
 from sur_en_precios.domain.models_public import ArticleCard, Store
 from sur_en_precios.domain.models_user import BasketItem
+
+SearchMode = Literal["fuzzy", "exact"]
+SearchSortOption = Literal[
+    "relevance",
+    "price_asc",
+    "price_desc",
+    "name_asc",
+    "brand_asc",
+    "stores_desc",
+]
 
 
 @dataclass
@@ -85,3 +95,127 @@ class ArticlePriceStats:
     most_expensive_store: Optional[str] = None
     stores_count: int = 0
     store_prices: List[StorePriceDetail] = field(default_factory=list)
+
+
+@dataclass(frozen=True, slots=True)
+class PriceWindow:
+    """Filter criteria scoping article search to observed prices within a window."""
+
+    priced_only: bool = True
+    window_days: Optional[int] = None
+    date_from: Optional[date] = None
+    date_to: Optional[date] = None
+    min_price: Optional[int] = None
+    max_price: Optional[int] = None
+    city: Optional[str] = None
+    chains: Tuple[str, ...] = ()
+
+    @property
+    def has_price_constraints(self) -> bool:
+        return (
+            self.window_days is not None
+            or self.date_from is not None
+            or self.date_to is not None
+            or self.min_price is not None
+            or self.max_price is not None
+            or bool(self.city)
+            or bool(self.chains)
+        )
+
+    @property
+    def requires_price_match(self) -> bool:
+        return self.priced_only or self.has_price_constraints
+
+
+@dataclass(frozen=True, slots=True)
+class ArticleSearchCriteria:
+    """Composable multi-criteria specification for catalog article search."""
+
+    query: str = ""
+    mode: SearchMode = "fuzzy"
+    brands: Tuple[str, ...] = ()
+    exclude_terms: Tuple[str, ...] = ()
+    department_slug: Optional[str] = None
+    category_slugs: Tuple[str, ...] = ()
+    tags: Tuple[str, ...] = ()
+    package_units: Tuple[str, ...] = ()
+    price_window: PriceWindow = field(default_factory=PriceWindow)
+    sort_by: SearchSortOption = "relevance"
+    page: int = 1
+    per_page: int = 20
+    include_facets: bool = False
+
+    @property
+    def has_active_filters(self) -> bool:
+        """Returns True if any search term or structured filter is specified."""
+        return bool(
+            self.query.strip()
+            or self.brands
+            or self.exclude_terms
+            or self.department_slug
+            or self.category_slugs
+            or self.tags
+            or self.package_units
+            or self.price_window.window_days is not None
+            or self.price_window.date_from is not None
+            or self.price_window.date_to is not None
+            or self.price_window.min_price is not None
+            or self.price_window.max_price is not None
+            or self.price_window.chains
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ArticlePriceSummary:
+    """Window-scoped observed price summary for a single article."""
+
+    min_price: Optional[int] = None
+    max_price: Optional[int] = None
+    reference_price: Optional[int] = None
+    stores_count: int = 0
+    latest_date: Optional[date] = None
+
+
+@dataclass(frozen=True, slots=True)
+class ArticleSearchHit:
+    """Single article result enriched with its price summary in the active window."""
+
+    article: ArticleCard
+    price_summary: Optional[ArticlePriceSummary] = None
+    score: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class SearchFacetValue:
+    """Single facet bucket (e.g., brand or category) with matching article count."""
+
+    value: str
+    label: str
+    count: int
+
+
+@dataclass(frozen=True, slots=True)
+class ArticleSearchFacets:
+    """Disjunctive facets and available price date bounds for refining a search."""
+
+    brands: Tuple[SearchFacetValue, ...] = ()
+    categories: Tuple[SearchFacetValue, ...] = ()
+    available_date_min: Optional[date] = None
+    available_date_max: Optional[date] = None
+
+
+@dataclass(frozen=True, slots=True)
+class ArticleSearchPage:
+    """Paginated search result with hits, total count, facets, and resolved date window."""
+
+    hits: Tuple[ArticleSearchHit, ...] = ()
+    total: int = 0
+    page: int = 1
+    per_page: int = 20
+    facets: ArticleSearchFacets = field(default_factory=ArticleSearchFacets)
+    effective_date_from: Optional[date] = None
+    effective_date_to: Optional[date] = None
+
+    @property
+    def articles(self) -> List[ArticleCard]:
+        return [hit.article for hit in self.hits]

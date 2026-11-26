@@ -156,7 +156,13 @@ def edit_basket(basket_id: int):
             config = current_app.config["APP_CONFIG"]
             with get_public_session() as pub_session:
                 cat_repo = get_catalog_repository(pub_session)
+                price_repo = get_price_repository(pub_session)
                 cities = cat_repo.get_cities_for_region(config.get_region())
+                chains = cat_repo.get_available_chains()
+                package_units = cat_repo.get_available_package_units()
+                available_date_min, available_date_max = (
+                    price_repo.get_price_date_bounds()
+                )
                 departments = cat_repo.get_departments()
                 departments_data = [
                     {
@@ -197,6 +203,10 @@ def edit_basket(basket_id: int):
                 departments=departments_data,
                 departments_json=json.dumps(departments_data),
                 cities=cities,
+                chains=chains,
+                package_units=package_units,
+                available_date_min=available_date_min,
+                available_date_max=available_date_max,
             )
     except Exception as exc:
         logger.error("Error loading basket editor: %s", exc)

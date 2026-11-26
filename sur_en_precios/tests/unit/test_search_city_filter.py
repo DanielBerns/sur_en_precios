@@ -268,14 +268,20 @@ def test_website_search_city_selector_and_pagination(tmp_path: Path):
     assert "Comodoro Rivadavia" in buscar_html
     assert "Trelew" in buscar_html
 
-    # 3. Search with "all cities" (empty city param) returns all matching articles
+    # 3. Search with "all cities" (empty city param) returns priced matching articles by default
     res_all = client.get("/?q=Leche&city=")
     assert res_all.status_code == 200
     html_all = res_all.get_data(as_text=True)
     assert "Leche Entera Comodoro 1L" in html_all
     assert "Leche Entera Trelew 1L" in html_all
     assert "Leche Entera Compartida 1L" in html_all
+    assert "Leche Sin Precio Local 1L" not in html_all
     assert "Todas las ciudades" in html_all
+
+    # 3b. Opting into unpriced items returns unpriced articles as well
+    res_all_unpriced = client.get("/?q=Leche&city=&include_unpriced=1")
+    assert res_all_unpriced.status_code == 200
+    assert "Leche Sin Precio Local 1L" in res_all_unpriced.get_data(as_text=True)
 
     # 4. Search scoped to Trelew only returns Trelew articles and propagates city to article links
     res_tw = client.get("/?q=Leche&city=Trelew")
@@ -306,9 +312,15 @@ def test_website_search_city_selector_and_pagination(tmp_path: Path):
     assert "Buscar en todas las ciudades" in html_empty_tw
 
     # 7. API /api/articles/search supports city filtering (paginated and unpaginated)
+    # Default priced_only=True excludes unpriced article 779000100005 (returns 4)
     api_all = client.get("/api/articles/search?q=Leche")
     assert api_all.status_code == 200
-    assert len(api_all.get_json()) == 5
+    assert len(api_all.get_json()) == 4
+
+    # Opt-out priced_only=0 returns all 5 articles including unpriced
+    api_all_unpriced = client.get("/api/articles/search?q=Leche&priced_only=0")
+    assert api_all_unpriced.status_code == 200
+    assert len(api_all_unpriced.get_json()) == 5
 
     api_tw = client.get("/api/articles/search?q=Leche&city=Trelew")
     assert api_tw.status_code == 200
