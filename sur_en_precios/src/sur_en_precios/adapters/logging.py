@@ -1,4 +1,5 @@
 import logging
+import sys
 from logging.handlers import RotatingFileHandler
 
 from pythonjsonlogger import jsonlogger
@@ -7,7 +8,7 @@ from sur_en_precios.config import Config
 
 
 def setup_application_logging(config: Config) -> logging.Logger:
-    """Configures structured JSON logging with RotatingFileHandler and ConsoleHandler."""
+    """Configures structured JSON logging with RotatingFileHandler and stderr ConsoleHandler."""
     logger = logging.getLogger("sur_en_precios")
     log_level_str = config.get_log_level().upper()
     logger.setLevel(getattr(logging, log_level_str, logging.INFO))
@@ -22,8 +23,8 @@ def setup_application_logging(config: Config) -> logging.Logger:
         rename_fields={"asctime": "timestamp", "levelname": "level"},
     )
 
-    # Console Handler
-    console_handler = logging.StreamHandler()
+    # Console Handler (explicitly stderr to keep stdout clean for stdio protocols like MCP)
+    console_handler = logging.StreamHandler(sys.stderr)
     console_handler.setFormatter(formatter)
     logger.addHandler(console_handler)
 

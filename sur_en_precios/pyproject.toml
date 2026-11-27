@@ -18,8 +18,17 @@ dependencies = [
     "sqlalchemy>=2.0.36,<2.1.0",
 ]
 
+[project.optional-dependencies]
+mcp = [
+    "mcp>=2.0.0,<3.0.0",
+]
+
+[project.scripts]
+sur-en-precios-mcp = "sur_en_precios.mcp.server:main"
+
 [dependency-groups]
 dev = [
+    "mcp>=2.0.0,<3.0.0",
     "mypy>=1.10.0",
     "pytest>=8.0.0",
     "ruff>=0.4.0",

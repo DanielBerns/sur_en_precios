@@ -336,6 +336,60 @@ application = create_app()
 | **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--region`, `--date`, `--workdir` |
 | **Log Analyzer** | `sur_en_precios.tools.log_analyzer` | Queries and filters structured JSON execution logs. | `--summary`, `--level`, `--search`, `--tail` |
 | **Style Editor** | `sur_en_precios.tools.run_style_editor` | Launches the local-network visual color palette editor for `style.css`. | `--host`, `--port`, `--workdir`, `--style-css` |
+| **MCP Server** | `sur_en_precios.mcp.server` (`sur-en-precios-mcp`) | Runs the local read-only `stdio` Model Context Protocol server for AI assistants. | `--workdir` |
+
+---
+
+## 🤖 Local MCP Server (`stdio`)
+
+Sur en Precios includes a local, strictly read-only **Model Context Protocol (MCP)** server (`sur_en_precios.mcp`) that exposes the regional price catalog, multi-store basket optimizer, and historical basket evolution analytics directly to MCP-compatible AI assistants (Antigravity, Claude Desktop, Cursor, etc.).
+
+### 1. Installation & Launch
+
+The `mcp` SDK is declared as an optional extra (`[project.optional-dependencies].mcp`) and included in the default dev group so PythonAnywhere's production `requirements.txt` stays lean:
+
+```bash
+# Install dependencies (dev includes mcp; on production/UNPSJB without dev use --extra mcp)
+uv sync --extra mcp
+
+# Launch the stdio MCP server (uses --workdir, WORKING_DIRECTORY, or ~/Info/sur_en_precios)
+uv run sur-en-precios-mcp --workdir ~/Info/sur_en_precios
+# Equivalent module invocation:
+uv run python -m sur_en_precios.mcp.server --workdir ~/Info/sur_en_precios
+```
+
+### 2. Example MCP Client Configuration
+
+Add the following entry to your MCP client's configuration (replacing the paths with your local checkout and workdir):
+
+```json
+{
+  "mcpServers": {
+    "sur-en-precios": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/path/to/sur_en_precios/sur_en_precios",
+        "sur-en-precios-mcp",
+        "--workdir",
+        "/home/<user>/Info/sur_en_precios"
+      ]
+    }
+  }
+}
+```
+
+### 3. Exposed MCP Capabilities (Read-Only)
+
+- **Catalog & Price Tools**: `get_catalog_status`, `list_departments`, `list_stores`, `search_articles`, `suggest_brands`, `get_article_price_stats`.
+- **Basket & Optimization Tools**: `list_baskets` *(YAML benchmarks + public baskets only)*, `get_basket_details`, `optimize_basket`.
+- **Historical Evolution Tools** *(requires `evolution.sqlite`)*: `list_tracked_baskets`, `get_basket_trend`, `compare_cities_basket`, `rank_basket_stores`, `get_inflation_drivers`.
+- **Resources**: `surenprecios://catalog/status`, `surenprecios://catalog/departments`, `surenprecios://baskets/public/{basket_uuid}`.
+- **Prompts**: `plan_weekly_shopping`, `analyze_basket_inflation`.
+
+> [!NOTE]
+> All SQLite connections are opened in read-only mode (`?mode=ro`, or `?mode=ro&immutable=1` for Red/Green slots), automatically follow Red/Green slot cutovers without restarting, never expose private user baskets or credentials, and direct all diagnostic logs strictly to `stderr`.
 
 ---
 

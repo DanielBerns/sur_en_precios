@@ -459,6 +459,44 @@ application = create_app()
 | **Run Harvest** | `sur_en_precios.tools.run_harvest` | Scrapes remote SEPA web portal and downloads archives. | `--workdir`, `--force` |
 | **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--region`, `--date`, `--workdir` |
 | **Log Analyzer** | `sur_en_precios.tools.log_analyzer` | Queries and filters structured JSON execution logs. | `--summary`, `--level`, `--search`, `--tail` |
+| **MCP Server** | `sur_en_precios.mcp.server` (`sur-en-precios-mcp`) | Runs the local read-only `stdio` Model Context Protocol server for AI assistants. | `--workdir` |
+
+---
+
+## 🤖 Local MCP Server (`stdio`)
+
+Sur en Precios ships a local, strictly read-only **Model Context Protocol (MCP)** adapter (`sur_en_precios.mcp`) that lets MCP-compatible AI assistants (Antigravity, Claude Desktop, Cursor, etc.) query regional SEPA prices, optimize shopping baskets across supermarkets, and analyze historical inflation directly from local SQLite databases.
+
+```bash
+cd sur_en_precios
+uv sync --extra mcp
+uv run sur-en-precios-mcp --workdir ~/Info/sur_en_precios
+```
+
+Example MCP client config:
+
+```json
+{
+  "mcpServers": {
+    "sur-en-precios": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "/path/to/sur_en_precios/sur_en_precios",
+        "sur-en-precios-mcp",
+        "--workdir",
+        "/home/<user>/Info/sur_en_precios"
+      ]
+    }
+  }
+}
+```
+
+- **Tools (14 read-only)**: `get_catalog_status`, `list_departments`, `list_stores`, `search_articles`, `suggest_brands`, `get_article_price_stats`, `list_baskets`, `get_basket_details`, `optimize_basket`, `list_tracked_baskets`, `get_basket_trend`, `compare_cities_basket`, `rank_basket_stores`, `get_inflation_drivers`.
+- **Resources (3)**: `surenprecios://catalog/status`, `surenprecios://catalog/departments`, `surenprecios://baskets/public/{basket_uuid}`.
+- **Prompts (2)**: `plan_weekly_shopping`, `analyze_basket_inflation`.
+- **Safety**: Strictly read-only SQLite URI connections, automatic Red/Green slot rebinding, private baskets excluded, and `stderr`-only logging so `stdio` JSON-RPC framing stays clean.
 
 ---
 
