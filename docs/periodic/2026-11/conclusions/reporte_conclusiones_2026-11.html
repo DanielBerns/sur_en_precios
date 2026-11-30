@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Sur en Precios — Conclusiones (2026-11)</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    body {
+      font-family: "Georgia", "Liberation Serif", "DejaVu Serif", serif;
+      color: #0F172A;
+      max-width: 960px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+      line-height: 1.58;
+      font-size: 10.5pt;
+    }
+    h1 { font-size: 1.75rem; color: #0F294A; border-bottom: 2px solid #1E3A5F; padding-bottom: 0.4rem; margin-top: 0; }
+    h2 { font-size: 1.3rem; color: #1E3A5F; border-bottom: 1px solid #CBD5E1; padding-bottom: 0.25rem; margin-top: 1.8rem; page-break-after: avoid; }
+    h3 { font-size: 1.08rem; color: #334155; margin-top: 1.3rem; page-break-after: avoid; }
+    blockquote {
+      background: #FEF3C7;
+      border-left: 4px solid #D97706;
+      padding: 0.75rem 1rem;
+      margin: 1rem 0;
+      border-radius: 4px;
+      color: #78350F;
+    }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0 1.4rem; font-size: 0.85rem; font-family: system-ui, -apple-system, sans-serif; }
+    th, td { border: 1px solid #CBD5E1; padding: 0.42rem 0.55rem; text-align: left; vertical-align: top; }
+    th { background: #F1F5F9; color: #0F172A; font-weight: 600; }
+    tr:nth-child(even) td { background: #FAFBFD; }
+    code { background: #F1F5F9; padding: 0.1rem 0.3rem; border-radius: 3px; font-size: 0.88em; }
+    img { max-width: 100%; height: auto; border: 1px solid #E2E8F0; border-radius: 5px; margin: 0.8rem 0; display: block; }
+    hr { border: none; border-top: 1px solid #CBD5E1; margin: 1.6rem 0; }
+    .bib-entry { margin-left: 1.8rem; text-indent: -1.8rem; margin-bottom: 0.55rem; }
+  </style>
+</head>
+<body>
+<h1>Informe Periódico de Conclusiones (2026-11): Estrategias de Consumo, Dispersión Minorista y Dinámica Intramensual de Precios en las 11 Localidades del Chubut</h1>
+<p><strong>Capa B (Conclusiones e Interpretación Metodológica) — Estrictamente desacoplada del Paquete de Datos Congelado (Capa A)</strong></p>
+<hr />
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Campo</th>
+<th style="text-align: left;">Detalle</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Proyecto de referencia</strong></td>
+<td style="text-align: left;"><em>«Estrategias de consumo y posición social de hogares en Trelew»</em> (generalizado a la provincia del Chubut, <code>AR-U</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dirección académica referenciada</strong></td>
+<td style="text-align: left;">Mag. Marina Yolanda Mansilla (FCE — UNPSJB, Sede Trelew)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Plataforma empírica</strong></td>
+<td style="text-align: left;"><strong>Sur en Precios</strong> (OERNP, FCE-UNPSJB) — Almacén histórico inmutable DuckDB/Parquet sin arrastre (<em>carry-forward</em> = 0 días)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Período y cobertura</strong></td>
+<td style="text-align: left;"><!-- DP:power.first_date=2026-10-01 -->2026-10-01 a <!-- DP:power.last_date=2026-11-27 -->2026-11-27 (<!-- DP:power.total_days=53 -->53 días frescos; <!-- DP:power.distinct_months=2 -->2 meses calendario; <!-- DP:catalog.cities_count=11 -->11 ciudades; <!-- DP:catalog.stores_count=46 -->46 sucursales)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Volumen auditado</strong></td>
+<td style="text-align: left;"><!-- DP:dq.total_raw_rows=18700336 -->18.700.336 observaciones brutas SEPA → <!-- DP:dq.total_clean_rows=18699583 -->18.699.583 limpias (<!-- DP:dq.excluded_rows=753 -->753 atípicos excluidos y auditados; <!-- DP:dq.corrupt_zips=53 -->53 archivos internos corruptos registrados)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Paquete de Datos vinculado (Capa A)</strong></td>
+<td style="text-align: left;"><code>../data_package/manifest.json</code> (Git SHA <code>5aa8bdb</code>, generado <code>2026-11-29T18:33:19Z</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Estado de potencia estadística</strong></td>
+<td style="text-align: left;"><code>&lt;!-- DP:power.status=EXPLORATORY --&gt;EXPLORATORY</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>⚠️ ALERTA DE POTENCIA ESTADÍSTICA — ESTADO EXPLORATORIO:</strong> EXPLORATORIO: 53 fechas activas en 2 meses (2 meses completos ≥26 días, 0 parciales; entre 1 y 2 réplicas por día del mes). Se requieren ≥3 meses completos para inferencia confirmatoria. Ningún resultado sobre diferencias por <em>día del mes</em> debe interpretarse como ley confirmatoria hasta acumular ≥ 3 meses calendario completos en ejecuciones periódicas sucesivas. Las conclusiones estructurales transversales (brechas entre ciudades, sustitución de marcas, fijación uniforme intrarred y <em>poverty penalty</em>) sí cuentan con alta precisión sobre los días observados.</p>
+</blockquote>
+<h2>1. Matriz de Veredictos Empíricos (Separación Estricta de Evidencia)</h2>
+<p>Cada hipótesis operacionalizada en la Capa A recibe un veredicto regido automáticamente por el tamaño de efecto, su significación estadística y la compuerta de potencia temporal:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dimensión / Hipótesis</th>
+<th style="text-align: left;">Veredicto</th>
+<th style="text-align: left;">Evidencia principal (Capa A)</th>
+<th style="text-align: left;">Alcance / Resguardo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>S1. Sustitución de marcas (Líder → Económica / Agnóstica)</strong></td>
+<td style="text-align: left;"><strong>Confirmado</strong></td>
+<td style="text-align: left;">Ahorro medio provincial: <!-- DP:prov.mean_s1_brand_saving_pct=28.88 -->28,88% (Canasta B) y <!-- DP:prov.mean_s1_agnostic_saving_pct=40.93 -->40,93% (mínimo agnóstico ARS/kg–L)</td>
+<td style="text-align: left;">Evaluado estrictamente en precios de lista en las 11 ciudades (<code>city_monthly_summary.csv</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>S2. Búsqueda multitienda acotada (2 locales vs. mejor único)</strong></td>
+<td style="text-align: left;"><strong>Confirmado (solo Nivel 1)</strong></td>
+<td style="text-align: left;">Ahorro adicional medio en hubs multicanal: <!-- DP:prov.mean_s2_leader_two_store_pct=3.44 -->3,44% (Líderes) y <!-- DP:prov.mean_s2_economy_two_store_pct=7.33 -->7,33% (Económica)</td>
+<td style="text-align: left;">N/A estructural en las 7 localidades monocadena (<code>La Anónima</code>) de Chubut.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>S3. Penalización por envase chico (<em>poverty penalty</em>) y <em>quantity surcharges</em></strong></td>
+<td style="text-align: left;"><strong>Confirmado</strong></td>
+<td style="text-align: left;">Mediana provincial de recargo: <!-- DP:prov.median_pp_penalty_pct=17.24 -->+17,24% sobre <!-- DP:prov.total_pp_pairs=4899 -->4899 pares ciudad-producto; inversiones (<em>quantity surcharges</em>): <!-- DP:prov.mean_qs_share_pct=9.42 -->9,42%</td>
+<td style="text-align: left;">Detector automático misma marca/línea/subcategoría (<code>poverty_penalty_pairs.csv</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>S4. Temporalidad (Nominal vs. Detrended; Almacenables vs. Perecederos)</strong></td>
+<td style="text-align: left;"><strong>Exploratorio (sin señal significativa)</strong></td>
+<td style="text-align: left;">Descompone la ventaja nominal de anticipar compras al cobro (deriva inflacionaria) frente al residuo cíclico puro (<code>timing_strategies.csv</code>).</td>
+<td style="text-align: left;">Almacenables (11 rubros) separados de perecederos (3 rubros).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Modelo 1. Diferencias de precios de lista según día del mes (FE bidireccional)</strong></td>
+<td style="text-align: left;"><strong>Exploratorio (sin señal significativa)</strong></td>
+<td style="text-align: left;"><em>F</em> = <!-- DP:econ.m1_joint_f=1.68 -->1,68, <em>p</em> = <!-- DP:econ.m1_joint_p=0.18265 -->0,1827 (<em>N</em> = <!-- DP:econ.m1_n_obs=557535 -->557.535); Friedman 11 ciudades: <em>p</em> = <!-- DP:econ.friedman_p=0.114294 -->0,1143</td>
+<td style="text-align: left;">Precios frescos sin arrastre; controla tendencia mensual, FE artículo-local-mes y día de semana.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Modelo 2. Concentración de remarcaciones (hazard diario) por día del mes</strong></td>
+<td style="text-align: left;"><strong>Exploratorio (sin señal significativa)</strong></td>
+<td style="text-align: left;">Test conjunto bloques del mes sobre tasa diaria de subas: <em>F</em> = <!-- DP:econ.m2_hike_joint_f=2.2817 -->2,28, <em>p</em> = <!-- DP:econ.m2_hike_joint_p=0.141421 -->0,1414</td>
+<td style="text-align: left;">Calculado sobre todas las transiciones consecutivas limpias (<em>t</em> − 1 → <em>t</em>) del catálogo provincial.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Modelo 3. Ciclos de promociones SEPA (<code>promo1</code>, solo cadenas informantes)</strong></td>
+<td style="text-align: left;"><strong>Exploratorio (señal preliminar, p &lt; 0,05)</strong></td>
+<td style="text-align: left;">Incidencia <em>p</em> = <!-- DP:econ.m3_promo_inc_joint_p=0.003145 -->0,0031; Profundidad descuento <em>p</em> = <!-- DP:econ.m3_promo_depth_joint_p=0.000355 -->0,0004</td>
+<td style="text-align: left;">Restringido a <!-- DP:promo.reporting_chains_count=4 -->4 cadenas informantes; <!-- DP:promo.non_reporting_chains_count=5 -->5 cadenas con 0 reportes excluidas.</td>
+</tr>
+</tbody>
+</table>
+<h2>2. Generalización Provincial: Estructura en Dos Niveles de las 11 Localidades</h2>
+<p>La extensión día a día desde Trelew hacia toda la provincia del Chubut confirma una <strong>bifurcación estructural del mercado minorista formal</strong>: solo <strong>4 ciudades</strong> (Comodoro Rivadavia, Puerto Madryn, Trelew y Rada Tilly) presentan competencia intercadena en SEPA (Nivel 1), mientras que las <strong>7 localidades restantes</strong> operan bajo un único informante formal (<code>La Anónima</code>, Nivel 2). La siguiente tabla sintetiza el desempeño diario promedio sobre los <!-- DP:catalog.slots_count=14 -->14 rubros homogéneos curados (<!-- DP:catalog.slot_eans_mapped=690 -->690 EANs mapeados):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ciudad</th>
+<th style="text-align: center;">Nivel</th>
+<th style="text-align: left;">Zona</th>
+<th style="text-align: center;">Índice Censal (Chubut=100)</th>
+<th style="text-align: center;">Canasta A Líder (ARS)</th>
+<th style="text-align: center;">Canasta B Econ. (ARS)</th>
+<th style="text-align: center;">Mín. Agnóstico (ARS/kg–L)</th>
+<th style="text-align: center;">Ahorro S1 Marca</th>
+<th style="text-align: center;">Ahorro S2 (2 locales, B)</th>
+<th style="text-align: center;">Tasa Sust. A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Puerto Madryn</strong></td>
+<td style="text-align: center;">Tier 1</td>
+<td style="text-align: left;">Corredor Costero / VIRCH-Norte</td>
+<td style="text-align: center;"><!-- DP:city.puerto_madryn.census_index=98.78 -->98.78</td>
+<td style="text-align: center;"><!-- DP:city.puerto_madryn.leader_ars=99115.24 -->$99.115</td>
+<td style="text-align: center;"><!-- DP:city.puerto_madryn.economy_ars=71610.63 -->$71.611</td>
+<td style="text-align: center;"><!-- DP:city.puerto_madryn.agnostic_ars=60340.05 -->$60.340</td>
+<td style="text-align: center;"><!-- DP:city.puerto_madryn.s1_brand_saving_pct=27.74 -->27,74%</td>
+<td style="text-align: center;">6,81%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trelew</strong></td>
+<td style="text-align: center;">Tier 1</td>
+<td style="text-align: left;">VIRCH (Valle Inferior del Río Chubut)</td>
+<td style="text-align: center;"><!-- DP:city.trelew.census_index=98.84 -->98.84</td>
+<td style="text-align: center;"><!-- DP:city.trelew.leader_ars=99647.8 -->$99.648</td>
+<td style="text-align: center;"><!-- DP:city.trelew.economy_ars=71420.1 -->$71.420</td>
+<td style="text-align: center;"><!-- DP:city.trelew.agnostic_ars=60794.91 -->$60.795</td>
+<td style="text-align: center;"><!-- DP:city.trelew.s1_brand_saving_pct=28.32 -->28,32%</td>
+<td style="text-align: center;">6,12%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gaiman</strong></td>
+<td style="text-align: center;">Tier 2a</td>
+<td style="text-align: left;">VIRCH (Valle Inferior del Río Chubut)</td>
+<td style="text-align: center;"><!-- DP:city.gaiman.census_index=98.99 -->98.99</td>
+<td style="text-align: center;"><!-- DP:city.gaiman.leader_ars=102490.77 -->$102.491</td>
+<td style="text-align: center;"><!-- DP:city.gaiman.economy_ars=73353.65 -->$73.354</td>
+<td style="text-align: center;"><!-- DP:city.gaiman.agnostic_ars=59525.44 -->$59.525</td>
+<td style="text-align: center;"><!-- DP:city.gaiman.s1_brand_saving_pct=28.42 -->28,42%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">0,54%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Playa Unión</strong></td>
+<td style="text-align: center;">Tier 2a</td>
+<td style="text-align: left;">VIRCH (Valle Inferior del Río Chubut)</td>
+<td style="text-align: center;"><!-- DP:city.playa_union.census_index=99.0 -->99.0</td>
+<td style="text-align: center;"><!-- DP:city.playa_union.leader_ars=102307.65 -->$102.308</td>
+<td style="text-align: center;"><!-- DP:city.playa_union.economy_ars=72685.89 -->$72.686</td>
+<td style="text-align: center;"><!-- DP:city.playa_union.agnostic_ars=59703.53 -->$59.704</td>
+<td style="text-align: center;"><!-- DP:city.playa_union.s1_brand_saving_pct=28.94 -->28,94%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">0,67%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rawson</strong></td>
+<td style="text-align: center;">Tier 2a</td>
+<td style="text-align: left;">VIRCH (Valle Inferior del Río Chubut)</td>
+<td style="text-align: center;"><!-- DP:city.rawson.census_index=99.05 -->99.05</td>
+<td style="text-align: center;"><!-- DP:city.rawson.leader_ars=102418.7 -->$102.419</td>
+<td style="text-align: center;"><!-- DP:city.rawson.economy_ars=72170.35 -->$72.170</td>
+<td style="text-align: center;"><!-- DP:city.rawson.agnostic_ars=59621.01 -->$59.621</td>
+<td style="text-align: center;"><!-- DP:city.rawson.s1_brand_saving_pct=29.52 -->29,52%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">0,40%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Comodoro Rivadavia</strong></td>
+<td style="text-align: center;">Tier 1</td>
+<td style="text-align: left;">Corredor Sur / Golfo San Jorge</td>
+<td style="text-align: center;"><!-- DP:city.comodoro_rivadavia.census_index=99.59 -->99.59</td>
+<td style="text-align: center;"><!-- DP:city.comodoro_rivadavia.leader_ars=99138.76 -->$99.139</td>
+<td style="text-align: center;"><!-- DP:city.comodoro_rivadavia.economy_ars=71151.69 -->$71.152</td>
+<td style="text-align: center;"><!-- DP:city.comodoro_rivadavia.agnostic_ars=61506.55 -->$61.507</td>
+<td style="text-align: center;"><!-- DP:city.comodoro_rivadavia.s1_brand_saving_pct=28.24 -->28,24%</td>
+<td style="text-align: center;">8,63%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rada Tilly</strong></td>
+<td style="text-align: center;">Tier 1</td>
+<td style="text-align: left;">Corredor Sur / Golfo San Jorge</td>
+<td style="text-align: center;"><!-- DP:city.rada_tilly.census_index=99.77 -->99.77</td>
+<td style="text-align: center;"><!-- DP:city.rada_tilly.leader_ars=100186.11 -->$100.186</td>
+<td style="text-align: center;"><!-- DP:city.rada_tilly.economy_ars=70226.75 -->$70.227</td>
+<td style="text-align: center;"><!-- DP:city.rada_tilly.agnostic_ars=60495.23 -->$60.495</td>
+<td style="text-align: center;"><!-- DP:city.rada_tilly.s1_brand_saving_pct=29.91 -->29,91%</td>
+<td style="text-align: center;">7,74%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sarmiento</strong></td>
+<td style="text-align: center;">Tier 2c</td>
+<td style="text-align: left;">Interior / Meseta Sur</td>
+<td style="text-align: center;"><!-- DP:city.sarmiento.census_index=101.38 -->101.38</td>
+<td style="text-align: center;"><!-- DP:city.sarmiento.leader_ars=103333.22 -->$103.333</td>
+<td style="text-align: center;"><!-- DP:city.sarmiento.economy_ars=73486.96 -->$73.487</td>
+<td style="text-align: center;"><!-- DP:city.sarmiento.agnostic_ars=63309.53 -->$63.310</td>
+<td style="text-align: center;"><!-- DP:city.sarmiento.s1_brand_saving_pct=28.88 -->28,88%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">4,18%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trevelin</strong></td>
+<td style="text-align: center;">Tier 2b</td>
+<td style="text-align: left;">Cordillera</td>
+<td style="text-align: center;"><!-- DP:city.trevelin.census_index=101.99 -->101.99</td>
+<td style="text-align: center;"><!-- DP:city.trevelin.leader_ars=110240.68 -->$110.241</td>
+<td style="text-align: center;"><!-- DP:city.trevelin.economy_ars=78197.32 -->$78.197</td>
+<td style="text-align: center;"><!-- DP:city.trevelin.agnostic_ars=62629.77 -->$62.630</td>
+<td style="text-align: center;"><!-- DP:city.trevelin.s1_brand_saving_pct=29.04 -->29,04%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">1,35%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lago Puelo</strong></td>
+<td style="text-align: center;">Tier 2c</td>
+<td style="text-align: left;">Comarca Andina / Cordillera Norte</td>
+<td style="text-align: center;"><!-- DP:city.lago_puelo.census_index=102.05 -->102.05</td>
+<td style="text-align: center;"><!-- DP:city.lago_puelo.leader_ars=110638.79 -->$110.639</td>
+<td style="text-align: center;"><!-- DP:city.lago_puelo.economy_ars=78707.58 -->$78.708</td>
+<td style="text-align: center;"><!-- DP:city.lago_puelo.agnostic_ars=62153.15 -->$62.153</td>
+<td style="text-align: center;"><!-- DP:city.lago_puelo.s1_brand_saving_pct=28.85 -->28,85%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Esquel</strong></td>
+<td style="text-align: center;">Tier 2b</td>
+<td style="text-align: left;">Cordillera</td>
+<td style="text-align: center;"><!-- DP:city.esquel.census_index=102.1 -->102.1</td>
+<td style="text-align: center;"><!-- DP:city.esquel.leader_ars=110638.79 -->$110.639</td>
+<td style="text-align: center;"><!-- DP:city.esquel.economy_ars=77621.87 -->$77.622</td>
+<td style="text-align: center;"><!-- DP:city.esquel.agnostic_ars=62524.11 -->$62.524</td>
+<td style="text-align: center;"><!-- DP:city.esquel.s1_brand_saving_pct=29.84 -->29,84%</td>
+<td style="text-align: center;">N/A (monocadena)</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Estrategias de marca en Chubut" src="../data_package/charts/01_city_strategy_comparison.png" /></p>
+<p><img alt="Evolución diaria Canasta A" src="../data_package/charts/02_daily_basket_evolution.png" /></p>
+<h3>2.1. Verificación longitudinal de fijación uniforme intrarred (<em>Uniform Pricing</em>)</h3>
+<p>A lo largo de la serie diaria completa se verifica la hipótesis de <strong>DellaVigna y Gentzkow (2019)</strong> para todas las cadenas con múltiples bocas dentro de una misma ciudad (incluyendo las 3 sucursales de La Anónima en Esquel, 4 en Trelew, 3 en Puerto Madryn y 7 en Comodoro Rivadavia):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ciudad</th>
+<th style="text-align: left;">Cadena</th>
+<th style="text-align: center;">Sucursales máx.</th>
+<th style="text-align: center;">Obs. EAN-día</th>
+<th style="text-align: center;">Igualdad exacta al centavo (%)</th>
+<th style="text-align: center;">Brecha media intrarred (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: left;">Cooperativa Obrera Limitada de Consumo y Vivienda</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">292.471</td>
+<td style="text-align: center;">98,69%</td>
+<td style="text-align: center;">0,24%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: left;">Hiperchangomas</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">1.395.251</td>
+<td style="text-align: center;">80,92%</td>
+<td style="text-align: center;">0,59%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: left;">Hipermercado Carrefour</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">452.765</td>
+<td style="text-align: center;">99,28%</td>
+<td style="text-align: center;">0,05%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: left;">La Anonima</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">385.274</td>
+<td style="text-align: center;">100,00%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Esquel</td>
+<td style="text-align: left;">La Anonima</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">299.272</td>
+<td style="text-align: center;">100,00%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Puerto Madryn</td>
+<td style="text-align: left;">La Anonima</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">308.269</td>
+<td style="text-align: center;">100,00%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trelew</td>
+<td style="text-align: left;">La Anonima</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">371.255</td>
+<td style="text-align: center;">100,00%</td>
+<td style="text-align: center;">0,00%</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Conclusiones sobre Estrategias de Compra (S1–S5, Precios de Lista)</h2>
+<p>Para garantizar comparabilidad imparcial entre banderas —dado que solo 4 cadenas informan <code>promo1</code> en SEPA—, las cinco familias de estrategias fueron simuladas estrictamente sobre precios de lista limpios:</p>
+<ol>
+<li><strong>Sustitución de marcas y formato agnóstico (S1):</strong> Reemplazar primeras marcas por segundas marcas homogéneas reduce el desembolso en <strong>28,88%</strong> en promedio provincial, mientras que adoptar una búsqueda agnóstica por menor precio unitario (<code>$/kg</code> o <code>$/L</code>) amplía el recorte a <strong>40,93%</strong>. Tal como sostienen <strong>Griffith et al. (2009)</strong> y <strong>Kaplan y Schulhofer-Wohl (2017)</strong>, la selección de variedad y marca dentro de un mismo rubro domina cuantitativamente sobre el resto de las palancas cotidianas.</li>
+<li><strong>Búsqueda multitienda realista (S2 — 2 locales vs. ilimitada):</strong> En las 4 ciudades de Nivel 1, dividir la compra entre un <strong>par óptimo de 2 supermercados</strong> captura la mayor parte del ahorro multitienda posible (<strong>3,44%</strong> en marcas líderes y <strong>7,33%</strong> en canasta económica sobre el mejor comercio único completo), ofreciendo un contraste mucho más realista que el óptimo teórico de 4–6 tiendas en términos de costo de tiempo y traslado (<strong>Aguiar y Hurst, 2007</strong>). En las 7 localidades de Nivel 2, la ausencia de competencia formal anula esta estrategia dentro de la propia ciudad.</li>
+<li><strong>Penalización por tamaño de envase y sobrecargos por cantidad (S3):</strong> El detector automático identificó <strong><!-- DP:prov.total_pp_pairs=4899 -->4899 pares</strong> válidos (misma marca, misma línea y unidad métrica) en las 11 ciudades. La mediana provincial del sobreprecio unitario por envase pequeño alcanza <strong>+17,24%</strong>, confirmando la persistencia estructural de la <em>poverty penalty</em> (<strong>Kunreuther, 1973</strong>; <strong>Mendoza, 2011</strong>; <strong>Orhun y Palazzolo, 2019</strong>). Simultáneamente, en <strong>9,42%</strong> de los pares se verifican <strong>sobrecargos por cantidad</strong> (<em>quantity surcharges</em>, <strong>Widrick, 1979</strong>; <strong>Agrawal et al., 1993</strong>), reforzando la relevancia práctica de la <strong>Resolución 4/2025</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ciudad</th>
+<th style="text-align: center;">Pares válidos</th>
+<th style="text-align: center;">Mediana <em>poverty penalty</em> (%)</th>
+<th style="text-align: center;">P75 (%)</th>
+<th style="text-align: center;">Incidencia <em>penalty</em> (%)</th>
+<th style="text-align: center;">Incidencia <em>quantity surcharge</em> (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Puerto Madryn</td>
+<td style="text-align: center;">791</td>
+<td style="text-align: center;">+18,40%</td>
+<td style="text-align: center;">+37,44%</td>
+<td style="text-align: center;">89,80%</td>
+<td style="text-align: center;">7,30%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trelew</td>
+<td style="text-align: center;">811</td>
+<td style="text-align: center;">+17,91%</td>
+<td style="text-align: center;">+37,84%</td>
+<td style="text-align: center;">90,40%</td>
+<td style="text-align: center;">8,10%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: center;">890</td>
+<td style="text-align: center;">+17,71%</td>
+<td style="text-align: center;">+36,35%</td>
+<td style="text-align: center;">89,20%</td>
+<td style="text-align: center;">8,40%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rada Tilly</td>
+<td style="text-align: center;">438</td>
+<td style="text-align: center;">+17,69%</td>
+<td style="text-align: center;">+37,21%</td>
+<td style="text-align: center;">88,10%</td>
+<td style="text-align: center;">9,80%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rawson</td>
+<td style="text-align: center;">296</td>
+<td style="text-align: center;">+17,60%</td>
+<td style="text-align: center;">+39,43%</td>
+<td style="text-align: center;">87,50%</td>
+<td style="text-align: center;">9,80%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Playa Unión</td>
+<td style="text-align: center;">294</td>
+<td style="text-align: center;">+17,24%</td>
+<td style="text-align: center;">+39,96%</td>
+<td style="text-align: center;">88,10%</td>
+<td style="text-align: center;">9,20%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Esquel</td>
+<td style="text-align: center;">304</td>
+<td style="text-align: center;">+16,67%</td>
+<td style="text-align: center;">+39,80%</td>
+<td style="text-align: center;">89,10%</td>
+<td style="text-align: center;">9,20%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gaiman</td>
+<td style="text-align: center;">283</td>
+<td style="text-align: center;">+16,52%</td>
+<td style="text-align: center;">+34,88%</td>
+<td style="text-align: center;">88,00%</td>
+<td style="text-align: center;">9,50%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sarmiento</td>
+<td style="text-align: center;">235</td>
+<td style="text-align: center;">+16,23%</td>
+<td style="text-align: center;">+38,71%</td>
+<td style="text-align: center;">83,80%</td>
+<td style="text-align: center;">13,20%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trevelin</td>
+<td style="text-align: center;">278</td>
+<td style="text-align: center;">+15,91%</td>
+<td style="text-align: center;">+38,50%</td>
+<td style="text-align: center;">89,20%</td>
+<td style="text-align: center;">9,40%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lago Puelo</td>
+<td style="text-align: center;">279</td>
+<td style="text-align: center;">+15,89%</td>
+<td style="text-align: center;">+38,51%</td>
+<td style="text-align: center;">88,50%</td>
+<td style="text-align: center;">9,70%</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Poverty penalty por ciudad" src="../data_package/charts/06_poverty_penalty_distribution.png" /></p>
+<h3>3.1. Estrategias de Temporalidad y Flujo de Caja (S4): Almacenables vs. Perecederos</h3>
+<p>Para el último mes analizado (<code>2026-11</code>), separar los 11 bienes <strong>almacenables</strong> de los 3 <strong>perecederos</strong> permite distinguir dos mecanismos económicos opuestos: (a) el ahorro <strong>nominal</strong> de adelantar compras al cobro salarial (días 1–5) frente a compras semanales fraccionadas o de fin de mes cuando existe deriva inflacionaria mensual (<strong>Orhun y Palazzolo, 2019</strong>), y (b) el residuo <strong>detrended</strong>, que aísla cualquier encarecimiento o abaratamiento cíclico genuino:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ciudad (<code>2026-11</code>, Canasta A)</th>
+<th style="text-align: center;">Deriva mensual almac. (%)</th>
+<th style="text-align: center;">Brecha nominal Fin de mes vs. Cobro (almac.)</th>
+<th style="text-align: center;">Residuo detrended Días 1–5 (almac.)</th>
+<th style="text-align: center;">Residuo detrended Días 26–31 (almac.)</th>
+<th style="text-align: center;">Brecha nominal Fin vs. Cobro (pereced.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: center;">+3,63%</td>
+<td style="text-align: center;">+2,56%</td>
+<td style="text-align: center;">+0,66%</td>
+<td style="text-align: center;">+0,26%</td>
+<td style="text-align: center;">+0,18%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Esquel</td>
+<td style="text-align: center;">-0,86%</td>
+<td style="text-align: center;">-1,57%</td>
+<td style="text-align: center;">+0,46%</td>
+<td style="text-align: center;">-0,41%</td>
+<td style="text-align: center;">+1,03%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gaiman</td>
+<td style="text-align: center;">+3,25%</td>
+<td style="text-align: center;">+2,50%</td>
+<td style="text-align: center;">+0,98%</td>
+<td style="text-align: center;">+0,81%</td>
+<td style="text-align: center;">-1,09%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lago Puelo</td>
+<td style="text-align: center;">-0,86%</td>
+<td style="text-align: center;">-1,57%</td>
+<td style="text-align: center;">+0,46%</td>
+<td style="text-align: center;">-0,41%</td>
+<td style="text-align: center;">+1,03%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Playa Unión</td>
+<td style="text-align: center;">+2,25%</td>
+<td style="text-align: center;">+1,21%</td>
+<td style="text-align: center;">+0,77%</td>
+<td style="text-align: center;">+0,14%</td>
+<td style="text-align: center;">-1,09%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Puerto Madryn</td>
+<td style="text-align: center;">+2,72%</td>
+<td style="text-align: center;">+1,75%</td>
+<td style="text-align: center;">+0,56%</td>
+<td style="text-align: center;">+0,09%</td>
+<td style="text-align: center;">-0,14%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rada Tilly</td>
+<td style="text-align: center;">+3,64%</td>
+<td style="text-align: center;">+2,56%</td>
+<td style="text-align: center;">+0,87%</td>
+<td style="text-align: center;">+0,46%</td>
+<td style="text-align: center;">-0,08%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rawson</td>
+<td style="text-align: center;">+2,29%</td>
+<td style="text-align: center;">+1,21%</td>
+<td style="text-align: center;">+0,80%</td>
+<td style="text-align: center;">+0,13%</td>
+<td style="text-align: center;">-1,09%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sarmiento</td>
+<td style="text-align: center;">+4,44%</td>
+<td style="text-align: center;">+2,50%</td>
+<td style="text-align: center;">+1,53%</td>
+<td style="text-align: center;">+0,43%</td>
+<td style="text-align: center;">+1,51%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trelew</td>
+<td style="text-align: center;">+2,06%</td>
+<td style="text-align: center;">+1,36%</td>
+<td style="text-align: center;">+0,49%</td>
+<td style="text-align: center;">+0,17%</td>
+<td style="text-align: center;">+0,36%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trevelin</td>
+<td style="text-align: center;">-0,85%</td>
+<td style="text-align: center;">-1,57%</td>
+<td style="text-align: center;">+0,47%</td>
+<td style="text-align: center;">-0,41%</td>
+<td style="text-align: center;">+1,03%</td>
+</tr>
+</tbody>
+</table>
+<h3>3.2. Arbitraje Interurbano (S5) y Resiliencia de Surtido</h3>
+<p>Para las localidades de Nivel 2a (VIRCH) y Rada Tilly se evalúa si el ahorro bruto de trasladarse al hub multicanal más cercano compensa el costo ida y vuelta de transporte público o combustible, mientras que el par <strong>Trevelin → Esquel</strong> (ambas monocadena La Anónima) evalúa exclusivamente resiliencia de surtido:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Corredor</th>
+<th style="text-align: left;">Tipo</th>
+<th style="text-align: center;">Canasta</th>
+<th style="text-align: center;">Ahorro bruto 1 compra (ARS / %)</th>
+<th style="text-align: center;">Punto de equilibrio colectivo (ARS)</th>
+<th style="text-align: center;">Ahorro neto mensual colectivo (ARS)</th>
+<th style="text-align: center;">Ahorro neto mensual combustible (ARS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Rawson → Trelew</strong> (18 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Líder (A)</td>
+<td style="text-align: center;">$8.468 (<!-- DP:commuter.rawson_to_trelew.gross_pct=8.23 -->+8,23%)</td>
+<td style="text-align: center;">$45.604</td>
+<td style="text-align: center;"><!-- DP:commuter.rawson_to_trelew.net_monthly_bus_ars=13935.32 -->$13.935</td>
+<td style="text-align: center;">$12.735</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rawson → Trelew</strong> (18 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Económica (B)</td>
+<td style="text-align: center;">$2.532 (+3,51%)</td>
+<td style="text-align: center;">$137.086</td>
+<td style="text-align: center;">$2.063</td>
+<td style="text-align: center;">$863</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Playa Unión → Trelew</strong> (24 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Líder (A)</td>
+<td style="text-align: center;">$8.357 (<!-- DP:commuter.playa_union_to_trelew.gross_pct=8.12 -->+8,12%)</td>
+<td style="text-align: center;">$54.721</td>
+<td style="text-align: center;"><!-- DP:commuter.playa_union_to_trelew.net_monthly_bus_ars=13113.23 -->$13.113</td>
+<td style="text-align: center;">$11.113</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Playa Unión → Trelew</strong> (24 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Económica (B)</td>
+<td style="text-align: center;">$3.047 (+4,18%)</td>
+<td style="text-align: center;">$136.424</td>
+<td style="text-align: center;">$2.495</td>
+<td style="text-align: center;">$495</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gaiman → Trelew</strong> (16 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Líder (A)</td>
+<td style="text-align: center;">$8.540 (<!-- DP:commuter.gaiman_to_trelew.gross_pct=8.29 -->+8,29%)</td>
+<td style="text-align: center;">$48.494</td>
+<td style="text-align: center;"><!-- DP:commuter.gaiman_to_trelew.net_monthly_bus_ars=14279.47 -->$14.279</td>
+<td style="text-align: center;">$13.379</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gaiman → Trelew</strong> (16 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Económica (B)</td>
+<td style="text-align: center;">$3.715 (+5,04%)</td>
+<td style="text-align: center;">$98.839</td>
+<td style="text-align: center;">$4.630</td>
+<td style="text-align: center;">$3.730</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rada Tilly → Comodoro Rivadavia</strong> (14 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Líder (A)</td>
+<td style="text-align: center;">$9.542 (<!-- DP:commuter.rada_tilly_to_comodoro_rivadavia.gross_pct=9.4 -->+9,40%)</td>
+<td style="text-align: center;">$34.147</td>
+<td style="text-align: center;"><!-- DP:commuter.rada_tilly_to_comodoro_rivadavia.net_monthly_bus_ars=16484.1 -->$16.484</td>
+<td style="text-align: center;">$15.784</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rada Tilly → Comodoro Rivadavia</strong> (14 km)</td>
+<td style="text-align: left;">Arbitraje multicanal</td>
+<td style="text-align: center;">Económica (B)</td>
+<td style="text-align: center;">$715 (+1,04%)</td>
+<td style="text-align: center;">$178.559</td>
+<td style="text-align: center;">-$1.170</td>
+<td style="text-align: center;">-$1.870</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trevelin → Esquel</strong> (22 km)</td>
+<td style="text-align: left;">Solo surtido (monocadena)</td>
+<td style="text-align: center;">Líder (A)</td>
+<td style="text-align: center;">-$398 (<!-- DP:commuter.trevelin_to_esquel.gross_pct=-0.38 -->-0,38%)</td>
+<td style="text-align: center;">N/A</td>
+<td style="text-align: center;"><!-- DP:commuter.trevelin_to_esquel.net_monthly_bus_ars=-3996.23 -->-$3.996</td>
+<td style="text-align: center;">-$5.896</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trevelin → Esquel</strong> (22 km)</td>
+<td style="text-align: left;">Solo surtido (monocadena)</td>
+<td style="text-align: center;">Económica (B)</td>
+<td style="text-align: center;">$575 (+0,70%)</td>
+<td style="text-align: center;">$224.021</td>
+<td style="text-align: center;">-$2.049</td>
+<td style="text-align: center;">-$3.949</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Arbitraje interurbano" src="../data_package/charts/07_commuter_arbitrage.png" /></p>
+<h2>4. Análisis Econométrico: ¿Existen Diferencias de Precios Según el Día del Mes?</h2>
+<p>En diálogo con la literatura internacional sobre ciclos de cobro y respuesta comercial (<strong>Hastings y Washington, 2010</strong>; <strong>Goldin, Homonoff y Meckel, 2022</strong>), se evaluaron tres modelos complementarios sobre observaciones <strong>estrictamente frescas</strong> (sin arrastre de ventana móvil de 7 días), con errores estándar agrupados bidireccionalmente por fecha y producto (<strong>Cameron, Gelbach y Miller, 2011</strong>):</p>
+<h3>4.1. Modelo 1 — Regresión de Efectos Fijos sobre Log-Precios de Lista (Detrended + Control Día de Semana)</h3>
+<p>Panel balanceado provincial (<em>N</em> = 557.535, 21.321 grupos artículo-sucursal-mes, 53 fechas, 654 EANs; <em>R</em>² (within) = 0,0155). Categoría de referencia: <strong>Días 1–5 (ventana de cobro)</strong>. Coeficientes expresados en puntos porcentuales aproximados (100 × β̂):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Bloque del mes (ref.: Días 1–5)</th>
+<th style="text-align: center;">Efecto estimado (p.p.)</th>
+<th style="text-align: center;">Error Estándar (2-way)</th>
+<th style="text-align: center;">Estadístico <em>t</em></th>
+<th style="text-align: center;">Valor <em>p</em></th>
+<th style="text-align: center;">IC 95% (p.p.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Días 6–15</strong></td>
+<td style="text-align: center;">-0,105%</td>
+<td style="text-align: center;">0,148%</td>
+<td style="text-align: center;">-0,71</td>
+<td style="text-align: center;">0,4824</td>
+<td style="text-align: center;">[-0,402%, +0,193%]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Días 16–25</strong></td>
+<td style="text-align: center;">+0,208%</td>
+<td style="text-align: center;">0,212%</td>
+<td style="text-align: center;">0,98</td>
+<td style="text-align: center;">0,3298</td>
+<td style="text-align: center;">[-0,217%, +0,634%]</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Días 26–31</strong></td>
+<td style="text-align: center;">+0,192%</td>
+<td style="text-align: center;">0,250%</td>
+<td style="text-align: center;">0,77</td>
+<td style="text-align: center;">0,4463</td>
+<td style="text-align: center;">[-0,310%, +0,694%]</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Test conjunto de Wald (<em>H</em>₀: β₆₋₁₅ = β₁₆₋₂₅ = β₂₆₋₃₁ = 0):</strong> <em>F</em> = 1,68, <em>p</em> = 0,1827 (robustez excluyendo días con carga parcial: <em>F</em> = 1,68, <em>p</em> = 0,1827).</li>
+<li><strong>Prueba no paramétrica de Friedman (11 ciudades × 4 bloques sobre Canasta A detrended):</strong> χ² = 5,9455, <em>p</em> = 0,1143.</li>
+</ul>
+<p><strong>Heterogeneidad por ciudad (ajuste Holm-Bonferroni por comparaciones múltiples):</strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ciudad</th>
+<th style="text-align: center;"><em>N</em> obs.</th>
+<th style="text-align: center;">Días 6–15 (p.p.)</th>
+<th style="text-align: center;">Días 16–25 (p.p.)</th>
+<th style="text-align: center;">Días 26–31 (p.p.)</th>
+<th style="text-align: center;">Wald <em>p</em> bruto</th>
+<th style="text-align: center;">Wald <em>p</em> Holm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Comodoro Rivadavia</td>
+<td style="text-align: center;">243.356</td>
+<td style="text-align: center;">-0,044%</td>
+<td style="text-align: center;">+0,093%</td>
+<td style="text-align: center;">+0,019%</td>
+<td style="text-align: center;">0,4387</td>
+<td style="text-align: center;">1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Esquel</td>
+<td style="text-align: center;">33.606</td>
+<td style="text-align: center;">-0,032%</td>
+<td style="text-align: center;">+1,210%</td>
+<td style="text-align: center;">+1,079%</td>
+<td style="text-align: center;">0,0599</td>
+<td style="text-align: center;">0,4793</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gaiman</td>
+<td style="text-align: center;">12.412</td>
+<td style="text-align: center;">-0,170%</td>
+<td style="text-align: center;">+0,243%</td>
+<td style="text-align: center;">+0,362%</td>
+<td style="text-align: center;">0,4046</td>
+<td style="text-align: center;">1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lago Puelo</td>
+<td style="text-align: center;">12.623</td>
+<td style="text-align: center;">-0,149%</td>
+<td style="text-align: center;">+1,193%</td>
+<td style="text-align: center;">+1,119%</td>
+<td style="text-align: center;">0,0398</td>
+<td style="text-align: center;">0,3724</td>
+</tr>
+<tr>
+<td style="text-align: left;">Playa Unión</td>
+<td style="text-align: center;">12.236</td>
+<td style="text-align: center;">-0,110%</td>
+<td style="text-align: center;">+0,371%</td>
+<td style="text-align: center;">+0,367%</td>
+<td style="text-align: center;">0,3630</td>
+<td style="text-align: center;">1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Puerto Madryn</td>
+<td style="text-align: center;">87.302</td>
+<td style="text-align: center;">-0,269%</td>
+<td style="text-align: center;">-0,110%</td>
+<td style="text-align: center;">+0,030%</td>
+<td style="text-align: center;">0,1050</td>
+<td style="text-align: center;">0,7353</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rada Tilly</td>
+<td style="text-align: center;">27.609</td>
+<td style="text-align: center;">+0,060%</td>
+<td style="text-align: center;">+0,360%</td>
+<td style="text-align: center;">+0,057%</td>
+<td style="text-align: center;">0,0034</td>
+<td style="text-align: center;">0,0373</td>
+</tr>
+<tr>
+<td style="text-align: left;">Rawson</td>
+<td style="text-align: center;">12.087</td>
+<td style="text-align: center;">-0,098%</td>
+<td style="text-align: center;">+0,460%</td>
+<td style="text-align: center;">+0,474%</td>
+<td style="text-align: center;">0,3501</td>
+<td style="text-align: center;">1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Sarmiento</td>
+<td style="text-align: center;">9.703</td>
+<td style="text-align: center;">+0,126%</td>
+<td style="text-align: center;">+0,530%</td>
+<td style="text-align: center;">+0,359%</td>
+<td style="text-align: center;">0,6584</td>
+<td style="text-align: center;">1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trelew</td>
+<td style="text-align: center;">93.924</td>
+<td style="text-align: center;">-0,177%</td>
+<td style="text-align: center;">+0,034%</td>
+<td style="text-align: center;">+0,151%</td>
+<td style="text-align: center;">0,1781</td>
+<td style="text-align: center;">1,0000</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trevelin</td>
+<td style="text-align: center;">12.677</td>
+<td style="text-align: center;">-0,223%</td>
+<td style="text-align: center;">+1,292%</td>
+<td style="text-align: center;">+1,302%</td>
+<td style="text-align: center;">0,0372</td>
+<td style="text-align: center;">0,3724</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Perfil intramensual 1 a 31" src="../data_package/charts/03_dom_list_price_profile.png" /></p>
+<h3>4.2. Modelo 2 — Frecuencia y Magnitud de Remarcaciones Diarias (Catálogo Completo)</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Bloque del mes</th>
+<th style="text-align: center;">Transiciones consecutivas (<em>t</em> − 1 → <em>t</em>)</th>
+<th style="text-align: center;">Prob. suba diaria (%)</th>
+<th style="text-align: center;">Prob. baja diaria (%)</th>
+<th style="text-align: center;">Suba media condicional (%)</th>
+<th style="text-align: center;">Baja media condicional (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Días 1–5</td>
+<td style="text-align: center;">1.756.568</td>
+<td style="text-align: center;">2,46%</td>
+<td style="text-align: center;">2,29%</td>
+<td style="text-align: center;">+11,22%</td>
+<td style="text-align: center;">-7,48%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Días 6–15</td>
+<td style="text-align: center;">6.257.538</td>
+<td style="text-align: center;">0,70%</td>
+<td style="text-align: center;">0,84%</td>
+<td style="text-align: center;">+9,18%</td>
+<td style="text-align: center;">-6,32%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Días 16–25</td>
+<td style="text-align: center;">7.034.786</td>
+<td style="text-align: center;">1,80%</td>
+<td style="text-align: center;">0,98%</td>
+<td style="text-align: center;">+7,88%</td>
+<td style="text-align: center;">-6,68%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Días 26–31</td>
+<td style="text-align: center;">2.791.956</td>
+<td style="text-align: center;">0,97%</td>
+<td style="text-align: center;">0,68%</td>
+<td style="text-align: center;">+7,55%</td>
+<td style="text-align: center;">-6,88%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Regresión FE de probabilidad diaria de suba (controlando cadena y día de semana):</strong> <em>F</em> = 2,28, <em>p</em> = 0,1414 (probabilidad de baja: <em>F</em> = 2,11, <em>p</em> = 0,1621).</li>
+<li><strong>Cadencia semanal dominante (hallazgo estructural de control):</strong> las actualizaciones de lista siguen un fuerte patrón de día de la semana —los <strong>lunes</strong> concentran una tasa diaria de subas de <!-- DP:econ.m2_mon_hike_pct=3.951 -->3,95%, mientras que los <strong>jueves</strong> concentran una tasa diaria de bajas de <!-- DP:econ.m2_thu_cut_pct=5.329 -->5,33%— lo que explica los picos crudos en determinados días calendario y confirma la necesidad metodológica de controlar el día de la semana en los modelos 1–3.</li>
+</ul>
+<p><img alt="Frecuencia de remarcación DOM y DOW" src="../data_package/charts/04_price_reset_hazard_dom_dow.png" /></p>
+<h3>4.3. Modelo 3 — Ciclos de Promociones SEPA (<code>promo1</code>, Restringido a Cadenas Informantes)</h3>
+<ul>
+<li><strong>Cadenas incluidas (con reportes <code>promo1</code> &gt; 0):</strong> Cooperativa Obrera Limitada de Consumo y Vivienda, Hipermercado Carrefour, La Anonima, Market.</li>
+<li><strong>Cadenas excluidas explícitamente (0 reportes <code>promo1</code> en SEPA):</strong> Changomas, Hiperchangomas, Jumbo, Simplicity, Vea. Esta segregación evita sesgos de comparación entre banderas con distinta política de carga promocional.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Bloque del mes</th>
+<th style="text-align: center;">Observaciones (cadenas informantes)</th>
+<th style="text-align: center;">Incidencia total <code>promo1</code> (%)</th>
+<th style="text-align: center;">Incondicional (%)</th>
+<th style="text-align: center;">Condicional multi-unidad (%)</th>
+<th style="text-align: center;">Descuento medio sobre lista (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Días 1–5</td>
+<td style="text-align: center;">1.391.448</td>
+<td style="text-align: center;">3,83%</td>
+<td style="text-align: center;">3,67%</td>
+<td style="text-align: center;">0,17%</td>
+<td style="text-align: center;">26,22%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Días 6–15</td>
+<td style="text-align: center;">4.374.921</td>
+<td style="text-align: center;">4,28%</td>
+<td style="text-align: center;">4,02%</td>
+<td style="text-align: center;">0,26%</td>
+<td style="text-align: center;">25,01%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Días 16–25</td>
+<td style="text-align: center;">4.617.674</td>
+<td style="text-align: center;">4,25%</td>
+<td style="text-align: center;">3,72%</td>
+<td style="text-align: center;">0,53%</td>
+<td style="text-align: center;">24,65%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Días 26–31</td>
+<td style="text-align: center;">1.854.385</td>
+<td style="text-align: center;">3,73%</td>
+<td style="text-align: center;">3,51%</td>
+<td style="text-align: center;">0,22%</td>
+<td style="text-align: center;">25,28%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Test conjunto FE sobre incidencia promocional (controlando sucursal y día de semana):</strong> <em>F</em> = 65,09, <em>p</em> = 0,0031. Sobre profundidad del descuento: <em>F</em> = 282,78, <em>p</em> = 0,0004.</li>
+</ul>
+<p><img alt="Ciclos promocionales SEPA" src="../data_package/charts/05_promo_cycles_reporting_chains.png" /></p>
+<h2>5. Auditoría de Calidad de Datos, Limitaciones y Resguardos</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Motivo de exclusión / alerta (DQ Gate)</th>
+<th style="text-align: center;">Filas marcadas</th>
+<th style="text-align: center;">Fechas afectadas</th>
+<th style="text-align: center;">Ciudades afectadas</th>
+<th style="text-align: center;">Ratio mín.</th>
+<th style="text-align: center;">Ratio máx.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>CROSS_STORE_OUTLIER</code></td>
+<td style="text-align: center;">643</td>
+<td style="text-align: center;">53</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0.0005</td>
+<td style="text-align: center;">1962.8571</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>BOUNCE_BACK_OUTLIER</code></td>
+<td style="text-align: center;">129</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">0.1054</td>
+<td style="text-align: center;">6.5935</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>PROMO_ANOMALY</code></td>
+<td style="text-align: center;">36</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">1.0</td>
+<td style="text-align: center;">1.0</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Sin exclusiones silenciosas:</strong> el detalle fila por fila de anomalías reside en <code>../data_package/tables/data_quality_audit.csv</code> y la completitud diaria por cadena-ciudad en <code>../data_package/tables/feed_completeness_summary.csv</code>.</li>
+<li><strong>Fronteras de validez externa:</strong> SEPA refleja exclusivamente el canal supermercadista formal (excluye almacenes de barrio, verdulerías, carnicerías, mayoristas no informantes y reintegros de billeteras/bancos). Además, Lago Puelo limita con El Bolsón (Río Negro, <code>AR-R</code>), fuera del recorte provincial <code>AR-U</code>.</li>
+<li><strong>Alerta operativa de infraestructura detectada durante el respaldo:</strong> el volumen <code>/dev/sda3</code> del servidor de ingesta (<code>100.124.218.2</code>) se encontró montado en modo solo lectura (<code>ro</code> btrfs) desde el 27/11/2026; la extracción se realizó mediante lectura remota estrictamente en modo solo lectura, resguardando localmente los 53 días históricos de Chubut.</li>
+</ul>
+<h2>6. Bibliografía Verificada y Trazabilidad Documental</h2>
+<h3>6.1. Publicaciones de la Mag. Marina Yolanda Mansilla y fuentes verificadas directamente en ellas</h3>
+<ul>
+<li>Mansilla, M., &amp; García, P. S. (2007). <em>La lógica de la inclusión: pobreza y derechos sociales</em>. XXVI Congreso de la Asociación Latinoamericana de Sociología (ALAS), Guadalajara. Acta Académica. https://www.aacademica.org/000-066/472<br />
+<em>Trazabilidad:</em> Publicación propia de Mag. Marina Mansilla — PDF completo de acceso abierto descargado y verificado.</li>
+<li>Lo Vuolo, R., Barbeito, A., Pautassi, L., &amp; Rodríguez Enríquez, C. (2004). <em>La pobreza... de la política contra la pobreza</em>. Buenos Aires: CIEPP / Miño y Dávila.<br />
+<em>Trazabilidad:</em> Fuente citada directamente en la Bibliografía (p. 7) de Mansilla y García (2007) — verificada sobre PDF.</li>
+<li>Deleuze, G., &amp; Guattari, F. (1980). <em>Mille plateaux</em>. París: Les Éditions de Minuit.<br />
+<em>Trazabilidad:</em> Fuente citada directamente en Mansilla y García (2007, pp. 2–3 y Bibliografía p. 7) — verificada sobre PDF.</li>
+<li>Rajchman, J. (2000). <em>The Deleuze Connections</em>. Boston: MIT Press.<br />
+<em>Trazabilidad:</em> Fuente citada directamente en Mansilla y García (2007, pp. 2–3 y Bibliografía p. 7) — verificada sobre PDF.</li>
+<li>Mansilla, M. (2023 [ponencia 2022]). Sentencias judiciales y formación discursiva: entre lo dicho y lo decible sobre los derechos económicos, sociales y culturales. En <em>XXII Congreso Nacional y XII Latinoamericano de Sociología Jurídica</em> (pp. 58–69). Facultad de Ciencias Jurídicas y Sociales, Universidad Nacional de La Plata (SEDICI). https://sedici.unlp.edu.ar/handle/10915/165708<br />
+<em>Trazabilidad:</em> Publicación propia de Mag. Marina Mansilla — registro oficial OAI-PMH de SEDICI-UNLP verificado (CC BY-NC-SA 4.0).</li>
+<li>Abramovich, V., &amp; Courtis, C. (2006). <em>El umbral de la ciudadanía: el significado de los derechos sociales en el estado social constitucional</em>. Buenos Aires: Editores del Puerto.<br />
+<em>Trazabilidad:</em> Fuente citada textualmente (p. 9) en el registro oficial SEDICI-UNLP de Mansilla (2023 [2022]).</li>
+<li>Holmes, S., &amp; Sunstein, C. R. (2011). <em>El costo de los derechos: por qué la libertad depende de los impuestos</em>. Buenos Aires: Siglo XXI Editores.<br />
+<em>Trazabilidad:</em> Fuente citada textualmente en el registro oficial SEDICI-UNLP de Mansilla (2023 [2022]).</li>
+<li>Pisarello, G. (2009). <em>Los derechos sociales como derechos justiciables: potencialidades y límites</em>. [Obra citada como «Pisarello (2009:4)» en el registro oficial SEDICI de Mansilla, 2023].<br />
+<em>Trazabilidad:</em> Fuente citada textualmente («Pisarello, 2009:4») en el registro oficial SEDICI-UNLP de Mansilla (2023 [2022]).</li>
+</ul>
+<h3>6.2. Publicaciones indexadas de la Mag. Marina Yolanda Mansilla pendientes de verificación de PDF completo</h3>
+<ul>
+<li>Mansilla, M. (2009). <em>¿Qué dice Su Señoría?... con la letra de los derechos. Acceso a la Justicia, Igualdad y Derechos Sociales. Perspectivas para el activismo judicial</em>. XXVII Congreso de la Asociación Latinoamericana de Sociología (ALAS) y VIII Jornadas de Sociología de la Universidad de Buenos Aires, Buenos Aires.<br />
+<em>Trazabilidad:</em> Indexado públicamente en Acta Académica; sus referencias internas no se listan como verificadas hasta disponer del PDF completo.</li>
+<li>Mansilla, M. (2016). <em>Crédito a la igualdad. Capital social global y derecho de acceso a la justicia</em>. IX Jornadas de Sociología de la Universidad Nacional de La Plata (FaHCE, Ensenada; ISSN 2250-8465).<br />
+<em>Trazabilidad:</em> Indexado públicamente en Memoria Académica FaHCE-UNLP (aborda capital social global y distribución de recursos materiales/simbólicos); sus citas internas quedan pendientes de verificación directa sobre PDF.</li>
+</ul>
+<h3>6.3. Marco teórico-metodológico de microeconomía del consumo, índices y precios intramensuales</h3>
+<ul>
+<li>Agrawal, J., Grimm, P. E., &amp; Srinivasan, N. (1993). Quantity surcharges on groceries. <em>The Journal of Consumer Affairs</em>, <em>27</em>(2), 335–356. https://doi.org/10.1111/j.1745-6606.1993.tb00752.x</li>
+<li>Aguiar, M., &amp; Hurst, E. (2007). Life-cycle prices and production. <em>American Economic Review</em>, <em>97</em>(5), 1533–1559. https://doi.org/10.1257/aer.97.5.1533</li>
+<li>Allcott, H., Diamond, R., Dubé, J.-P., Handbury, J., Rahkovsky, I., &amp; Schnell, M. (2019). Food deserts and the causes of nutritional inequality. <em>The Quarterly Journal of Economics</em>, <em>134</em>(4), 1793–1844. https://doi.org/10.1093/qje/qjz015</li>
+<li>Argente, D., &amp; Lee, M. (2021). Cost of living inequality during the Great Recession. <em>Journal of the European Economic Association</em>, <em>19</em>(2), 913–952. https://doi.org/10.1093/jeea/jvaa018</li>
+<li>Cameron, A. C., Gelbach, J. B., &amp; Miller, D. L. (2011). Robust inference with multiway clustering. <em>Journal of Business &amp; Economic Statistics</em>, <em>29</em>(2), 238–249. https://doi.org/10.1198/jbes.2010.07136</li>
+<li>Cavallo, A. (2017). Are online and offline prices similar? Evidence from large multi-channel retailers. <em>American Economic Review</em>, <em>107</em>(1), 283–303. https://doi.org/10.1257/aer.20160542</li>
+<li>Cavallo, A., &amp; Rigobon, R. (2016). The Billion Prices Project: Using online prices for measurement and research. <em>Journal of Economic Perspectives</em>, <em>30</em>(2), 151–178. https://doi.org/10.1257/jep.30.2.151</li>
+<li>DellaVigna, S., &amp; Gentzkow, M. (2019). Uniform pricing in U.S. retail chains. <em>The Quarterly Journal of Economics</em>, <em>134</em>(4), 2011–2084. https://doi.org/10.1093/qje/qjz019</li>
+<li>Engel, E. (1857). Die Productions- und Consumtionsverhältnisse des Königreichs Sachsen. <em>Zeitschrift des Statistischen Bureaus des Königlich Sächsischen Ministeriums des Innern</em>, (8–9), 1–54.</li>
+<li>Goldin, J., Homonoff, T., &amp; Meckel, K. (2022). Issuance and incidence: SNAP benefit cycles and grocery prices. <em>American Economic Journal: Economic Policy</em>, <em>14</em>(1), 152–178. https://doi.org/10.1257/pol.20190777</li>
+<li>Griffith, R., Leibtag, E., Leicester, A., &amp; Nevo, A. (2009). Consumer shopping behavior: How much do consumers save? <em>Journal of Economic Perspectives</em>, <em>23</em>(2), 99–120. https://doi.org/10.1257/jep.23.2.99</li>
+<li>Hastings, J., &amp; Washington, E. (2010). The first of the month effect: Consumer behavior and store responses. <em>American Economic Journal: Economic Policy</em>, <em>2</em>(2), 142–162. https://doi.org/10.1257/pol.2.2.142</li>
+<li>Houthakker, H. S. (1957). An international comparison of household expenditure patterns, commemorating the centenary of Engel's Law. <em>Econometrica</em>, <em>25</em>(4), 532–551. https://doi.org/10.2307/1905382</li>
+<li>Instituto Nacional de Estadística y Censos. (2016). <em>La medición de la pobreza y la indigencia en la Argentina</em> (Metodología INDEC N° 22). INDEC. https://www.indec.gob.ar/ftp/cuadros/sociedad/EPH_metodologia_22_pobreza.pdf</li>
+<li>Instituto Nacional de Estadística y Censos. (2019a). <em>Encuesta Nacional de Gastos de los Hogares 2017-2018: Informe de gastos</em> (ISBN 978-950-896-563-9). INDEC.</li>
+<li>Instituto Nacional de Estadística y Censos. (2019b). <em>Metodología del Índice de precios al consumidor (IPC). Base diciembre 2016=100</em> (Metodología INDEC N° 32; ISBN 978-950-896-558-5). INDEC.</li>
+<li>International Monetary Fund, International Labour Organization, Organisation for Economic Co-operation and Development, Statistical Office of the European Union, United Nations Economic Commission for Europe, &amp; World Bank. (2020). <em>Consumer price index manual: Concepts and methods</em>. International Monetary Fund. https://doi.org/10.5089/9781484354841.069</li>
+<li>Jaravel, X. (2019). The unequal gains from product innovations: Evidence from the U.S. retail sector. <em>The Quarterly Journal of Economics</em>, <em>134</em>(2), 715–783. https://doi.org/10.1093/qje/qjy031</li>
+<li>Kaplan, G., &amp; Menzio, G. (2015). The morphology of price dispersion. <em>International Economic Review</em>, <em>56</em>(4), 1165–1206. https://doi.org/10.1111/iere.12134</li>
+<li>Kaplan, G., &amp; Schulhofer-Wohl, S. (2017). Inflation at the household level. <em>Journal of Monetary Economics</em>, <em>91</em>, 19–38. https://doi.org/10.1016/j.jmoneco.2017.08.002</li>
+<li>Kunreuther, H. (1973). Why the poor may pay more for food: Theoretical and empirical evidence. <em>The Journal of Business</em>, <em>46</em>(3), 368–383. https://doi.org/10.1086/295546</li>
+<li>Mendoza, R. U. (2011). Why do the poor pay more? Exploring the poverty penalty concept. <em>Journal of International Development</em>, <em>23</em>(1), 1–28. https://doi.org/10.1002/jid.1504</li>
+<li>Orhun, A. Y., &amp; Palazzolo, M. (2019). Frugality is hard to afford. <em>Journal of Marketing Research</em>, <em>56</em>(1), 1–17. https://doi.org/10.1177/0022243718821660</li>
+<li>Secretaría de Comercio. (2016, 15 de febrero). <em>Resolución 12/2016: Créase el Sistema Electrónico de Publicidad de Precios Argentinos (SEPA)</em>. Boletín Oficial de la República Argentina, N° 33.316.</li>
+<li>Secretaría de Industria y Comercio. (2025, enero). <em>Resolución 4/2025: Exhibición de precios y precio por unidad de medida (deroga Resolución 7/2002)</em>. Boletín Oficial de la República Argentina.</li>
+<li>Sorensen, A. T. (2000). Equilibrium price dispersion in retail markets for prescription drugs. <em>Journal of Political Economy</em>, <em>108</em>(4), 833–862. https://doi.org/10.1086/316103</li>
+<li>Stigler, G. J. (1961). The economics of information. <em>Journal of Political Economy</em>, <em>69</em>(3), 213–225. https://doi.org/10.1086/258464</li>
+<li>Widrick, S. M. (1979). Measurement of incidents of quantity surcharge among selected grocery products. <em>The Journal of Consumer Affairs</em>, <em>13</em>(1), 99–107. https://doi.org/10.1111/j.1745-6606.1979.tb00131.x</li>
+</ul>
+<h3>6.4. Registro explícito de brechas bibliográficas pendientes de provisión local</h3>
+<ul>
+<li>Proyecto de investigación FCE-UNPSJB (Sede Trelew) «Estrategias de consumo y posición social de hogares en Trelew» (Dir. Mag. Marina Yolanda Mansilla): el documento de formulación y su lista bibliográfica interna no se encuentran publicados en texto completo de acceso abierto en línea; sus fuentes específicas quedan registradas como pendientes de provisión documental local para evitar atribuciones no verificadas.</li>
+<li>Antecedente UNPSJB Sede Trelew «¿Comemos lo que queremos o comemos lo que podemos? Estrategias de consumo alimentario de los hogares en situación de pobreza de la ciudad de Trelew» (Dir. Lic. Stella Maris Miguel, con participación de Mag. Marina Mansilla) y programas analíticos de cátedra de Sociología (FCE/FHCS-UNPSJB): pendientes de verificación directa sobre documentos institucionales locales.</li>
+<li>Ponencias públicamente indexadas de Mag. Marina Mansilla cuyo texto completo PDF no pudo recuperarse directamente en esta corrida (Mansilla, 2009 en ALAS/UBA y Mansilla, 2016 en IX Jornadas de Sociología UNLP): sus citas internas (p. ej., referencias a Pierre Bourdieu o teorías de la justicia) no se incorporan como citas secundarias hasta verificar el PDF original.</li>
+</ul>
+<blockquote>
+<p><strong>Nota de verificación autoral:</strong> Advertencia de homonimia documental: durante la auditoría bibliográfica se detectó la existencia de un investigador homónimo, Héctor Mansilla (Universidad Nacional de Córdoba / UNVM, autor de «Consumos culturales, clases y reproducción social», ALAS 2009). Sus publicaciones fueron explícitamente excluidas para evitar confusiones con la obra de la Mag. Marina Yolanda Mansilla (UNPSJB, Sede Trelew).</p>
+</blockquote>
+</body>
+</html>

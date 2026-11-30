@@ -460,6 +460,40 @@ application = create_app()
 | **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--region`, `--date`, `--workdir` |
 | **Log Analyzer** | `sur_en_precios.tools.log_analyzer` | Queries and filters structured JSON execution logs. | `--summary`, `--level`, `--search`, `--tail` |
 | **MCP Server** | `sur_en_precios.mcp.server` (`sur-en-precios-mcp`) | Runs the local read-only `stdio` Model Context Protocol server for AI assistants. | `--workdir` |
+| **Target DB Sync** | `scripts/sync_databases.py` *(standalone stdlib)* | Pulls verified `public.sqlite`, `evolution.sqlite`, `data/baskets/`, and `reports/` from the ingestion host over SSH. | `--source`, `--workdir`, `--dry-run`, `--allow-offline`, `--rollback` |
+
+---
+
+## 🔁 Syncing Databases to Other Computers (`scripts/sync_databases.py`)
+
+To mirror the analytical databases (`public.sqlite`, `evolution.sqlite`), benchmark baskets (`data/baskets/`), and HTML reports (`reports/`) from the ingestion host (`danielwaltherberns@100.124.218.2`) onto any Linux or macOS machine (such as a laptop running `sur-en-precios-mcp`), run the standalone zero-dependency script on the **target** computer:
+
+```bash
+# Preview changes without modifying any files
+python3 scripts/sync_databases.py --dry-run
+
+# Synchronize ~/Info/sur_en_precios (auto-bootstraps safe config.yaml if missing)
+python3 scripts/sync_databases.py
+
+# First-time run on a brand-new machine whose known_hosts does not yet trust the host
+python3 scripts/sync_databases.py --accept-new-hostkey
+
+# Atomically roll back to the previous verified .bak snapshot(s)
+python3 scripts/sync_databases.py --rollback
+```
+
+### Cron / Unattended Scheduling (Target Machines)
+Run shortly after the 17:50 ingestion cron (e.g., 18:15 daily). `--allow-offline` exits `0` cleanly when the target laptop is offline or disconnected from Tailscale, while still failing loudly on host-key or integrity errors:
+
+```cron
+15 18 * * * /usr/bin/python3 /path/to/sur_en_precios/scripts/sync_databases.py --allow-offline --json >> ~/Info/sur_en_precios/logs/db_sync.log 2>&1
+```
+
+### Safety Guarantees
+- **Strict allowlist**: Never touches local `user_data.sqlite`, `control.sqlite`, existing `config.yaml`, `data/raw/`, `data/tmp/`, or `logs/`. Extra local files in `data/baskets/` and `reports/` are preserved (additive sync).
+- **Consistent remote snapshots**: Polls/waits up to `--wait-busy 300` seconds if `run_daily_update` / `run_etl` / `run_basket_evolution` is running on the source host, runs read-only `sqlite3.Connection.backup()` in remote `/tmp` with guaranteed cleanup, streams compressed (`pigz`/`gzip`) over SSH, and re-checks remote state after transfer to prevent cross-file skew.
+- **Verification & atomic cutover**: Verifies SHA-256, SQLite `PRAGMA integrity_check(1)`, required table presence, and anti-shrink/date-regression guards before creating zero-gap `.bak` backups and atomically replacing files (rotating inodes cleanly for live `sur-en-precios-mcp` readers).
+- **Guards**: Single-instance `flock`, self-sync guard (blocks accidental execution on the ingestion host itself), non-empty local `-wal` protection, and `catalog_state.json` Red/Green slot detection (`--clear-slots` to clear).
 
 ---
 

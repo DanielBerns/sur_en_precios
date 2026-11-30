@@ -1,0 +1,12 @@
+dimension,key,bucket_short,dow_label,total_obs,dates_n,promo_incidence_pct,uncond_incidence_pct,multi_unit_incidence_pct,mean_discount_pct
+payday_bucket,days_01_05,Días 1–5,,1391448,6,3.835,3.665,0.168,26.22
+payday_bucket,days_06_15,Días 6–15,,4374921,19,4.279,4.022,0.256,25.01
+payday_bucket,days_16_25,Días 16–25,,4617674,20,4.255,3.723,0.531,24.65
+payday_bucket,days_26_31,Días 26–31,,1854385,8,3.732,3.509,0.223,25.28
+day_of_week,dow_1,,Lun,1614370,7,3.86,3.596,0.262,24.79
+day_of_week,dow_2,,Mar,1614310,7,3.807,3.558,0.249,24.56
+day_of_week,dow_3,,Mié,1845641,8,3.944,3.687,0.256,24.94
+day_of_week,dow_4,,Jue,2077528,9,4.32,3.934,0.385,25.48
+day_of_week,dow_5,,Vie,1844951,8,4.208,3.794,0.413,25.13
+day_of_week,dow_6,,Sáb,1620274,7,4.35,3.943,0.406,25.04
+day_of_week,dow_7,,Dom,1621354,7,4.428,3.996,0.431,25.07

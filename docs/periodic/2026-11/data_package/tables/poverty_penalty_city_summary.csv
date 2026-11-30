@@ -1,0 +1,12 @@
+city,pairs_count,median_penalty_pct,mean_penalty_pct,p75_penalty_pct,p90_penalty_pct,poverty_penalty_count,poverty_penalty_share_pct,quantity_surcharge_count,quantity_surcharge_share_pct
+Comodoro Rivadavia,890,17.71,27.63,36.35,68.73,794,89.2,75,8.4
+Esquel,304,16.67,30.68,39.8,75.82,271,89.1,28,9.2
+Gaiman,283,16.52,30.08,34.88,78.71,249,88.0,27,9.5
+Lago Puelo,279,15.89,29.79,38.51,74.79,247,88.5,27,9.7
+Playa Unión,294,17.24,29.93,39.96,72.95,259,88.1,27,9.2
+Puerto Madryn,791,18.4,28.91,37.44,70.45,710,89.8,58,7.3
+Rada Tilly,438,17.69,28.86,37.21,71.57,386,88.1,43,9.8
+Rawson,296,17.6,28.71,39.43,71.16,259,87.5,29,9.8
+Sarmiento,235,16.23,28.99,38.71,80.13,197,83.8,31,13.2
+Trelew,811,17.91,29.05,37.84,70.13,733,90.4,66,8.1
+Trevelin,278,15.91,30.09,38.5,77.93,248,89.2,26,9.4

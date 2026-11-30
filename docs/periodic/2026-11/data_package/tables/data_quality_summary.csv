@@ -1,0 +1,4 @@
+reason,flagged_rows,affected_dates,affected_cities,min_ratio,max_ratio
+CROSS_STORE_OUTLIER,643,53,3,0.0005,1962.8571
+BOUNCE_BACK_OUTLIER,129,16,11,0.1054,6.5935
+PROMO_ANOMALY,36,9,4,1.0,1.0

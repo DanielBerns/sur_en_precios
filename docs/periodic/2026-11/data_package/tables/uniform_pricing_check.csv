@@ -1,0 +1,8 @@
+city,chain_name,max_branches,ean_day_obs,exact_equality_pct,mean_spread_pct
+Comodoro Rivadavia,Cooperativa Obrera Limitada de Consumo y Vivienda,7,292471,98.69,0.244
+Comodoro Rivadavia,Hiperchangomas,2,1395251,80.92,0.591
+Comodoro Rivadavia,Hipermercado Carrefour,2,452765,99.28,0.05
+Comodoro Rivadavia,La Anonima,7,385274,100.0,0.0
+Esquel,La Anonima,3,299272,100.0,0.0
+Puerto Madryn,La Anonima,3,308269,100.0,0.0
+Trelew,La Anonima,4,371255,100.0,0.0

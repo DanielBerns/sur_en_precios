@@ -1,0 +1,2288 @@
+{
+  "power": {
+    "total_days": 53,
+    "first_date": "2026-10-01",
+    "last_date": "2026-11-27",
+    "distinct_months": 2,
+    "complete_months": 2,
+    "partial_months": 0,
+    "days_per_month": {
+      "2026-10": 26,
+      "2026-11": 27
+    },
+    "dom_replications": {
+      "1": 2,
+      "2": 1,
+      "3": 1,
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 2,
+      "8": 2,
+      "9": 2,
+      "10": 2,
+      "11": 2,
+      "12": 2,
+      "13": 2,
+      "14": 2,
+      "15": 2,
+      "16": 2,
+      "17": 2,
+      "18": 2,
+      "19": 2,
+      "20": 2,
+      "21": 2,
+      "22": 2,
+      "23": 2,
+      "24": 2,
+      "25": 2,
+      "26": 2,
+      "27": 2,
+      "28": 1,
+      "29": 1,
+      "30": 1,
+      "31": 1
+    },
+    "bucket_day_counts": {
+      "days_01_05": 6,
+      "days_06_15": 19,
+      "days_16_25": 20,
+      "days_26_31": 8
+    },
+    "power_status": "EXPLORATORY",
+    "power_note_es": "EXPLORATORIO: 53 fechas activas en 2 meses (2 meses completos ≥26 días, 0 parciales; entre 1 y 2 réplicas por día del mes). Se requieren ≥3 meses completos para inferencia confirmatoria."
+  },
+  "promo_reporting_chains": [
+    "Cooperativa Obrera Limitada de Consumo y Vivienda",
+    "Hipermercado Carrefour",
+    "La Anonima",
+    "Market"
+  ],
+  "promo_non_reporting_chains": [
+    "Changomas",
+    "Hiperchangomas",
+    "Jumbo",
+    "Simplicity",
+    "Vea"
+  ],
+  "model1a_provincial": {
+    "model_name": "model1a_provincial_list_logprice",
+    "n_obs": 557535,
+    "n_groups": 21321,
+    "n_clusters_date": 53,
+    "n_clusters_item": 654,
+    "df_resid": 52,
+    "r2_within": 0.0155,
+    "joint_test_params": [
+      "days_06_15",
+      "days_16_25",
+      "days_26_31"
+    ],
+    "joint_wald_f": 1.68,
+    "joint_wald_p": 0.18265,
+    "coefficients": {
+      "days_06_15": {
+        "name": "days_06_15",
+        "coef": -0.001048,
+        "std_err": 0.001482,
+        "t_stat": -0.7075,
+        "p_value": 0.482419,
+        "ci_low_95": -0.004022,
+        "ci_high_95": 0.001925
+      },
+      "days_16_25": {
+        "name": "days_16_25",
+        "coef": 0.002084,
+        "std_err": 0.002119,
+        "t_stat": 0.9838,
+        "p_value": 0.329784,
+        "ci_low_95": -0.002167,
+        "ci_high_95": 0.006336
+      },
+      "days_26_31": {
+        "name": "days_26_31",
+        "coef": 0.001921,
+        "std_err": 0.002503,
+        "t_stat": 0.7674,
+        "p_value": 0.446302,
+        "ci_low_95": -0.003101,
+        "ci_high_95": 0.006942
+      },
+      "dow_tue": {
+        "name": "dow_tue",
+        "coef": 0.000209,
+        "std_err": 0.000537,
+        "t_stat": 0.389,
+        "p_value": 0.698834,
+        "ci_low_95": -0.000869,
+        "ci_high_95": 0.001287
+      },
+      "dow_wed": {
+        "name": "dow_wed",
+        "coef": 0.001242,
+        "std_err": 0.000885,
+        "t_stat": 1.4042,
+        "p_value": 0.166205,
+        "ci_low_95": -0.000533,
+        "ci_high_95": 0.003017
+      },
+      "dow_thu": {
+        "name": "dow_thu",
+        "coef": -0.000739,
+        "std_err": 0.000492,
+        "t_stat": -1.5019,
+        "p_value": 0.139159,
+        "ci_low_95": -0.001726,
+        "ci_high_95": 0.000248
+      },
+      "dow_fri": {
+        "name": "dow_fri",
+        "coef": -0.00082,
+        "std_err": 0.000582,
+        "t_stat": -1.4096,
+        "p_value": 0.164606,
+        "ci_low_95": -0.001987,
+        "ci_high_95": 0.000347
+      },
+      "dow_sat": {
+        "name": "dow_sat",
+        "coef": -0.00063,
+        "std_err": 0.000662,
+        "t_stat": -0.9522,
+        "p_value": 0.345413,
+        "ci_low_95": -0.001959,
+        "ci_high_95": 0.000698
+      },
+      "dow_sun": {
+        "name": "dow_sun",
+        "coef": -0.001532,
+        "std_err": 0.000735,
+        "t_stat": -2.0841,
+        "p_value": 0.042085,
+        "ci_low_95": -0.003008,
+        "ci_high_95": -5.7e-05
+      },
+      "trend_2026_10": {
+        "name": "trend_2026_10",
+        "coef": 0.000533,
+        "std_err": 0.00016,
+        "t_stat": 3.3221,
+        "p_value": 0.00164,
+        "ci_low_95": 0.000211,
+        "ci_high_95": 0.000854
+      },
+      "trend_2026_11": {
+        "name": "trend_2026_11",
+        "coef": 0.000291,
+        "std_err": 0.000136,
+        "t_stat": 2.1437,
+        "p_value": 0.036753,
+        "ci_low_95": 1.9e-05,
+        "ci_high_95": 0.000563
+      }
+    }
+  },
+  "model1a_provincial_no_partial_feeds": {
+    "model_name": "model1a_provincial_no_partial_feeds",
+    "n_obs": 557535,
+    "n_groups": 21321,
+    "n_clusters_date": 53,
+    "n_clusters_item": 654,
+    "df_resid": 52,
+    "r2_within": 0.0155,
+    "joint_test_params": [
+      "days_06_15",
+      "days_16_25",
+      "days_26_31"
+    ],
+    "joint_wald_f": 1.68,
+    "joint_wald_p": 0.18265,
+    "coefficients": {
+      "days_06_15": {
+        "name": "days_06_15",
+        "coef": -0.001048,
+        "std_err": 0.001482,
+        "t_stat": -0.7075,
+        "p_value": 0.482419,
+        "ci_low_95": -0.004022,
+        "ci_high_95": 0.001925
+      },
+      "days_16_25": {
+        "name": "days_16_25",
+        "coef": 0.002084,
+        "std_err": 0.002119,
+        "t_stat": 0.9838,
+        "p_value": 0.329784,
+        "ci_low_95": -0.002167,
+        "ci_high_95": 0.006336
+      },
+      "days_26_31": {
+        "name": "days_26_31",
+        "coef": 0.001921,
+        "std_err": 0.002503,
+        "t_stat": 0.7674,
+        "p_value": 0.446302,
+        "ci_low_95": -0.003101,
+        "ci_high_95": 0.006942
+      },
+      "dow_tue": {
+        "name": "dow_tue",
+        "coef": 0.000209,
+        "std_err": 0.000537,
+        "t_stat": 0.389,
+        "p_value": 0.698834,
+        "ci_low_95": -0.000869,
+        "ci_high_95": 0.001287
+      },
+      "dow_wed": {
+        "name": "dow_wed",
+        "coef": 0.001242,
+        "std_err": 0.000885,
+        "t_stat": 1.4042,
+        "p_value": 0.166205,
+        "ci_low_95": -0.000533,
+        "ci_high_95": 0.003017
+      },
+      "dow_thu": {
+        "name": "dow_thu",
+        "coef": -0.000739,
+        "std_err": 0.000492,
+        "t_stat": -1.5019,
+        "p_value": 0.139159,
+        "ci_low_95": -0.001726,
+        "ci_high_95": 0.000248
+      },
+      "dow_fri": {
+        "name": "dow_fri",
+        "coef": -0.00082,
+        "std_err": 0.000582,
+        "t_stat": -1.4096,
+        "p_value": 0.164606,
+        "ci_low_95": -0.001987,
+        "ci_high_95": 0.000347
+      },
+      "dow_sat": {
+        "name": "dow_sat",
+        "coef": -0.00063,
+        "std_err": 0.000662,
+        "t_stat": -0.9522,
+        "p_value": 0.345413,
+        "ci_low_95": -0.001959,
+        "ci_high_95": 0.000698
+      },
+      "dow_sun": {
+        "name": "dow_sun",
+        "coef": -0.001532,
+        "std_err": 0.000735,
+        "t_stat": -2.0841,
+        "p_value": 0.042085,
+        "ci_low_95": -0.003008,
+        "ci_high_95": -5.7e-05
+      },
+      "trend_2026_10": {
+        "name": "trend_2026_10",
+        "coef": 0.000533,
+        "std_err": 0.00016,
+        "t_stat": 3.3221,
+        "p_value": 0.00164,
+        "ci_low_95": 0.000211,
+        "ci_high_95": 0.000854
+      },
+      "trend_2026_11": {
+        "name": "trend_2026_11",
+        "coef": 0.000291,
+        "std_err": 0.000136,
+        "t_stat": 2.1437,
+        "p_value": 0.036753,
+        "ci_low_95": 1.9e-05,
+        "ci_high_95": 0.000563
+      }
+    }
+  },
+  "model1a_by_city": {
+    "Comodoro Rivadavia": {
+      "model_name": "model1a_city_Comodoro Rivadavia",
+      "n_obs": 243356,
+      "n_groups": 9280,
+      "n_clusters_date": 53,
+      "n_clusters_item": 639,
+      "df_resid": 52,
+      "r2_within": 0.020365,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 0.9179,
+      "joint_wald_p": 0.438743,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.000436,
+          "std_err": 0.001073,
+          "t_stat": -0.4068,
+          "p_value": 0.685856,
+          "ci_low_95": -0.002589,
+          "ci_high_95": 0.001716
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.000932,
+          "std_err": 0.001439,
+          "t_stat": 0.6471,
+          "p_value": 0.5204,
+          "ci_low_95": -0.001957,
+          "ci_high_95": 0.00382
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.000194,
+          "std_err": 0.001662,
+          "t_stat": 0.1168,
+          "p_value": 0.907507,
+          "ci_low_95": -0.00314,
+          "ci_high_95": 0.003528
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": -0.000114,
+          "std_err": 0.000151,
+          "t_stat": -0.7599,
+          "p_value": 0.450735,
+          "ci_low_95": -0.000417,
+          "ci_high_95": 0.000188
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.000301,
+          "std_err": 0.000513,
+          "t_stat": 0.5874,
+          "p_value": 0.55951,
+          "ci_low_95": -0.000728,
+          "ci_high_95": 0.001331
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": 3.9e-05,
+          "std_err": 0.000366,
+          "t_stat": 0.1061,
+          "p_value": 0.915924,
+          "ci_low_95": -0.000695,
+          "ci_high_95": 0.000773
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": 6.1e-05,
+          "std_err": 0.000216,
+          "t_stat": 0.2828,
+          "p_value": 0.778418,
+          "ci_low_95": -0.000373,
+          "ci_high_95": 0.000495
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": 0.00055,
+          "std_err": 0.000274,
+          "t_stat": 2.0066,
+          "p_value": 0.050007,
+          "ci_low_95": -0.0,
+          "ci_high_95": 0.001101
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.000285,
+          "std_err": 0.000375,
+          "t_stat": -0.7587,
+          "p_value": 0.451485,
+          "ci_low_95": -0.001038,
+          "ci_high_95": 0.000469
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000565,
+          "std_err": 0.000123,
+          "t_stat": 4.577,
+          "p_value": 3e-05,
+          "ci_low_95": 0.000317,
+          "ci_high_95": 0.000813
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 0.000543,
+          "std_err": 0.000105,
+          "t_stat": 5.1971,
+          "p_value": 3e-06,
+          "ci_low_95": 0.000334,
+          "ci_high_95": 0.000753
+        }
+      },
+      "joint_wald_p_holm": 1.0
+    },
+    "Esquel": {
+      "model_name": "model1a_city_Esquel",
+      "n_obs": 33606,
+      "n_groups": 1288,
+      "n_clusters_date": 53,
+      "n_clusters_item": 268,
+      "df_resid": 52,
+      "r2_within": 0.022243,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 2.6282,
+      "joint_wald_p": 0.059908,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.000323,
+          "std_err": 0.004925,
+          "t_stat": -0.0655,
+          "p_value": 0.948043,
+          "ci_low_95": -0.010206,
+          "ci_high_95": 0.009561
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.012101,
+          "std_err": 0.007189,
+          "t_stat": 1.6832,
+          "p_value": 0.098333,
+          "ci_low_95": -0.002325,
+          "ci_high_95": 0.026528
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.010789,
+          "std_err": 0.008711,
+          "t_stat": 1.2386,
+          "p_value": 0.221047,
+          "ci_low_95": -0.00669,
+          "ci_high_95": 0.028268
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.001041,
+          "std_err": 0.003811,
+          "t_stat": 0.2731,
+          "p_value": 0.785848,
+          "ci_low_95": -0.006606,
+          "ci_high_95": 0.008688
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.004858,
+          "std_err": 0.003861,
+          "t_stat": 1.2584,
+          "p_value": 0.213886,
+          "ci_low_95": -0.002889,
+          "ci_high_95": 0.012605
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.005865,
+          "std_err": 0.002746,
+          "t_stat": -2.136,
+          "p_value": 0.037409,
+          "ci_low_95": -0.011376,
+          "ci_high_95": -0.000355
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.007315,
+          "std_err": 0.00311,
+          "t_stat": -2.3524,
+          "p_value": 0.022475,
+          "ci_low_95": -0.013555,
+          "ci_high_95": -0.001075
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.006689,
+          "std_err": 0.003302,
+          "t_stat": -2.0261,
+          "p_value": 0.047897,
+          "ci_low_95": -0.013315,
+          "ci_high_95": -6.4e-05
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.009248,
+          "std_err": 0.003494,
+          "t_stat": -2.6471,
+          "p_value": 0.010718,
+          "ci_low_95": -0.016259,
+          "ci_high_95": -0.002238
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": -1.6e-05,
+          "std_err": 0.000426,
+          "t_stat": -0.0384,
+          "p_value": 0.969553,
+          "ci_low_95": -0.000871,
+          "ci_high_95": 0.000839
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": -0.000565,
+          "std_err": 0.000434,
+          "t_stat": -1.3038,
+          "p_value": 0.19803,
+          "ci_low_95": -0.001435,
+          "ci_high_95": 0.000305
+        }
+      },
+      "joint_wald_p_holm": 0.479264
+    },
+    "Gaiman": {
+      "model_name": "model1a_city_Gaiman",
+      "n_obs": 12412,
+      "n_groups": 474,
+      "n_clusters_date": 53,
+      "n_clusters_item": 257,
+      "df_resid": 52,
+      "r2_within": 0.015398,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 0.9905,
+      "joint_wald_p": 0.404578,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.001701,
+          "std_err": 0.002993,
+          "t_stat": -0.5683,
+          "p_value": 0.572246,
+          "ci_low_95": -0.007707,
+          "ci_high_95": 0.004305
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.002432,
+          "std_err": 0.003636,
+          "t_stat": 0.6687,
+          "p_value": 0.506614,
+          "ci_low_95": -0.004865,
+          "ci_high_95": 0.009728
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.003616,
+          "std_err": 0.003611,
+          "t_stat": 1.0013,
+          "p_value": 0.321316,
+          "ci_low_95": -0.00363,
+          "ci_high_95": 0.010861
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.000671,
+          "std_err": 0.000422,
+          "t_stat": 1.5922,
+          "p_value": 0.117396,
+          "ci_low_95": -0.000175,
+          "ci_high_95": 0.001517
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.001823,
+          "std_err": 0.000955,
+          "t_stat": 1.9095,
+          "p_value": 0.061725,
+          "ci_low_95": -9.3e-05,
+          "ci_high_95": 0.003738
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.000723,
+          "std_err": 0.001199,
+          "t_stat": -0.603,
+          "p_value": 0.549124,
+          "ci_low_95": -0.003129,
+          "ci_high_95": 0.001683
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.001062,
+          "std_err": 0.001005,
+          "t_stat": -1.0569,
+          "p_value": 0.295464,
+          "ci_low_95": -0.003078,
+          "ci_high_95": 0.000954
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.001362,
+          "std_err": 0.000965,
+          "t_stat": -1.4105,
+          "p_value": 0.164344,
+          "ci_low_95": -0.003299,
+          "ci_high_95": 0.000575
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.00187,
+          "std_err": 0.000967,
+          "t_stat": -1.9338,
+          "p_value": 0.058593,
+          "ci_low_95": -0.00381,
+          "ci_high_95": 7e-05
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000577,
+          "std_err": 0.000237,
+          "t_stat": 2.4349,
+          "p_value": 0.018362,
+          "ci_low_95": 0.000101,
+          "ci_high_95": 0.001052
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 1e-06,
+          "std_err": 0.000243,
+          "t_stat": 0.0049,
+          "p_value": 0.996101,
+          "ci_low_95": -0.000485,
+          "ci_high_95": 0.000488
+        }
+      },
+      "joint_wald_p_holm": 1.0
+    },
+    "Lago Puelo": {
+      "model_name": "model1a_city_Lago Puelo",
+      "n_obs": 12623,
+      "n_groups": 482,
+      "n_clusters_date": 53,
+      "n_clusters_item": 258,
+      "df_resid": 52,
+      "r2_within": 0.021842,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 2.9777,
+      "joint_wald_p": 0.039818,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.001486,
+          "std_err": 0.004786,
+          "t_stat": -0.3105,
+          "p_value": 0.757407,
+          "ci_low_95": -0.01109,
+          "ci_high_95": 0.008118
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.011929,
+          "std_err": 0.007293,
+          "t_stat": 1.6356,
+          "p_value": 0.107957,
+          "ci_low_95": -0.002706,
+          "ci_high_95": 0.026563
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.011186,
+          "std_err": 0.00885,
+          "t_stat": 1.264,
+          "p_value": 0.211874,
+          "ci_low_95": -0.006573,
+          "ci_high_95": 0.028946
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.001244,
+          "std_err": 0.003755,
+          "t_stat": 0.3313,
+          "p_value": 0.741715,
+          "ci_low_95": -0.006291,
+          "ci_high_95": 0.008779
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.005238,
+          "std_err": 0.003975,
+          "t_stat": 1.3176,
+          "p_value": 0.19341,
+          "ci_low_95": -0.002739,
+          "ci_high_95": 0.013214
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.00589,
+          "std_err": 0.002767,
+          "t_stat": -2.1286,
+          "p_value": 0.038043,
+          "ci_low_95": -0.011443,
+          "ci_high_95": -0.000338
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.006994,
+          "std_err": 0.003064,
+          "t_stat": -2.2825,
+          "p_value": 0.02658,
+          "ci_low_95": -0.013142,
+          "ci_high_95": -0.000845
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.006432,
+          "std_err": 0.00332,
+          "t_stat": -1.9371,
+          "p_value": 0.058173,
+          "ci_low_95": -0.013095,
+          "ci_high_95": 0.000231
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.008899,
+          "std_err": 0.003413,
+          "t_stat": -2.6075,
+          "p_value": 0.011876,
+          "ci_low_95": -0.015748,
+          "ci_high_95": -0.002051
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": -0.000174,
+          "std_err": 0.000444,
+          "t_stat": -0.3914,
+          "p_value": 0.697068,
+          "ci_low_95": -0.001065,
+          "ci_high_95": 0.000718
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": -0.000641,
+          "std_err": 0.000419,
+          "t_stat": -1.5306,
+          "p_value": 0.131931,
+          "ci_low_95": -0.001482,
+          "ci_high_95": 0.000199
+        }
+      },
+      "joint_wald_p_holm": 0.37235
+    },
+    "Playa Unión": {
+      "model_name": "model1a_city_Playa Unión",
+      "n_obs": 12236,
+      "n_groups": 469,
+      "n_clusters_date": 53,
+      "n_clusters_item": 255,
+      "df_resid": 52,
+      "r2_within": 0.01069,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 1.0865,
+      "joint_wald_p": 0.363043,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.001099,
+          "std_err": 0.002454,
+          "t_stat": -0.4478,
+          "p_value": 0.656161,
+          "ci_low_95": -0.006023,
+          "ci_high_95": 0.003825
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.003707,
+          "std_err": 0.003022,
+          "t_stat": 1.2267,
+          "p_value": 0.225471,
+          "ci_low_95": -0.002357,
+          "ci_high_95": 0.009771
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.003672,
+          "std_err": 0.002577,
+          "t_stat": 1.4249,
+          "p_value": 0.160166,
+          "ci_low_95": -0.001499,
+          "ci_high_95": 0.008844
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.000725,
+          "std_err": 0.000396,
+          "t_stat": 1.828,
+          "p_value": 0.073293,
+          "ci_low_95": -7.1e-05,
+          "ci_high_95": 0.00152
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.002234,
+          "std_err": 0.000753,
+          "t_stat": 2.9675,
+          "p_value": 0.00453,
+          "ci_low_95": 0.000723,
+          "ci_high_95": 0.003745
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.000244,
+          "std_err": 0.001033,
+          "t_stat": -0.2363,
+          "p_value": 0.814126,
+          "ci_low_95": -0.002316,
+          "ci_high_95": 0.001828
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.000928,
+          "std_err": 0.000978,
+          "t_stat": -0.9484,
+          "p_value": 0.347314,
+          "ci_low_95": -0.002891,
+          "ci_high_95": 0.001035
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.001517,
+          "std_err": 0.000873,
+          "t_stat": -1.7378,
+          "p_value": 0.088164,
+          "ci_low_95": -0.003268,
+          "ci_high_95": 0.000235
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.001668,
+          "std_err": 0.000941,
+          "t_stat": -1.7718,
+          "p_value": 0.082293,
+          "ci_low_95": -0.003556,
+          "ci_high_95": 0.000221
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000326,
+          "std_err": 0.000252,
+          "t_stat": 1.2925,
+          "p_value": 0.201912,
+          "ci_low_95": -0.00018,
+          "ci_high_95": 0.000832
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 0.000138,
+          "std_err": 0.000218,
+          "t_stat": 0.6355,
+          "p_value": 0.527901,
+          "ci_low_95": -0.000299,
+          "ci_high_95": 0.000576
+        }
+      },
+      "joint_wald_p_holm": 1.0
+    },
+    "Puerto Madryn": {
+      "model_name": "model1a_city_Puerto Madryn",
+      "n_obs": 87302,
+      "n_groups": 3348,
+      "n_clusters_date": 53,
+      "n_clusters_item": 538,
+      "df_resid": 52,
+      "r2_within": 0.017557,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 2.1505,
+      "joint_wald_p": 0.105039,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.002692,
+          "std_err": 0.00158,
+          "t_stat": -1.7045,
+          "p_value": 0.094258,
+          "ci_low_95": -0.005862,
+          "ci_high_95": 0.000477
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": -0.0011,
+          "std_err": 0.001904,
+          "t_stat": -0.5778,
+          "p_value": 0.565919,
+          "ci_low_95": -0.00492,
+          "ci_high_95": 0.00272
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.000296,
+          "std_err": 0.002072,
+          "t_stat": 0.1428,
+          "p_value": 0.887022,
+          "ci_low_95": -0.003861,
+          "ci_high_95": 0.004453
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.000209,
+          "std_err": 0.000263,
+          "t_stat": 0.7947,
+          "p_value": 0.430423,
+          "ci_low_95": -0.000318,
+          "ci_high_95": 0.000736
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.00117,
+          "std_err": 0.000629,
+          "t_stat": 1.8599,
+          "p_value": 0.068562,
+          "ci_low_95": -9.2e-05,
+          "ci_high_95": 0.002432
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.000267,
+          "std_err": 0.000381,
+          "t_stat": -0.7013,
+          "p_value": 0.486234,
+          "ci_low_95": -0.001032,
+          "ci_high_95": 0.000498
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": 0.000195,
+          "std_err": 0.000452,
+          "t_stat": 0.4323,
+          "p_value": 0.667339,
+          "ci_low_95": -0.000711,
+          "ci_high_95": 0.001102
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -7.8e-05,
+          "std_err": 0.000308,
+          "t_stat": -0.2522,
+          "p_value": 0.801919,
+          "ci_low_95": -0.000696,
+          "ci_high_95": 0.000541
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.000539,
+          "std_err": 0.000302,
+          "t_stat": -1.7873,
+          "p_value": 0.079718,
+          "ci_low_95": -0.001144,
+          "ci_high_95": 6.6e-05
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.0007,
+          "std_err": 0.000155,
+          "t_stat": 4.5188,
+          "p_value": 3.6e-05,
+          "ci_low_95": 0.000389,
+          "ci_high_95": 0.001011
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 0.000333,
+          "std_err": 0.000134,
+          "t_stat": 2.493,
+          "p_value": 0.015889,
+          "ci_low_95": 6.5e-05,
+          "ci_high_95": 0.000602
+        }
+      },
+      "joint_wald_p_holm": 0.735273
+    },
+    "Rada Tilly": {
+      "model_name": "model1a_city_Rada Tilly",
+      "n_obs": 27609,
+      "n_groups": 1048,
+      "n_clusters_date": 53,
+      "n_clusters_item": 402,
+      "df_resid": 52,
+      "r2_within": 0.019727,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 5.1572,
+      "joint_wald_p": 0.00339,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": 0.000602,
+          "std_err": 0.001271,
+          "t_stat": 0.4736,
+          "p_value": 0.637752,
+          "ci_low_95": -0.001949,
+          "ci_high_95": 0.003153
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.003599,
+          "std_err": 0.001554,
+          "t_stat": 2.3168,
+          "p_value": 0.024485,
+          "ci_low_95": 0.000482,
+          "ci_high_95": 0.006717
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.000571,
+          "std_err": 0.001516,
+          "t_stat": 0.3767,
+          "p_value": 0.707938,
+          "ci_low_95": -0.002471,
+          "ci_high_95": 0.003614
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": -0.000227,
+          "std_err": 0.00016,
+          "t_stat": -1.4215,
+          "p_value": 0.161143,
+          "ci_low_95": -0.000548,
+          "ci_high_95": 9.4e-05
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.000248,
+          "std_err": 0.000522,
+          "t_stat": 0.4755,
+          "p_value": 0.636397,
+          "ci_low_95": -0.000799,
+          "ci_high_95": 0.001296
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.000436,
+          "std_err": 0.000335,
+          "t_stat": -1.301,
+          "p_value": 0.199002,
+          "ci_low_95": -0.001108,
+          "ci_high_95": 0.000236
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.000694,
+          "std_err": 0.000324,
+          "t_stat": -2.1448,
+          "p_value": 0.036664,
+          "ci_low_95": -0.001344,
+          "ci_high_95": -4.5e-05
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": 9.6e-05,
+          "std_err": 0.000279,
+          "t_stat": 0.3446,
+          "p_value": 0.731803,
+          "ci_low_95": -0.000464,
+          "ci_high_95": 0.000656
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.001008,
+          "std_err": 0.000439,
+          "t_stat": -2.2934,
+          "p_value": 0.025899,
+          "ci_low_95": -0.00189,
+          "ci_high_95": -0.000126
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000501,
+          "std_err": 0.000148,
+          "t_stat": 3.38,
+          "p_value": 0.001382,
+          "ci_low_95": 0.000204,
+          "ci_high_95": 0.000799
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 0.000485,
+          "std_err": 0.000139,
+          "t_stat": 3.4877,
+          "p_value": 0.001,
+          "ci_low_95": 0.000206,
+          "ci_high_95": 0.000763
+        }
+      },
+      "joint_wald_p_holm": 0.03729
+    },
+    "Rawson": {
+      "model_name": "model1a_city_Rawson",
+      "n_obs": 12087,
+      "n_groups": 464,
+      "n_clusters_date": 53,
+      "n_clusters_item": 255,
+      "df_resid": 52,
+      "r2_within": 0.016631,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 1.1184,
+      "joint_wald_p": 0.350121,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.000978,
+          "std_err": 0.003223,
+          "t_stat": -0.3035,
+          "p_value": 0.762694,
+          "ci_low_95": -0.007445,
+          "ci_high_95": 0.005489
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.004601,
+          "std_err": 0.004019,
+          "t_stat": 1.1448,
+          "p_value": 0.257515,
+          "ci_low_95": -0.003464,
+          "ci_high_95": 0.012667
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.004741,
+          "std_err": 0.003629,
+          "t_stat": 1.3063,
+          "p_value": 0.197194,
+          "ci_low_95": -0.002542,
+          "ci_high_95": 0.012023
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.001024,
+          "std_err": 0.000264,
+          "t_stat": 3.8796,
+          "p_value": 0.000296,
+          "ci_low_95": 0.000494,
+          "ci_high_95": 0.001553
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.002341,
+          "std_err": 0.000922,
+          "t_stat": 2.5404,
+          "p_value": 0.014098,
+          "ci_low_95": 0.000492,
+          "ci_high_95": 0.004191
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.00065,
+          "std_err": 0.001202,
+          "t_stat": -0.5412,
+          "p_value": 0.590675,
+          "ci_low_95": -0.003062,
+          "ci_high_95": 0.001761
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.00099,
+          "std_err": 0.001103,
+          "t_stat": -0.8977,
+          "p_value": 0.373458,
+          "ci_low_95": -0.003202,
+          "ci_high_95": 0.001223
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.001426,
+          "std_err": 0.000916,
+          "t_stat": -1.5566,
+          "p_value": 0.125641,
+          "ci_low_95": -0.003265,
+          "ci_high_95": 0.000412
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.001677,
+          "std_err": 0.000899,
+          "t_stat": -1.8659,
+          "p_value": 0.067699,
+          "ci_low_95": -0.003481,
+          "ci_high_95": 0.000126
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000481,
+          "std_err": 0.000245,
+          "t_stat": 1.9621,
+          "p_value": 0.055118,
+          "ci_low_95": -1.1e-05,
+          "ci_high_95": 0.000974
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 0.000241,
+          "std_err": 0.000235,
+          "t_stat": 1.0272,
+          "p_value": 0.309091,
+          "ci_low_95": -0.00023,
+          "ci_high_95": 0.000713
+        }
+      },
+      "joint_wald_p_holm": 1.0
+    },
+    "Sarmiento": {
+      "model_name": "model1a_city_Sarmiento",
+      "n_obs": 9703,
+      "n_groups": 375,
+      "n_clusters_date": 53,
+      "n_clusters_item": 208,
+      "df_resid": 52,
+      "r2_within": 0.007178,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 0.538,
+      "joint_wald_p": 0.658351,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": 0.001257,
+          "std_err": 0.004075,
+          "t_stat": 0.3084,
+          "p_value": 0.759046,
+          "ci_low_95": -0.006921,
+          "ci_high_95": 0.009434
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.005296,
+          "std_err": 0.005561,
+          "t_stat": 0.9522,
+          "p_value": 0.345383,
+          "ci_low_95": -0.005864,
+          "ci_high_95": 0.016456
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.00359,
+          "std_err": 0.006293,
+          "t_stat": 0.5705,
+          "p_value": 0.570809,
+          "ci_low_95": -0.009037,
+          "ci_high_95": 0.016217
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.000994,
+          "std_err": 0.000861,
+          "t_stat": 1.1547,
+          "p_value": 0.253491,
+          "ci_low_95": -0.000734,
+          "ci_high_95": 0.002722
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.001845,
+          "std_err": 0.002214,
+          "t_stat": 0.8331,
+          "p_value": 0.408592,
+          "ci_low_95": -0.002599,
+          "ci_high_95": 0.006288
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.002238,
+          "std_err": 0.001208,
+          "t_stat": -1.8516,
+          "p_value": 0.069765,
+          "ci_low_95": -0.004662,
+          "ci_high_95": 0.000187
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.002628,
+          "std_err": 0.001317,
+          "t_stat": -1.9948,
+          "p_value": 0.05132,
+          "ci_low_95": -0.005271,
+          "ci_high_95": 1.6e-05
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.001943,
+          "std_err": 0.001626,
+          "t_stat": -1.1952,
+          "p_value": 0.237429,
+          "ci_low_95": -0.005205,
+          "ci_high_95": 0.001319
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.003666,
+          "std_err": 0.001746,
+          "t_stat": -2.1,
+          "p_value": 0.040595,
+          "ci_low_95": -0.007169,
+          "ci_high_95": -0.000163
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000485,
+          "std_err": 0.000436,
+          "t_stat": 1.1127,
+          "p_value": 0.270976,
+          "ci_low_95": -0.00039,
+          "ci_high_95": 0.001359
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": -0.000372,
+          "std_err": 0.000399,
+          "t_stat": -0.9321,
+          "p_value": 0.355584,
+          "ci_low_95": -0.001172,
+          "ci_high_95": 0.000428
+        }
+      },
+      "joint_wald_p_holm": 1.0
+    },
+    "Trelew": {
+      "model_name": "model1a_city_Trelew",
+      "n_obs": 93924,
+      "n_groups": 3608,
+      "n_clusters_date": 53,
+      "n_clusters_item": 548,
+      "df_resid": 52,
+      "r2_within": 0.019075,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 1.7013,
+      "joint_wald_p": 0.178146,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.001769,
+          "std_err": 0.001435,
+          "t_stat": -1.2335,
+          "p_value": 0.222952,
+          "ci_low_95": -0.004648,
+          "ci_high_95": 0.001109
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.000339,
+          "std_err": 0.001778,
+          "t_stat": 0.1905,
+          "p_value": 0.849685,
+          "ci_low_95": -0.00323,
+          "ci_high_95": 0.003907
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.00151,
+          "std_err": 0.001969,
+          "t_stat": 0.7669,
+          "p_value": 0.446582,
+          "ci_low_95": -0.002442,
+          "ci_high_95": 0.005463
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.000239,
+          "std_err": 0.000244,
+          "t_stat": 0.9772,
+          "p_value": 0.333009,
+          "ci_low_95": -0.000251,
+          "ci_high_95": 0.000729
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.001376,
+          "std_err": 0.00057,
+          "t_stat": 2.4155,
+          "p_value": 0.019265,
+          "ci_low_95": 0.000233,
+          "ci_high_95": 0.002519
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": 0.000118,
+          "std_err": 0.000484,
+          "t_stat": 0.244,
+          "p_value": 0.808153,
+          "ci_low_95": -0.000853,
+          "ci_high_95": 0.00109
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": 0.000297,
+          "std_err": 0.000447,
+          "t_stat": 0.6641,
+          "p_value": 0.509577,
+          "ci_low_95": -0.0006,
+          "ci_high_95": 0.001193
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.000158,
+          "std_err": 0.000417,
+          "t_stat": -0.3794,
+          "p_value": 0.705922,
+          "ci_low_95": -0.000994,
+          "ci_high_95": 0.000678
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.000729,
+          "std_err": 0.000425,
+          "t_stat": -1.7148,
+          "p_value": 0.092339,
+          "ci_low_95": -0.001582,
+          "ci_high_95": 0.000124
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": 0.000728,
+          "std_err": 0.000155,
+          "t_stat": 4.6978,
+          "p_value": 2e-05,
+          "ci_low_95": 0.000417,
+          "ci_high_95": 0.001039
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": 0.000233,
+          "std_err": 0.000135,
+          "t_stat": 1.7347,
+          "p_value": 0.088721,
+          "ci_low_95": -3.7e-05,
+          "ci_high_95": 0.000503
+        }
+      },
+      "joint_wald_p_holm": 1.0
+    },
+    "Trevelin": {
+      "model_name": "model1a_city_Trevelin",
+      "n_obs": 12677,
+      "n_groups": 485,
+      "n_clusters_date": 53,
+      "n_clusters_item": 264,
+      "df_resid": 52,
+      "r2_within": 0.024235,
+      "joint_test_params": [
+        "days_06_15",
+        "days_16_25",
+        "days_26_31"
+      ],
+      "joint_wald_f": 3.0353,
+      "joint_wald_p": 0.037235,
+      "coefficients": {
+        "days_06_15": {
+          "name": "days_06_15",
+          "coef": -0.002229,
+          "std_err": 0.004564,
+          "t_stat": -0.4884,
+          "p_value": 0.627295,
+          "ci_low_95": -0.011389,
+          "ci_high_95": 0.00693
+        },
+        "days_16_25": {
+          "name": "days_16_25",
+          "coef": 0.012922,
+          "std_err": 0.007391,
+          "t_stat": 1.7485,
+          "p_value": 0.086286,
+          "ci_low_95": -0.001908,
+          "ci_high_95": 0.027753
+        },
+        "days_26_31": {
+          "name": "days_26_31",
+          "coef": 0.01302,
+          "std_err": 0.009175,
+          "t_stat": 1.4192,
+          "p_value": 0.161819,
+          "ci_low_95": -0.00539,
+          "ci_high_95": 0.03143
+        },
+        "dow_tue": {
+          "name": "dow_tue",
+          "coef": 0.001709,
+          "std_err": 0.003142,
+          "t_stat": 0.544,
+          "p_value": 0.588743,
+          "ci_low_95": -0.004595,
+          "ci_high_95": 0.008013
+        },
+        "dow_wed": {
+          "name": "dow_wed",
+          "coef": 0.004326,
+          "std_err": 0.00383,
+          "t_stat": 1.1296,
+          "p_value": 0.263824,
+          "ci_low_95": -0.003359,
+          "ci_high_95": 0.012011
+        },
+        "dow_thu": {
+          "name": "dow_thu",
+          "coef": -0.006662,
+          "std_err": 0.002149,
+          "t_stat": -3.1003,
+          "p_value": 0.003119,
+          "ci_low_95": -0.010974,
+          "ci_high_95": -0.00235
+        },
+        "dow_fri": {
+          "name": "dow_fri",
+          "coef": -0.007765,
+          "std_err": 0.002825,
+          "t_stat": -2.749,
+          "p_value": 0.0082,
+          "ci_low_95": -0.013433,
+          "ci_high_95": -0.002097
+        },
+        "dow_sat": {
+          "name": "dow_sat",
+          "coef": -0.006985,
+          "std_err": 0.003102,
+          "t_stat": -2.2521,
+          "p_value": 0.028562,
+          "ci_low_95": -0.013209,
+          "ci_high_95": -0.000761
+        },
+        "dow_sun": {
+          "name": "dow_sun",
+          "coef": -0.009226,
+          "std_err": 0.003322,
+          "t_stat": -2.7769,
+          "p_value": 0.007613,
+          "ci_low_95": -0.015893,
+          "ci_high_95": -0.002559
+        },
+        "trend_2026_10": {
+          "name": "trend_2026_10",
+          "coef": -0.000256,
+          "std_err": 0.000467,
+          "t_stat": -0.5493,
+          "p_value": 0.585151,
+          "ci_low_95": -0.001193,
+          "ci_high_95": 0.00068
+        },
+        "trend_2026_11": {
+          "name": "trend_2026_11",
+          "coef": -0.000631,
+          "std_err": 0.000423,
+          "t_stat": -1.4915,
+          "p_value": 0.141877,
+          "ci_low_95": -0.001481,
+          "ci_high_95": 0.000218
+        }
+      },
+      "joint_wald_p_holm": 0.37235
+    }
+  },
+  "model2_hike_hazard_fe": {
+    "model_name": "model2_hike_hazard_fe",
+    "n_obs": 1226,
+    "n_groups": 50,
+    "n_clusters_date": 51,
+    "n_clusters_item": 11,
+    "df_resid": 10,
+    "r2_within": 0.183436,
+    "joint_test_params": [
+      "days_06_15",
+      "days_16_25",
+      "days_26_31"
+    ],
+    "joint_wald_f": 2.2817,
+    "joint_wald_p": 0.141421,
+    "coefficients": {
+      "days_06_15": {
+        "name": "days_06_15",
+        "coef": -0.005371,
+        "std_err": 0.01255,
+        "t_stat": -0.428,
+        "p_value": 0.677743,
+        "ci_low_95": -0.033335,
+        "ci_high_95": 0.022592
+      },
+      "days_16_25": {
+        "name": "days_16_25",
+        "coef": 0.021227,
+        "std_err": 0.023162,
+        "t_stat": 0.9165,
+        "p_value": 0.380981,
+        "ci_low_95": -0.03038,
+        "ci_high_95": 0.072835
+      },
+      "days_26_31": {
+        "name": "days_26_31",
+        "coef": 0.016268,
+        "std_err": 0.028091,
+        "t_stat": 0.5791,
+        "p_value": 0.575313,
+        "ci_low_95": -0.046322,
+        "ci_high_95": 0.078858
+      },
+      "dow_tue": {
+        "name": "dow_tue",
+        "coef": -0.032849,
+        "std_err": 0.020026,
+        "t_stat": -1.6403,
+        "p_value": 0.131972,
+        "ci_low_95": -0.077469,
+        "ci_high_95": 0.011771
+      },
+      "dow_wed": {
+        "name": "dow_wed",
+        "coef": -0.030888,
+        "std_err": 0.020336,
+        "t_stat": -1.5188,
+        "p_value": 0.159769,
+        "ci_low_95": -0.0762,
+        "ci_high_95": 0.014425
+      },
+      "dow_thu": {
+        "name": "dow_thu",
+        "coef": -0.026984,
+        "std_err": 0.020529,
+        "t_stat": -1.3145,
+        "p_value": 0.218039,
+        "ci_low_95": -0.072726,
+        "ci_high_95": 0.018757
+      },
+      "dow_fri": {
+        "name": "dow_fri",
+        "coef": -0.03623,
+        "std_err": 0.02086,
+        "t_stat": -1.7368,
+        "p_value": 0.11306,
+        "ci_low_95": -0.082709,
+        "ci_high_95": 0.010248
+      },
+      "dow_sat": {
+        "name": "dow_sat",
+        "coef": -0.040453,
+        "std_err": 0.021084,
+        "t_stat": -1.9187,
+        "p_value": 0.083988,
+        "ci_low_95": -0.08743,
+        "ci_high_95": 0.006524
+      },
+      "dow_sun": {
+        "name": "dow_sun",
+        "coef": -0.045967,
+        "std_err": 0.020257,
+        "t_stat": -2.2692,
+        "p_value": 0.046637,
+        "ci_low_95": -0.091103,
+        "ci_high_95": -0.000831
+      },
+      "trend_2026_10": {
+        "name": "trend_2026_10",
+        "coef": -0.001129,
+        "std_err": 0.000915,
+        "t_stat": -1.2337,
+        "p_value": 0.245528,
+        "ci_low_95": -0.003167,
+        "ci_high_95": 0.00091
+      },
+      "trend_2026_11": {
+        "name": "trend_2026_11",
+        "coef": -0.001708,
+        "std_err": 0.001184,
+        "t_stat": -1.4422,
+        "p_value": 0.179814,
+        "ci_low_95": -0.004347,
+        "ci_high_95": 0.000931
+      }
+    }
+  },
+  "model2_cut_hazard_fe": {
+    "model_name": "model2_cut_hazard_fe",
+    "n_obs": 1226,
+    "n_groups": 50,
+    "n_clusters_date": 51,
+    "n_clusters_item": 11,
+    "df_resid": 10,
+    "r2_within": 0.322737,
+    "joint_test_params": [
+      "days_06_15",
+      "days_16_25",
+      "days_26_31"
+    ],
+    "joint_wald_f": 2.1135,
+    "joint_wald_p": 0.162074,
+    "coefficients": {
+      "days_06_15": {
+        "name": "days_06_15",
+        "coef": -0.014849,
+        "std_err": 0.011915,
+        "t_stat": -1.2463,
+        "p_value": 0.241064,
+        "ci_low_95": -0.041396,
+        "ci_high_95": 0.011698
+      },
+      "days_16_25": {
+        "name": "days_16_25",
+        "coef": 0.000971,
+        "std_err": 0.017163,
+        "t_stat": 0.0566,
+        "p_value": 0.956004,
+        "ci_low_95": -0.037272,
+        "ci_high_95": 0.039213
+      },
+      "days_26_31": {
+        "name": "days_26_31",
+        "coef": -0.004281,
+        "std_err": 0.024496,
+        "t_stat": -0.1748,
+        "p_value": 0.864746,
+        "ci_low_95": -0.058861,
+        "ci_high_95": 0.050299
+      },
+      "dow_tue": {
+        "name": "dow_tue",
+        "coef": -0.000474,
+        "std_err": 0.002948,
+        "t_stat": -0.1607,
+        "p_value": 0.875554,
+        "ci_low_95": -0.007042,
+        "ci_high_95": 0.006094
+      },
+      "dow_wed": {
+        "name": "dow_wed",
+        "coef": 0.001337,
+        "std_err": 0.003196,
+        "t_stat": 0.4183,
+        "p_value": 0.684603,
+        "ci_low_95": -0.005785,
+        "ci_high_95": 0.008459
+      },
+      "dow_thu": {
+        "name": "dow_thu",
+        "coef": 0.064906,
+        "std_err": 0.019978,
+        "t_stat": 3.2489,
+        "p_value": 0.008737,
+        "ci_low_95": 0.020392,
+        "ci_high_95": 0.109419
+      },
+      "dow_fri": {
+        "name": "dow_fri",
+        "coef": 0.002406,
+        "std_err": 0.003312,
+        "t_stat": 0.7266,
+        "p_value": 0.48411,
+        "ci_low_95": -0.004972,
+        "ci_high_95": 0.009785
+      },
+      "dow_sat": {
+        "name": "dow_sat",
+        "coef": 0.003191,
+        "std_err": 0.003455,
+        "t_stat": 0.9236,
+        "p_value": 0.377436,
+        "ci_low_95": -0.004507,
+        "ci_high_95": 0.010888
+      },
+      "dow_sun": {
+        "name": "dow_sun",
+        "coef": -0.002088,
+        "std_err": 0.003193,
+        "t_stat": -0.6537,
+        "p_value": 0.528024,
+        "ci_low_95": -0.009203,
+        "ci_high_95": 0.005028
+      },
+      "trend_2026_10": {
+        "name": "trend_2026_10",
+        "coef": -0.001486,
+        "std_err": 0.001269,
+        "t_stat": -1.1713,
+        "p_value": 0.268616,
+        "ci_low_95": -0.004312,
+        "ci_high_95": 0.001341
+      },
+      "trend_2026_11": {
+        "name": "trend_2026_11",
+        "coef": -0.000764,
+        "std_err": 0.000772,
+        "t_stat": -0.9892,
+        "p_value": 0.345886,
+        "ci_low_95": -0.002485,
+        "ci_high_95": 0.000957
+      }
+    }
+  },
+  "model3_promo_incidence_fe": {
+    "model_name": "model3_promo_incidence_reporting_chains",
+    "n_obs": 2014,
+    "n_groups": 76,
+    "n_clusters_date": 53,
+    "n_clusters_item": 4,
+    "df_resid": 3,
+    "r2_within": 0.161503,
+    "joint_test_params": [
+      "days_06_15",
+      "days_16_25",
+      "days_26_31"
+    ],
+    "joint_wald_f": 65.0887,
+    "joint_wald_p": 0.003145,
+    "coefficients": {
+      "days_06_15": {
+        "name": "days_06_15",
+        "coef": 0.003799,
+        "std_err": 0.003718,
+        "t_stat": 1.0217,
+        "p_value": 0.382122,
+        "ci_low_95": -0.008034,
+        "ci_high_95": 0.015632
+      },
+      "days_16_25": {
+        "name": "days_16_25",
+        "coef": 0.001332,
+        "std_err": 0.00581,
+        "t_stat": 0.2293,
+        "p_value": 0.83341,
+        "ci_low_95": -0.017157,
+        "ci_high_95": 0.019821
+      },
+      "days_26_31": {
+        "name": "days_26_31",
+        "coef": -0.008511,
+        "std_err": 0.001252,
+        "t_stat": -6.7981,
+        "p_value": 0.006508,
+        "ci_low_95": -0.012495,
+        "ci_high_95": -0.004527
+      },
+      "dow_tue": {
+        "name": "dow_tue",
+        "coef": -0.000755,
+        "std_err": 0.001613,
+        "t_stat": -0.4683,
+        "p_value": 0.671527,
+        "ci_low_95": -0.005888,
+        "ci_high_95": 0.004378
+      },
+      "dow_wed": {
+        "name": "dow_wed",
+        "coef": 0.000725,
+        "std_err": 0.000768,
+        "t_stat": 0.9434,
+        "p_value": 0.415093,
+        "ci_low_95": -0.00172,
+        "ci_high_95": 0.003169
+      },
+      "dow_thu": {
+        "name": "dow_thu",
+        "coef": 0.006556,
+        "std_err": 0.002251,
+        "t_stat": 2.9125,
+        "p_value": 0.061871,
+        "ci_low_95": -0.000608,
+        "ci_high_95": 0.01372
+      },
+      "dow_fri": {
+        "name": "dow_fri",
+        "coef": 0.003998,
+        "std_err": 0.003076,
+        "t_stat": 1.2998,
+        "p_value": 0.284539,
+        "ci_low_95": -0.005791,
+        "ci_high_95": 0.013787
+      },
+      "dow_sat": {
+        "name": "dow_sat",
+        "coef": 0.004785,
+        "std_err": 0.002497,
+        "t_stat": 1.9167,
+        "p_value": 0.151121,
+        "ci_low_95": -0.00316,
+        "ci_high_95": 0.01273
+      },
+      "dow_sun": {
+        "name": "dow_sun",
+        "coef": 0.005135,
+        "std_err": 0.003029,
+        "t_stat": 1.6954,
+        "p_value": 0.188579,
+        "ci_low_95": -0.004504,
+        "ci_high_95": 0.014774
+      },
+      "trend_2026_10": {
+        "name": "trend_2026_10",
+        "coef": 0.000466,
+        "std_err": 0.00022,
+        "t_stat": 2.1206,
+        "p_value": 0.124118,
+        "ci_low_95": -0.000233,
+        "ci_high_95": 0.001166
+      },
+      "trend_2026_11": {
+        "name": "trend_2026_11",
+        "coef": 0.000281,
+        "std_err": 0.000131,
+        "t_stat": 2.1473,
+        "p_value": 0.121012,
+        "ci_low_95": -0.000135,
+        "ci_high_95": 0.000697
+      }
+    }
+  },
+  "model3_promo_depth_fe": {
+    "model_name": "model3_promo_depth_reporting_chains",
+    "n_obs": 1993,
+    "n_groups": 76,
+    "n_clusters_date": 53,
+    "n_clusters_item": 4,
+    "df_resid": 3,
+    "r2_within": 0.16074,
+    "joint_test_params": [
+      "days_06_15",
+      "days_16_25",
+      "days_26_31"
+    ],
+    "joint_wald_f": 282.7795,
+    "joint_wald_p": 0.000355,
+    "coefficients": {
+      "days_06_15": {
+        "name": "days_06_15",
+        "coef": -1.421881,
+        "std_err": 0.184845,
+        "t_stat": -7.6923,
+        "p_value": 0.004566,
+        "ci_low_95": -2.010141,
+        "ci_high_95": -0.83362
+      },
+      "days_16_25": {
+        "name": "days_16_25",
+        "coef": -1.334121,
+        "std_err": 0.12323,
+        "t_stat": -10.8263,
+        "p_value": 0.001686,
+        "ci_low_95": -1.726292,
+        "ci_high_95": -0.941949
+      },
+      "days_26_31": {
+        "name": "days_26_31",
+        "coef": -0.573754,
+        "std_err": 0.432016,
+        "t_stat": -1.3281,
+        "p_value": 0.27615,
+        "ci_low_95": -1.948621,
+        "ci_high_95": 0.801113
+      },
+      "dow_tue": {
+        "name": "dow_tue",
+        "coef": -0.434328,
+        "std_err": 0.198648,
+        "t_stat": -2.1864,
+        "p_value": 0.116645,
+        "ci_low_95": -1.066516,
+        "ci_high_95": 0.19786
+      },
+      "dow_wed": {
+        "name": "dow_wed",
+        "coef": 0.236319,
+        "std_err": 0.210135,
+        "t_stat": 1.1246,
+        "p_value": 0.342616,
+        "ci_low_95": -0.432425,
+        "ci_high_95": 0.905063
+      },
+      "dow_thu": {
+        "name": "dow_thu",
+        "coef": 0.403082,
+        "std_err": 0.258432,
+        "t_stat": 1.5597,
+        "p_value": 0.216727,
+        "ci_low_95": -0.419363,
+        "ci_high_95": 1.225527
+      },
+      "dow_fri": {
+        "name": "dow_fri",
+        "coef": 0.385576,
+        "std_err": 0.196925,
+        "t_stat": 1.958,
+        "p_value": 0.145137,
+        "ci_low_95": -0.241127,
+        "ci_high_95": 1.012278
+      },
+      "dow_sat": {
+        "name": "dow_sat",
+        "coef": 0.437183,
+        "std_err": 0.179316,
+        "t_stat": 2.4381,
+        "p_value": 0.092661,
+        "ci_low_95": -0.13348,
+        "ci_high_95": 1.007846
+      },
+      "dow_sun": {
+        "name": "dow_sun",
+        "coef": 0.337081,
+        "std_err": 0.159419,
+        "t_stat": 2.1144,
+        "p_value": 0.12484,
+        "ci_low_95": -0.170262,
+        "ci_high_95": 0.844424
+      },
+      "trend_2026_10": {
+        "name": "trend_2026_10",
+        "coef": -0.023585,
+        "std_err": 0.024984,
+        "t_stat": -0.944,
+        "p_value": 0.414816,
+        "ci_low_95": -0.103096,
+        "ci_high_95": 0.055926
+      },
+      "trend_2026_11": {
+        "name": "trend_2026_11",
+        "coef": 0.02415,
+        "std_err": 0.051573,
+        "t_stat": 0.4683,
+        "p_value": 0.671514,
+        "ci_low_95": -0.139979,
+        "ci_high_95": 0.18828
+      }
+    }
+  },
+  "non_parametric_kruskal_by_city": {
+    "Comodoro Rivadavia": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Comodoro Rivadavia",
+      "statistic": 11.5963,
+      "p_value": 0.008902,
+      "group_medians": {
+        "days_01_05": -0.257643,
+        "days_06_15": 0.259561,
+        "days_16_25": -0.054491,
+        "days_26_31": 0.443021
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Esquel": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Esquel",
+      "statistic": 17.1878,
+      "p_value": 0.000647,
+      "group_medians": {
+        "days_01_05": 1.313135,
+        "days_06_15": -0.788711,
+        "days_16_25": -0.21136,
+        "days_26_31": -0.105317
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Gaiman": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Gaiman",
+      "statistic": 16.2503,
+      "p_value": 0.001008,
+      "group_medians": {
+        "days_01_05": -1.423242,
+        "days_06_15": 0.887661,
+        "days_16_25": -0.60793,
+        "days_26_31": 0.1997
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Lago Puelo": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Lago Puelo",
+      "statistic": 17.1878,
+      "p_value": 0.000647,
+      "group_medians": {
+        "days_01_05": 1.313135,
+        "days_06_15": -0.788711,
+        "days_16_25": -0.21136,
+        "days_26_31": -0.105317
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Playa Unión": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Playa Unión",
+      "statistic": 12.4175,
+      "p_value": 0.006082,
+      "group_medians": {
+        "days_01_05": -1.579312,
+        "days_06_15": 1.005734,
+        "days_16_25": -0.330273,
+        "days_26_31": 0.068389
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Puerto Madryn": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Puerto Madryn",
+      "statistic": 15.4335,
+      "p_value": 0.001481,
+      "group_medians": {
+        "days_01_05": -0.441201,
+        "days_06_15": 0.174732,
+        "days_16_25": -0.108109,
+        "days_26_31": 0.470745
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Rada Tilly": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Rada Tilly",
+      "statistic": 17.4624,
+      "p_value": 0.000568,
+      "group_medians": {
+        "days_01_05": -0.301137,
+        "days_06_15": 0.243625,
+        "days_16_25": -0.182792,
+        "days_26_31": 0.165508
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Rawson": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Rawson",
+      "statistic": 17.7771,
+      "p_value": 0.000489,
+      "group_medians": {
+        "days_01_05": -1.562131,
+        "days_06_15": 0.968457,
+        "days_16_25": -0.34174,
+        "days_26_31": -0.176448
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Sarmiento": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Sarmiento",
+      "statistic": 4.6921,
+      "p_value": 0.195783,
+      "group_medians": {
+        "days_01_05": -0.658012,
+        "days_06_15": 0.478906,
+        "days_16_25": 0.301472,
+        "days_26_31": 0.074542
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Trelew": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Trelew",
+      "statistic": 18.2645,
+      "p_value": 0.000388,
+      "group_medians": {
+        "days_01_05": -0.69837,
+        "days_06_15": 0.45865,
+        "days_16_25": -0.229919,
+        "days_26_31": 0.352559
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    },
+    "Trevelin": {
+      "test_name": "kruskal_wallis",
+      "scope": "leader_detrended_Trevelin",
+      "statistic": 9.6675,
+      "p_value": 0.021615,
+      "group_medians": {
+        "days_01_05": 0.971426,
+        "days_06_15": -0.731287,
+        "days_16_25": -0.242242,
+        "days_26_31": 0.54761
+      },
+      "group_counts": {
+        "days_01_05": 6,
+        "days_06_15": 19,
+        "days_16_25": 20,
+        "days_26_31": 8
+      }
+    }
+  },
+  "non_parametric_friedman_chubut": {
+    "test_name": "friedman_chi2",
+    "scope": "chubut_11_cities_leader",
+    "statistic": 5.9455,
+    "p_value": 0.114294,
+    "group_medians": {
+      "days_01_05": -0.040642,
+      "days_06_15": 0.220232,
+      "days_16_25": -0.309693,
+      "days_26_31": 0.234676
+    },
+    "group_counts": {
+      "days_01_05": 11,
+      "days_06_15": 11,
+      "days_16_25": 11,
+      "days_26_31": 11
+    }
+  }
+}

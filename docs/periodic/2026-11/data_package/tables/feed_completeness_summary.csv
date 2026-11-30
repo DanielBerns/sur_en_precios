@@ -1,0 +1,26 @@
+city,chain_name,days_present,partial_feed_days,min_coverage_ratio,median_eans
+Comodoro Rivadavia,Cooperativa Obrera Limitada de Consumo y Vivienda,53,0,0.94,6033
+Comodoro Rivadavia,Hiperchangomas,53,0,0.958,25990
+Comodoro Rivadavia,Hipermercado Carrefour,53,0,0.986,13835
+Comodoro Rivadavia,Jumbo,50,0,0.975,6803
+Comodoro Rivadavia,La Anonima,53,0,0.994,7618
+Esquel,La Anonima,53,0,0.994,6378
+Gaiman,La Anonima,53,0,0.982,5620
+Lago Puelo,La Anonima,53,0,0.987,5739
+Playa Unión,La Anonima,53,0,0.969,5697
+Puerto Madryn,Changomas,53,0,0.958,25986
+Puerto Madryn,Hipermercado Carrefour,53,0,0.952,12511
+Puerto Madryn,La Anonima,53,0,0.991,7385
+Puerto Madryn,Market,53,0,0.956,8241
+Puerto Madryn,Simplicity,25,0,0.975,916
+Puerto Madryn,Vea,50,0,0.988,4842
+Rada Tilly,Cooperativa Obrera Limitada de Consumo y Vivienda,53,0,0.983,4519
+Rada Tilly,La Anonima,53,0,0.971,7027
+Rawson,La Anonima,53,0,0.966,5945
+Sarmiento,La Anonima,53,0,0.938,4630
+Trelew,Changomas,53,0,0.958,25986
+Trelew,Hipermercado Carrefour,53,0,0.971,15081
+Trelew,La Anonima,53,0,0.991,7532
+Trelew,Market,53,0,0.962,5996
+Trelew,Vea,50,0,0.977,5428
+Trevelin,La Anonima,53,0,0.977,5665

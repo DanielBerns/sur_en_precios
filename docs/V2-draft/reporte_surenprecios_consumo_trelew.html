@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uso de Sur en Precios como infraestructura empírica para el proyecto «Estrategias de consumo y posición social de hogares en Trelew» — FCE-UNPSJB</title>
+  <style>
+    :root {
+      --navy: #0f3d6e;
+      --blue: #1d4ed8;
+      --teal: #0f766e;
+      --ink: #1e293b;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --bg-soft: #f8fafc;
+      --bg-accent: #f0f9ff;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 18mm 16mm 20mm 16mm;
+      @top-left {
+        content: "Sur en Precios · Propuesta técnico-metodológica (FCE-UNPSJB)";
+        font-family: "Liberation Sans", sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-left {
+        content: "Proyecto «Estrategias de consumo y posición social de hogares en Trelew»";
+        font-family: "Liberation Sans", sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: "Liberation Sans", sans-serif;
+        font-size: 7.5pt;
+        color: #475569;
+      }
+    }
+
+    @page :first {
+      @top-left { content: none; }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+      margin: 0;
+      padding: 0;
+      font-size: 10.2pt;
+      line-height: 1.56;
+    }
+
+    .document-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 28px 32px 48px;
+    }
+
+    .report-header {
+      border-top: 5px solid var(--navy);
+      border-bottom: 1.5px solid var(--border);
+      padding: 18px 0 16px;
+      margin-bottom: 22px;
+    }
+
+    .inst-kicker {
+      font-size: 8.6pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--teal);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
+      font-size: 19.5pt;
+      line-height: 1.22;
+      color: var(--navy);
+      margin: 0 0 8px 0;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      font-size: 10.4pt;
+      color: var(--muted);
+      margin: 0 0 16px 0;
+      font-style: italic;
+      text-align: left;
+      text-wrap: balance;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 11px 15px;
+      font-size: 8.6pt;
+      line-height: 1.42;
+    }
+
+    .meta-item > strong {
+      display: block;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      margin-bottom: 1px;
+    }
+
+    .meta-item code {
+      font-size: 7.9pt;
+    }
+
+    h2 {
+      font-family: "Liberation Serif", "DejaVu Serif", Georgia, serif;
+      font-size: 14pt;
+      color: var(--navy);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      text-wrap: balance;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11.2pt;
+      color: #0c4a6e;
+      margin-top: 16px;
+      margin-bottom: 6px;
+      text-wrap: balance;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+
+    p, blockquote, li {
+      text-wrap: pretty;
+    }
+
+    p {
+      margin: 0 0 8.5px 0;
+      text-align: left;
+    }
+
+    .table-wrapper + p {
+      font-size: 8.6pt;
+      color: var(--muted);
+      line-height: 1.42;
+      margin-top: -6px;
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      margin: 0 0 11px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+
+    blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      background: var(--bg-accent);
+      border-left: 3.5px solid var(--navy);
+      border-radius: 0 5px 5px 0;
+      font-size: 9.4pt;
+      color: #1e293b;
+      break-inside: avoid;
+    }
+
+    blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    code {
+      font-family: "DejaVu Sans Mono", "Liberation Mono", ui-monospace, monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #0f172a;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #f1f5f9;
+      padding: 10px 13px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 7.7pt;
+      line-height: 1.38;
+      margin: 9px 0 13px;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .math-block {
+      margin: 12px 0;
+      padding: 10px 14px;
+      background: var(--bg-soft);
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 11.5pt;
+      break-inside: avoid;
+    }
+
+    .table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(560px, 75vh);
+      margin: 12px 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 8.3pt;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+    }
+
+    thead th {
+      background: var(--navy);
+      color: #ffffff;
+      font-weight: 700;
+      text-align: left;
+      padding: 7px 7px;
+      border-bottom: 1.5px solid #0c2d52;
+      vertical-align: bottom;
+    }
+
+    tbody td {
+      padding: 5.5px 7px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @container (width < 560px) {
+      table {
+        font-size: 7.6pt;
+      }
+      thead th, tbody td {
+        padding: 4.5px 5px;
+      }
+    }
+
+    .chart-figure {
+      margin: 14px 0 16px;
+      padding: 10px 12px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .chart-figure figcaption {
+      margin-top: 7px;
+      font-size: 8.5pt;
+      color: var(--muted);
+      line-height: 1.38;
+    }
+
+    .apa-references p {
+      padding-left: 2.2em;
+      text-indent: -2.2em;
+      margin-bottom: 7px;
+      text-align: left;
+      font-size: 9.1pt;
+      line-height: 1.46;
+      break-inside: avoid;
+    }
+
+    .doc-footer {
+      margin-top: 28px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 8.2pt;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    @media print {
+      body {
+        font-size: 9.5pt;
+        line-height: 1.48;
+      }
+      .document-shell {
+        max-width: none;
+        padding: 0;
+      }
+      .table-wrapper {
+        overflow: visible;
+        max-block-size: none;
+        container-type: normal;
+        border-radius: 4px;
+      }
+      thead {
+        position: static;
+        display: table-header-group;
+      }
+      table {
+        font-size: 7.7pt;
+      }
+      thead th,
+      tbody tr:nth-child(even),
+      .meta-grid,
+      blockquote,
+      pre,
+      .math-block {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      a {
+        color: var(--navy);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="document-shell">
+    <header class="report-header">
+      <div class="inst-kicker">UNPSJB · Facultad de Ciencias Económicas · Observatorio de Economía de los Recursos Naturales de la Patagonia</div>
+      <h1>Uso de <em>Sur en Precios</em> como infraestructura empírica para el proyecto «Estrategias de consumo y posición social de hogares en Trelew»</h1>
+      <p class="subtitle">Propuesta técnico-metodológica, guía operativa multinivel y caso demostrativo con datos actualizados del mercado minorista de Trelew y Chubut (Versión 1)</p>
+      <div class="meta-grid">
+        <div class="meta-item">
+          <strong>Proyecto destinatario</strong>
+          <span><em>«Estrategias de consumo y posición social de hogares en Trelew»</em></span>
+        </div>
+        <div class="meta-item">
+          <strong>Dirección del proyecto</strong>
+          <span>Mag. Marina Yolanda Mansilla</span>
+        </div>
+        <div class="meta-item">
+          <strong>Unidad académica</strong>
+          <span>Facultad de Ciencias Económicas (FCE) — Universidad Nacional de la Patagonia San Juan Bosco (UNPSJB), Sede Trelew</span>
+        </div>
+        <div class="meta-item">
+          <strong>Plataforma articulada</strong>
+          <span><strong>Sur en Precios</strong> (<a href="https://surenprecios.unp.edu.ar/"><span>https://surenprecios.unp.edu.ar/</span></a>) — Observatorio de Economía de los Recursos Naturales de la Patagonia (OERNP, FCE-UNPSJB)</span>
+        </div>
+        <div class="meta-item">
+          <strong>Corte empírico vigente</strong>
+          <span>Catálogo regional sincronizado <code>public.sqlite</code> (ventana móvil <strong>20–26/11/2026</strong>, validado contra <code>surenprecios.unp.edu.ar</code> al <strong>26/11/2026</strong>); serie longitudinal <code>evolution.sqlite</code> (<strong>28 corridas diarias</strong>, <strong>26/10–26/11/2026</strong>); consultas ejecutadas mediante el servidor MCP local <code>sur-en-precios-mcp</code></span>
+        </div>
+        <div class="meta-item">
+          <strong>Versión y fecha</strong>
+          <span>Versión 1 (datos actualizados) — 27 de noviembre de 2026</span>
+        </div>
+      </div>
+    </header>
+
+    <h2 id="resumen">Resumen</h2>
+<p>El estudio de las estrategias de consumo de los hogares y su relación con la posición social en ciudades patagónicas como Trelew requiere contrastar las prácticas declaradas por las unidades domésticas con la <strong>estructura efectiva de precios, surtido y dispersión comercial</strong> que ofrece el entorno minorista local. Si bien las estadísticas oficiales, como el Índice de Precios al Consumidor (IPC) regional y la valorización mensual de la Canasta Básica Alimentaria (CBA) y Total (CBT), brindan un marco macroeconómico indispensable su grado de agregación impide observar fenómenos determinantes en la economía cotidiana de distintos estratos socioeconómicos: la sustitución entre marcas, la dispersión intraurbana entre sucursales, el costo unitario diferencial según tamaño de envase (<em>poverty penalty</em>) y la divergencia inflacionaria entre canastas específicas.</p>
+<p>El presente documento propone un conjunto de técnicas y métodos para incorporar <strong>Sur en Precios</strong>, una plataforma pública de código abierto sobre los datos abiertos diarios del Sistema Electrónico de Publicidad de Precios Argentinos (SEPA, <em>Precios Claros</em>) como infraestructura empírica de apoyo al proyecto <em>«Estrategias de consumo y posición social de hogares en Trelew»</em>. La propuesta se apoya estrictamente en las <strong>capacidades actualmente operativas</strong> del sistema, estructurando su adopción en tres niveles progresivos: (1) uso operativo sin programación mediante el portal web y exportación JSON/YAML; (2) seguimiento longitudinal reproducible vía consola (<code>CLI</code>) y base histórica <code>evolution.sqlite</code>; y (3) análisis cuantitativo avanzado mediante el servidor local de Protocolo de Contexto de Modelo (<code>MCP</code>, <code>sur-en-precios-mcp</code>) y consultas SQLite en modo de solo lectura.</p>
+<p>Para demostrar su potencial analítico, todos los ejercicios empíricos de esta <strong>Versión 1</strong> fueron ejecutados sobre las bases actualizadas del servidor de ingesta de la UNPSJB al <strong>26 de noviembre de 2026</strong> (ventana móvil <strong>20–26/11/2026</strong>, con <strong>42.603 EANs únicos activos</strong> en las 8 sucursales geolocalizadas de Trelew y <strong>370.551 observaciones</strong> en 11 localidades de Chubut) y la serie histórica real de <strong>28 fechas diarias</strong> en <code>evolution.sqlite</code> (<strong>26/10–26/11/2026</strong>), verificando en vivo el funcionamiento del servidor MCP local con paridad exacta al peso frente al portal público <a href="https://surenprecios.unp.edu.ar/">surenprecios.unp.edu.ar</a>. Los hallazgos principales son:</p>
+<ol type="1">
+<li><strong>Sustitución de marcas y asimetría de dispersión (26/11/2026):</strong> entre dos canastas de 10 bienes esenciales con idénticas cantidades físicas, pasar de marcas líderes (<strong>$69.863</strong> ARS de referencia) a alternativas económicas (<strong>$51.129</strong> ARS) reduce el gasto en <strong>26,8% ($18.734)</strong>. Sin embargo, la canasta económica presenta casi el doble de dispersión intraurbana (<strong>29,94%</strong> frente a <strong>16,91%</strong>) y menor disponibilidad simultánea en un solo local (4/8 sucursales completas frente a 6/8), elevando el retorno de la búsqueda multitienda al <strong>10,06% ($5.110)</strong> frente al <strong>1,21% ($789)</strong> en marcas líderes. La brecha combinada entre compra única tradicional en primeras marcas (<strong>$71.252</strong>) y óptimo multitienda en alternativas económicas (<strong>$45.710</strong>) alcanza <strong>$25.542 (-35,8%)</strong>.</li>
+<li><strong>Penalización por tamaño de envase (<em>poverty penalty</em>) e inversiones puntuales (26/11/2026):</strong> en 12 de 13 pares verificados de idéntica marca y línea en Trelew mediante el servidor MCP (<code>get_article_price_stats</code>), el envase pequeño resultó más costoso por unidad de medida (<code>$/kg</code> o <code>$/L</code>), con recargos de hasta <strong>+83,1%</strong> en arroz largo fino, <strong>+79,5%</strong> en shampoo, <strong>+64,3%</strong> en mayonesa, <strong>+56,5%</strong> en leche en polvo y <strong>+48,6%</strong> en manteca. A la vez, el sistema detectó un sobrecargo por cantidad (<em>quantity surcharge</em>) en aceite de girasol Cocinero (<code>-9,3%</code> más barato por litro en 900 ml que en 1,5 L).</li>
+<li><strong>Fijación uniforme intrarred, serie longitudinal real y gradiente provincial:</strong> en el catálogo vigente de Trelew (<code>42.603</code> EANs), las 4 sucursales de La Anónima exhiben fijación prácticamente uniforme (<code>100,20–100,34</code> sobre el índice ciudad y totales idénticos en ambas canastas), mientras Changomas (<code>28.443</code> EANs, 66,8% del surtido urbano) e Hipermercado Carrefour (<code>15.760</code> EANs, índice <code>97,53</code> y liderazgo en 60,3% de los productos comparables) concentran el mayor volumen. En <code>evolution.sqlite</code> (<code>26/10–26/11/2026</code>), las herramientas MCP verificaron tanto la descomposición real de impulsores de inflación en Comodoro Rivadavia (<code>+1,94%</code>) y Rada Tilly (<code>+4,72%</code>) como el bloqueo automático de sesgos por quiebre de stock en Trelew (<code>comparable_with_prev = False</code>). Finalmente, la evaluación de las 11 ciudades de Chubut evidencia una zonificación tarifaria nítida entre el corredor costero-VIRCH (Trelew y Puerto Madryn) y la cordillera (<code>+2,8% a +3,0%</code> en el índice censal y <code>+22,5%</code> en la canasta de 6 líderes en Esquel, Trevelin y Lago Puelo).</li>
+</ol>
+<p><strong>Palabras clave:</strong> estrategias de consumo, posición social, dispersión de precios, <em>poverty penalty</em>, precios de alta frecuencia, SEPA, MCP, Trelew, Chubut.</p>
+<hr />
+<h2 id="1-introducción-y-pertinencia-institucional">1. Introducción y pertinencia institucional</h2>
+<p>Comprender cómo los hogares de Trelew organizan sus decisiones de abastecimiento en función de su inserción socioeconómica plantea un desafío metodológico clásico en la economía aplicada: articular la <strong>dimensión de demanda</strong> (ingresos, composición familiar, hábitos, restricciones de tiempo y movilidad relevados mediante encuestas o entrevistas) con la <strong>dimensión de oferta minorista</strong> (precios efectivos, variedad disponible, estructura de envases y distribución territorial de comercios). Cuando el análisis de campo carece de microdatos locales de precios actualizados, las estimaciones del esfuerzo presupuestario de cada estrato suelen descansar en índices agregados que promedian realidades heterogéneas y ocultan mecanismos concretos de ajuste doméstico.</p>
+<p>El portal <strong>Sur en Precios</strong> (<a href="https://surenprecios.unp.edu.ar/"><span>https://surenprecios.unp.edu.ar/</span></a>) es una plataforma pública desarrollada dentro de la propia FCE-UNPSJB a través del Observatorio de Economía de los Recursos Naturales de la Patagonia (OERNP). El sistema cosecha, limpia, clasifica taxonómicamente y analiza a diario los archivos abiertos oficiales del Sistema Electrónico de Publicidad de Precios Argentinos (SEPA, <em>Precios Claros</em>) para la provincia del Chubut (<code>AR-U</code>), abarcando <strong>11 localidades</strong>, <strong>9 cadenas comerciales</strong> y las <strong>8 sucursales</strong> de supermercados que informan en Trelew.</p>
+<p>El objetivo de esta <strong>Versión 1</strong> es presentar una <strong>propuesta de técnicas y métodos inmediatamente utilizables</strong>, ceñida estrictamente a las funcionalidades vigentes de <em>Sur en Precios</em> y respaldada en su totalidad por las bases actualizadas al <strong>26 de noviembre de 2026</strong> y por pruebas efectivas de su servidor MCP local. En consecuencia, el reporte: (a) fundamenta el vínculo entre los datos que produce la plataforma y la literatura económica sobre consumo, costo de vida, dispersión de precios y accesibilidad espacial; (b) detalla una guía operativa en tres niveles adaptada a distintos perfiles técnicos del equipo; (c) demuestra empíricamente su aplicación sobre datos vigentes de Trelew y las 11 ciudades de Chubut; (d) sugiere protocolos de integración con el trabajo de campo del proyecto; y (e) explicita las limitaciones metodológicas de la fuente SEPA y los resguardos necesarios para preservar la validez de las inferencias.</p>
+<hr />
+<h2 id="2-marco-teórico-metodológico-y-anclaje-bibliográfico">2. Marco teórico-metodológico y anclaje bibliográfico</h2>
+<p>La propuesta de integración <em>Sur en Precios</em> en un proyecto de Ciencias Económicas sobre estrategias de consumo y posición social se sustenta en tres cuerpos de literatura convergentes: (1) economía del consumo y heterogeneidad del costo de vida; (2) medición de precios de alta frecuencia y metodología de índices; y (3) economía de la búsqueda, dispersión minorista y geografía urbana del abastecimiento.</p>
+<h3 id="21-economía-del-consumo-estratificación-del-gasto-y-heterogeneidad-inflacionaria">2.1. Economía del consumo, estratificación del gasto y heterogeneidad inflacionaria</h3>
+<p>Desde la formulación original de la ley de Engel (Engel, 1857) y su validación comparada internacional (Houthakker, 1957), la economía empírica establece que la proporción del ingreso destinada a alimentos y bienes de primera necesidad decrece a medida que aumenta el bienestar material del hogar. En la Argentina, la Encuesta Nacional de Gastos de los Hogares (ENGHo) 2017–2018 confirma fuertes asimetrías en la estructura de gasto entre quintiles de ingresos y regiones estadísticas, incluyendo la región Patagonia (Instituto Nacional de Estadística y Censos [INDEC], 2019a), base empírica a partir de la cual se construyen las ponderaciones del consumo y la relación entre Canasta Básica Alimentaria (CBA) y Canasta Básica Total (CBT) mediante el coeficiente de Engel (INDEC, 2016).</p>
+<p>Sin embargo, la literatura microeconómica reciente basada en datos de escáner y registros detallados de compra demuestra que la desigualdad en el costo de vida no obedece únicamente a diferencias en las ponderaciones entre grandes rubros. <strong>Kaplan y Schulhofer-Wohl (2017)</strong> analizaron la inflación a nivel de hogar individual y comprobaron que la mayor parte de la heterogeneidad inflacionaria proviene de <strong>variaciones en los precios efectivamente pagados por categorías similares de bienes</strong>, asociadas a la selección de marcas, presentaciones y comercios dentro de una misma ciudad. En la misma línea, <strong>Argente y Lee (2021)</strong> documentaron que, durante episodios recesivos, los hogares de menores ingresos experimentan tasas de inflación significativamente mayores que los de altos ingresos debido a una menor capacidad de sustituir hacia variedades más económicas y a dinámicas de precios diferenciadas entre productos de gama baja y alta. Por su parte, <strong>Jaravel (2019)</strong> evidenció que la innovación comercial y la entrada de nuevas variedades se concentran desproporcionadamente en segmentos de mayor poder adquisitivo, amplificando brechas persistentes en la evolución del costo de vida por estrato.</p>
+<p>Un segundo mecanismo estructural que vincula posición social y precios minoristas es la denominada <strong>«penalización de la pobreza» (<em>poverty penalty</em>)</strong>. <strong>Kunreuther (1973)</strong> formalizó teórica y empíricamente por qué los hogares de menores ingresos terminan pagando un mayor precio por unidad física de alimento: las restricciones presupuestarias de corto plazo y la limitada capacidad de almacenamiento impiden afrontar el desembolso inicial de envases grandes o familiares, forzando la compra frecuente de formatos pequeños. <strong>Mendoza (2011)</strong> sistematizó este concepto como una prima de precio enfrentada por sectores vulnerables derivada de restricciones de liquidez, acceso comercial y escala de compra. Con microdatos de panel de hogares, <strong>Orhun y Palazzolo (2019)</strong> demostraron bajo el sugestivo título <em>«Frugality Is Hard to Afford»</em> que la restricción de liquidez reduce sustancialmente la probabilidad de aprovechar descuentos por volumen (<em>bulk buying</em>) y rebajas temporales en bienes almacenables, generando pérdidas acumuladas que agravan la desigualdad real del consumo.</p>
+<p>Al mismo tiempo, la literatura sobre comportamiento del consumidor advierte que la relación entre tamaño de envase y precio unitario no es monotónica en todos los productos. <strong>Widrick (1979)</strong> y <strong>Agrawal et al. (1993)</strong> documentaron la existencia recurrente de <strong>sobrecargos por cantidad (<em>quantity surcharges</em>)</strong>, situaciones en las que una presentación mayor exhibe un precio por kilogramo o litro superior al envase más pequeño de la misma marca. En el plano regulatorio argentino, esta problemática motiva la obligatoriedad de exhibir el <strong>precio por unidad de medida</strong> (<code>$/kg</code>, <code>$/L</code>, <code>$/m</code>) en góndola —históricamente regida por la Resolución 7/2002 y ratificada y actualizada por la <strong>Resolución 4/2025</strong> de la Secretaría de Industria y Comercio (2025)—. La normalización automática de precios unitarios que ejecuta <em>Sur en Precios</em> permite operacionalizar ambas hipótesis (penalización por envase chico e inversiones por cantidad) de forma sistemática sobre las góndolas de Trelew.</p>
+<h3 id="22-precios-de-alta-frecuencia-datos-abiertos-sepa-y-metodología-de-índices">2.2. Precios de alta frecuencia, datos abiertos SEPA y metodología de índices</h3>
+<p>Durante la última década, la disponibilidad masiva de precios digitales y registros administrativos diarios transformó la medición empírica de la inflación y la microeconomía de precios. <strong>Cavallo y Rigobon (2016)</strong> mostraron mediante el <em>Billion Prices Project</em> que los datos de alta frecuencia permiten construir índices diarios, estudiar la rigidez nominal y analizar dinámicas de precios relativos a nivel de código de barras (EAN/GTIN) que los relevamientos muestrales tradicionales no alcanzan a desagregar. Asimismo, <strong>Cavallo (2017)</strong> verificó en diez países, incluida la Argentina, un elevado grado de coincidencia entre los precios publicados por grandes cadenas multicanal y los precios observados presencialmente en sucursales físicas, validando el uso riguroso de bases digitales para investigación aplicada cuando se explicitan sus márgenes de diferencia (en especial promociones locales).</p>
+<p>En la Argentina, la creación del <strong>Sistema Electrónico de Publicidad de Precios Argentinos (SEPA)</strong> mediante la <strong>Resolución 12/2016</strong> de la Secretaría de Comercio (2016) estableció la obligación para las empresas de supermercados y cadenas minoristas de informar diariamente sus precios de venta por sucursal y por producto identificado mediante código EAN, originando el conjunto de datos abiertos <em>Precios Claros</em>. Mientras el IPC nacional del INDEC (2019b) ofrece la referencia oficial agregada para la región Patagonia a partir de un diseño muestral mensual de 39 aglomerados urbanos, la base SEPA, procesada y estructurada por <em>Sur en Precios</em>, aporta un complemento microeconómico censal sobre el canal supermercadista formal en ciudades específicas como Trelew.</p>
+<p>Desde el punto de vista de la teoría de números índice, <em>Sur en Precios</em> adopta como indicador central de tendencia el <strong>Precio de Referencia</strong>, definido como la <strong>media geométrica</strong> de los precios positivos observados para un código EAN en las <em>n</em> sucursales activas de una ciudad:</p>
+
+<div class="math-block" role="math" aria-label="Precio de referencia igual a la media geométrica de los precios observados">
+  <math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+    <msub><mi>P</mi><mtext>ref</mtext></msub>
+    <mo>(</mo><mi>e</mi><mo>,</mo><mi>c</mi><mo>)</mo>
+    <mo>=</mo>
+    <mi>exp</mi>
+    <mo>(</mo>
+      <mfrac><mn>1</mn><mi>n</mi></mfrac>
+      <munderover><mo>&sum;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+      <mi>ln</mi><msub><mi>P</mi><mrow><mi>e</mi><mo>,</mo><mi>i</mi></mrow></msub>
+    <mo>)</mo>
+    <mo>=</mo>
+    <msup>
+      <mrow>
+        <mo>(</mo>
+        <munderover><mo>&prod;</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+        <msub><mi>P</mi><mrow><mi>e</mi><mo>,</mo><mi>i</mi></mrow></msub>
+        <mo>)</mo>
+      </mrow>
+      <mrow><mn>1</mn><mo>/</mo><mi>n</mi></mrow>
+    </msup>
+  </math>
+</div>
+
+
+<p>Esta especificación es directamente coherente con el <strong>índice elemental de Jevons</strong> (razón de medias geométricas), recomendado explícitamente como estándar preferente para agregaciones elementales sin ponderaciones de gasto por el <em>Consumer Price Index Manual: Concepts and Methods</em> elaborado conjuntamente por el Fondo Monetario Internacional, la Organización Internacional del Trabajo, la OCDE, Eurostat, la UNECE y el Banco Mundial (International Monetary Fund [IMF] et al., 2020). A diferencia de la media aritmética (índice de Dutot o de Carli), la media geométrica satisface propiedades axiomáticas fundamentales —invarianza a escala, reversibilidad temporal y transitividad—, resulta menos vulnerable a sesgos por valores atípicos extremos en una sucursal y captura implícitamente un grado unitario de elasticidad de sustitución entre puntos de venta (IMF et al., 2020).</p>
+<h3 id="23-búsqueda-de-precios-dispersión-comercial-y-geografía-urbana-del-consumo">2.3. Búsqueda de precios, dispersión comercial y geografía urbana del consumo</h3>
+<p>La persistencia de precios distintos para un producto físicamente idéntico (mismo EAN) dentro de un mismo mercado local constituye el punto de partida de la economía de la información inaugurada por <strong>Stigler (1961)</strong>. Debido a que obtener información de precios y trasladarse entre establecimientos insume tiempo y dinero, los consumidores ejecutan estrategias de búsqueda acotadas que sostienen equilibrios con dispersión positiva, fenómeno ampliamente verificado en mercados minoristas modernos (<strong>Sorensen, 2000</strong>; <strong>Kaplan y Menzio, 2015</strong>).</p>
+<p>Para una investigación sobre <em>estrategias de consumo y posición social</em>, la dispersión de precios cobra especial relevancia cuando se la analiza junto a la <strong>asignación doméstica del tiempo</strong>. <strong>Aguiar y Hurst (2007)</strong> demostraron que los hogares sustituyen sistemáticamente gasto monetario por tiempo dedicado a buscar mejores precios (<em>shopping intensity</em>) y producción doméstica, de modo que dos familias con igual gasto nominal pueden alcanzar niveles de consumo real distintos según su disponibilidad de tiempo y costo de oportunidad laboral. Complementariamente, <strong>Griffith et al. (2009)</strong> cuantificaron en el Reino Unido los ahorros efectivos derivados de cuatro estrategias observables: comprar en oferta, comprar en formatos grandes, elegir cadenas más económicas y sustituir hacia marcas económicas o propias, mostrando que la combinación de estrategias varía sistemáticamente según el estrato socioeconómico y la estructura del hogar.</p>
+<p>Finalmente, la dimensión espacial introduce dos hallazgos clave para interpretar el mapa comercial de Trelew y Chubut. Por un lado, <strong>DellaVigna y Gentzkow (2019)</strong> demostraron que las grandes cadenas minoristas tienden a aplicar <strong>fijación uniforme de precios (<em>uniform pricing</em>)</strong> entre todas sus sucursales de una misma zona, independientemente de las diferencias de ingreso del barrio donde se ubica cada local; esto implica que la desigualdad espacial del acceso a mejores precios depende menos de la discriminación de precios dentro de una misma cadena y más de <strong>qué cadenas y formatos están físicamente accesibles</strong> en cada sector de la ciudad o en cada localidad de la provincia. Por otro lado, <strong>Allcott et al. (2019)</strong> analizaron los determinantes espaciales de la desigualdad en el acceso alimentario, subrayando la interacción entre la geografía de la oferta minorista (hipermercados periféricos vs. comercios de proximidad), los costos de transporte y las restricciones de la demanda.</p>
+<hr />
+<h2 id="3-arquitectura-y-capacidades-actuales-de-sur-en-precios-para-la-investigación">3. Arquitectura y capacidades actuales de <em>Sur en Precios</em> para la investigación</h2>
+<p><strong>Sur en Precios</strong> está diseñado bajo una <strong>arquitectura hexagonal (puertos y adaptadores)</strong> que separa el núcleo de lógica económica y estadística (<code>sur_en_precios.domain</code>) de los mecanismos de ingesta, almacenamiento y presentación (<code>adapters</code>, <code>web</code>, <code>tools</code> y <code>mcp</code>). El sistema procesa los archivos comprimidos diarios del conjunto oficial SEPA (<code>datos.produccion.gob.ar/dataset/sepa-precios</code>), filtra las sucursales de la provincia del Chubut (<code>AR-U</code>), estandariza descripciones comerciales, extrae marcas y presentaciones métricas (<code>g</code>, <code>kg</code>, <code>ml</code>, <code>L</code>, <code>u</code>), clasifica los productos en una taxonomía de <strong>12 departamentos y 69 subcategorías</strong> y mantiene una arquitectura de bases SQLite desacopladas (<code>public.sqlite</code>, <code>evolution.sqlite</code>, <code>user_data.sqlite</code> y <code>control.sqlite</code>).</p>
+
+<figure class="chart-figure">
+  <svg viewBox="0 0 860 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="arch-title arch-desc" style="width:100%;height:auto;display:block;">
+    <title id="arch-title">Arquitectura y flujo de datos de Sur en Precios en tres niveles de uso</title>
+    <desc id="arch-desc">Diagrama de flujo desde SEPA Precios Claros hacia ETL regional AR-U, bases public.sqlite (20-26/11/2026) y evolution.sqlite (28 fechas), y los tres niveles de acceso: Portal Web, CLI longitudinal y Servidor MCP.</desc>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+      </marker>
+    </defs>
+
+    <rect x="6" y="10" width="215" height="278" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="113" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" letter-spacing="0.5">INGESTA Y DOMINIO (UNPSJB)</text>
+
+    <rect x="242" y="10" width="250" height="278" rx="10" fill="#f0f9ff" stroke="#bae6fd" stroke-width="1.2"/>
+    <text x="367" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1" letter-spacing="0.5">PERSISTENCIA DESACOPLADA</text>
+
+    <rect x="514" y="10" width="340" height="278" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="684" y="30" text-anchor="middle" font-size="11" font-weight="700" fill="#334155" letter-spacing="0.5">NIVELES DE USO PARA INVESTIGACIÓN</text>
+
+    <rect x="22" y="52" width="183" height="68" rx="7" fill="#ffffff" stroke="#0f4c81" stroke-width="1.5"/>
+    <text x="113" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">SEPA Precios Claros</text>
+    <text x="113" y="92" text-anchor="middle" font-size="9.6" fill="#475569">Datos abiertos diarios (Res. 12/2016)</text>
+    <text x="113" y="107" text-anchor="middle" font-size="9.1" fill="#64748b">CSV delimitados por | · EAN + sucursales</text>
+
+    <rect x="22" y="160" width="183" height="96" rx="7" fill="#0f4c81" stroke="#0c3b66" stroke-width="1.5"/>
+    <text x="113" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">ETL Regional Chubut (AR-U)</text>
+    <text x="113" y="202" text-anchor="middle" font-size="9.6" fill="#dbeafe">Limpieza de marcas y envases</text>
+    <text x="113" y="217" text-anchor="middle" font-size="9.5" fill="#dbeafe">Taxonomía (12 dptos · 69 subcat.)</text>
+    <text x="113" y="232" text-anchor="middle" font-size="9.1" fill="#dbeafe">Media geométrica · $/kg-L · Dispersión</text>
+    <text x="113" y="246" text-anchor="middle" font-size="9.1" fill="#bfdbfe">8 sucursales Trelew · 11 localidades</text>
+
+    <rect x="260" y="52" width="214" height="84" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+    <text x="367" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e">public.sqlite (Red / Green)</text>
+    <text x="367" y="91" text-anchor="middle" font-size="10.2" fill="#334155">Ventana móvil 20–26/11/2026</text>
+    <text x="367" y="106" text-anchor="middle" font-size="10" fill="#475569">42.603 EANs activos en Trelew</text>
+    <text x="367" y="121" text-anchor="middle" font-size="10" fill="#475569">370.551 obs. · Georreferenciación</text>
+
+    <rect x="260" y="172" width="214" height="92" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+    <text x="367" y="194" text-anchor="middle" font-size="12" font-weight="700" fill="#115e59">evolution.sqlite (Permanente)</text>
+    <text x="367" y="211" text-anchor="middle" font-size="10.2" fill="#334155">28 fechas diarias (26/10–26/11)</text>
+    <text x="367" y="226" text-anchor="middle" font-size="10" fill="#475569">Canastas YAML + composition_hash</text>
+    <text x="367" y="241" text-anchor="middle" font-size="10" fill="#475569">Totales mín/ref/máx, rankings</text>
+    <text x="367" y="255" text-anchor="middle" font-size="10" fill="#475569">e impulsores de inflación por EAN</text>
+
+    <rect x="530" y="48" width="308" height="68" rx="7" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <rect x="530" y="48" width="6" height="68" rx="3" fill="#1d4ed8"/>
+    <text x="546" y="69" font-size="11.5" font-weight="700" fill="#1e3a8a">Nivel 1 · Portal Web (surenprecios.unp.edu.ar)</text>
+    <text x="546" y="86" font-size="10" fill="#334155">Buscador, canastas públicas/YAML (zero-PII),</text>
+    <text x="546" y="101" font-size="10" fill="#334155">optimizador multitienda y descarga de reporte JSON.</text>
+
+    <rect x="530" y="130" width="308" height="68" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+    <rect x="530" y="130" width="6" height="68" rx="3" fill="#0d9488"/>
+    <text x="546" y="151" font-size="11.5" font-weight="700" fill="#115e59">Nivel 2 · CLI Longitudinal (run_basket_evolution)</text>
+    <text x="546" y="168" font-size="10" fill="#334155">Evaluación diaria automatizada, tendencias por ciudad,</text>
+    <text x="546" y="183" font-size="10" fill="#334155">exportación CSV/JSON y tableros HTML autocontenidos.</text>
+
+    <rect x="530" y="212" width="308" height="68" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+    <rect x="530" y="212" width="6" height="68" rx="3" fill="#7c3aed"/>
+    <text x="546" y="233" font-size="11.5" font-weight="700" fill="#5b21b6">Nivel 3 · Servidor MCP (14 tools) y SQLite RO</text>
+    <text x="546" y="250" font-size="10" fill="#334155">Consultas verificadas vía stdio (sur-en-precios-mcp)</text>
+    <text x="546" y="265" font-size="10" fill="#334155">y cruces econométricos/SIG en Python, R o QGIS.</text>
+
+    <line x1="113" y1="120" x2="113" y2="156" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path d="M 205 190 L 232 190 L 232 94 L 256 94" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="367" y1="136" x2="367" y2="168" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <line x1="474" y1="82" x2="526" y2="82" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path d="M 474 202 L 498 202 L 498 164 L 526 164" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+    <path d="M 474 114 L 504 114 L 504 238 L 526 238" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+    <path d="M 474 246 L 526 246" fill="none" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  </svg>
+  <figcaption><strong>Figura 1.</strong> Arquitectura de ingesta, persistencia desacoplada (corte sincronizado 26/11/2026) y tres niveles de aprovechamiento de <em>Sur en Precios</em> para el equipo de investigación (FCE-UNPSJB).</figcaption>
+</figure>
+
+
+<p>Dos decisiones técnicas actualmente implementadas resultan particularmente valiosas para la investigación académica:</p>
+<ol type="1">
+<li><strong>Separación entre catálogo operativo y serie histórica permanente:</strong> <code>public.sqlite</code> mantiene una <strong>ventana móvil de 7 días</strong> deduplicada al último precio observado por par <code>(ean, store_code)</code> (al <strong>26/11/2026</strong>, abarca el período <code>2026-11-20</code> a <code>2026-11-26</code> con <code>85.347</code> artículos catalogados y <code>370.551</code> observaciones activas en Chubut), mientras que <code>evolution.sqlite</code> es una <strong>base longitudinal permanente</strong>, gestionada con migraciones Alembic y nunca borrada, que acumula diariamente los totales mínimo, de referencia y máximo, los comercios líderes, la dispersión y el detalle artículo por artículo (<code>evolution_daily_items</code>).</li>
+<li><strong>Privacidad por diseño (<em>zero-PII</em>) y canastas desacopladas por EAN:</strong> el portal público no recopila correos electrónicos, teléfonos ni datos personales identificables; las cuentas utilizan exclusivamente un nombre seudónimo y contraseña con hash Bcrypt. Cada artículo dentro de una canasta se vincula mediante su código de barras estándar <strong>EAN</strong> y admite cantidades enteras (<code>quantity</code>) y ponderadores fraccionarios (<code>numerator</code>/<code>denominator</code>), garantizando continuidad frente a las actualizaciones diarias del catálogo.</li>
+</ol>
+<p>La <strong>Tabla 1</strong> mapea las dimensiones analíticas del proyecto de investigación con los componentes vigentes en <em>Sur en Precios</em>.</p>
+<div tabindex="0" role="region" aria-label="Tabla de datos 1" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Dimensión del proyecto de investigación</th>
+<th style="text-align: left;">Indicador económico operativo</th>
+<th style="text-align: left;">Módulo / Capacidad actual en <em>Sur en Precios</em></th>
+<th style="text-align: left;">Nivel de uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Sustitución de marcas según estrato</strong></td>
+<td style="text-align: left;">Brecha de gasto entre canastas de marcas líderes y alternativas económicas con igual cantidad física</td>
+<td style="text-align: left;">Armado de canastas en <code>/baskets</code> o <code>/optimize</code> + exportación YAML / JSON (<code>BasketYamlService</code>, <code>BasketOptimizerService</code>)</td>
+<td style="text-align: left;">Nivel 1 y 2</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Estrategia de búsqueda multitienda (<em>shopping around</em>)</strong></td>
+<td style="text-align: left;">Ahorro monetario y % entre mejor/peor supermercado único y asignación óptima artículo por artículo</td>
+<td style="text-align: left;"><code>BasketOptimizerService</code> (<code>/optimize</code>, <code>optimize_basket</code> en MCP, <code>evolution_daily_summaries</code>)</td>
+<td style="text-align: left;">Nivel 1, 2 y 3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Penalización por envase pequeño (<em>poverty penalty</em>)</strong></td>
+<td style="text-align: left;">Precio normalizado por kilogramo, litro o unidad (<code>$/kg</code>, <code>$/L</code>, <code>$/u</code>) entre formatos chicos y grandes</td>
+<td style="text-align: left;"><code>calculate_unit_price</code> almacenado en <code>DailyPrice.unit_price</code>, visible en <code>/optimize</code>, JSON y <code>get_article_price_stats</code> (MCP)</td>
+<td style="text-align: left;">Nivel 1 y 3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dispersión de precios intraurbana</strong></td>
+<td style="text-align: left;">Brecha porcentual (<em>P</em><sub>máx</sub> − <em>P</em><sub>mín</sub>) / <em>P</em><sub>mín</sub> × 100 y coeficiente de variación (<code>stddev / mean</code>)</td>
+<td style="text-align: left;"><code>PriceMetricsCalculator</code> (<code>DailyProductMetric</code>), ficha <code>/article/&lt;EAN&gt;</code> y <code>get_article_price_stats</code> (MCP)</td>
+<td style="text-align: left;">Nivel 1 y 3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Geografía comercial y accesibilidad urbana</strong></td>
+<td style="text-align: left;">Coordenadas geográficas, surtido activo por boca y nivel de precios relativo por cadena/sucursal</td>
+<td style="text-align: left;">Tabla <code>points_of_sale</code> (<code>latitude</code>, <code>longitude</code>, <code>address</code>, <code>brand_name</code>) y <code>list_stores</code> (MCP)</td>
+<td style="text-align: left;">Nivel 1 y 3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Inflación heterogénea e impulsores por ítem</strong></td>
+<td style="text-align: left;">Variación temporal protegida por <code>composition_hash</code> y contribución en puntos porcentuales por artículo</td>
+<td style="text-align: left;"><code>evolution.sqlite</code>, <code>build_trend</code>, <code>calculate_inflation_drivers</code> (<code>run_basket_evolution</code> y MCP)</td>
+<td style="text-align: left;">Nivel 2 y 3</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Posición relativa de Trelew en Chubut</strong></td>
+<td style="text-align: left;">Brecha porcentual de costo de canasta y ranking de las 11 localidades frente a la media geométrica provincial</td>
+<td style="text-align: left;"><code>compare_cities</code> (<code>run_basket_evolution --report compare</code>, <code>compare_cities_basket</code> y <code>optimize_basket</code> en MCP)</td>
+<td style="text-align: left;">Nivel 1, 2 y 3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr />
+<h2 id="4-guía-operativa-multinivel-cómo-usar-sur-en-precios-en-el-proyecto">4. Guía operativa multinivel: cómo usar <em>Sur en Precios</em> en el proyecto</h2>
+<p>Para contemplar la diversidad de perfiles dentro de un equipo universitario de Ciencias Económicas, se propone una adopción escalonada en <strong>tres niveles progresivos</strong>, todos respaldados y verificados sobre la implementación actual del sistema.</p>
+<h3 id="41-nivel-1-uso-operativo-sin-programación-portal-web-y-reportes-jsonyaml">4.1. Nivel 1: Uso operativo sin programación (Portal web y reportes JSON/YAML)</h3>
+<p>Este nivel requiere únicamente un navegador web ingresando en <a href="https://surenprecios.unp.edu.ar/"><span>https://surenprecios.unp.edu.ar/</span></a> y permite al equipo realizar exploraciones, validar canastas y descargar matrices de precios sin escribir código.</p>
+<ol type="1">
+<li><strong>Exploración del catálogo local (<code>/productos</code> y <code>/departments</code>):</strong>
+<ul>
+<li>Seleccionar <strong><code>Trelew</code></strong> en el selector de localidades (11 ciudades de Chubut).</li>
+<li>Filtrar por texto libre (búsqueda flexible o exacta), marca, rango de precios o navegar la taxonomía de <strong>12 departamentos y 69 subcategorías</strong>.</li>
+<li>Al ingresar a cualquier artículo (<code>/article/&lt;EAN&gt;?city=Trelew</code>), el portal presenta el <strong>Precio Mínimo</strong>, el <strong>Precio de Referencia</strong> (media geométrica SEPA), el <strong>Precio Máximo</strong>, la <strong>Dispersión (%)</strong>, el ahorro potencial y la tabla desagregada por comercio y sucursal en Trelew.</li>
+</ul></li>
+<li><strong>Optimización directa sin registro y descarga de microdatos JSON (<code>/optimize</code>):</strong>
+<ul>
+<li>Sin necesidad de iniciar sesión, la sección <strong>Optimizar Precios</strong> admite seleccionar ciudad (<code>Trelew</code>), fecha de catálogo (por defecto la más reciente, p. ej. <code>2026-11-26</code>) e ingresar una lista de códigos EAN separados por coma o espacio.</li>
+<li>El sistema devuelve las tarjetas <strong>Comercio Único</strong> y <strong>Multi-Comercio Óptimo</strong> (con ahorro en ARS y %), la tabla detallada con precio unitario (<code>$/kg</code> o <code>$/L</code>) y las matrices de comercios completos y parciales.</li>
+<li>El botón <strong>«Descargar Reporte JSON»</strong> (<code>?format=json</code>) genera un archivo estructurado (<code>reporte_precios_Trelew_&lt;fecha&gt;.json</code>) archivable directamente como respaldo documental de cada relevamiento.</li>
+</ul></li>
+<li><strong>Gestión colaborativa de canastas tipificadas (<code>/auth/register</code> y <code>/baskets</code>):</strong>
+<ul>
+<li>Creando una cuenta seudónima del proyecto (<em>zero-PII</em>), el equipo puede administrar canastas estratificadas, ajustar cantidades enteras y ponderadores fraccionarios (<code>numerator</code>/<code>denominator</code>), exportar/importar archivos <strong>YAML</strong> y publicar canastas mediante enlace UUID compartible sin inicio de sesión.</li>
+</ul></li>
+</ol>
+<blockquote>
+<p><strong>Nota técnica de uso del portal:</strong> En la vista individual de producto (<code>/article/&lt;EAN&gt;</code>), el portal en producción muestra actualmente la etiqueta <code>/ g</code> en algunos artículos expresados en gramos, mientras que el optimizador (<code>/optimize</code>), el archivo JSON descargable y el servidor MCP local reportan correctamente el precio normalizado por kilogramo (<code>/ kg</code>). Para cálculos de precio unitario en investigación se recomienda utilizar los valores de <code>/optimize</code>, el JSON exportado o el servidor MCP.</p>
+</blockquote>
+<h3 id="42-nivel-2-seguimiento-longitudinal-reproducible-cli-y-evolutionsqlite">4.2. Nivel 2: Seguimiento longitudinal reproducible (CLI y <code>evolution.sqlite</code>)</h3>
+<p>Para medir la <strong>evolución inflacionaria diferencial entre estratos</strong> a lo largo de meses o años, superando la ventana móvil de 7 días de <code>public.sqlite</code>, el equipo puede incorporar sus canastas YAML al flujo diario de <code>evolution.sqlite</code> en el servidor de ingesta de la UNPSJB (o en una estación sincronizada).</p>
+<ol type="1">
+<li><strong>Definición y validación de canastas en formato YAML:</strong> cada canasta se almacena en <code>data/baskets/</code> siguiendo el esquema <code>version: "1.0"</code> validado por <code>BasketYamlService</code>. El siguiente archivo corresponde a la <strong>Canasta B (Alternativas Económicas de Trelew)</strong> empleada en la Sección 5, validada sin advertencias contra el catálogo vigente (<code>composition_hash: dfb2e34324886f85</code>):</li>
+</ol>
+<pre class="yaml"><code># Sur en Precios — Canasta de Investigación (Trelew)
+version: &quot;1.0&quot;
+basket:
+  name: &quot;Canasta Alimentaria y Limpieza — Perfil Alternativas Económicas (Trelew)&quot;
+  uuid: &quot;f1a2b3c4-7e8f-4a9b-8c0d-202611260002&quot;
+  is_public: true
+  created_at: &quot;2026-11-26T00:00:00+00:00&quot;
+  items:
+    - ean: &quot;7798338290028&quot;
+      quantity: 4
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Leche Entera Larga Vida Tres Niñas 1 L&quot;
+    - ean: &quot;7798316700808&quot;
+      quantity: 2
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Aceite de Girasol Legítimo 900 ml&quot;
+    - ean: &quot;7790070320285&quot;
+      quantity: 4
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Fideos Spaghetti Fortificados Favorita 500 g&quot;
+    - ean: &quot;7791120031557&quot;
+      quantity: 2
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Arroz Largo Fino 00000 Molinos Ala 1 kg&quot;
+    - ean: &quot;7790199000013&quot;
+      quantity: 2
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Harina de Trigo 000 Morixe 1 kg&quot;
+    - ean: &quot;7790580146115&quot;
+      quantity: 3
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Puré de Tomate Arcor 520 g&quot;
+    - ean: &quot;7790070509055&quot;
+      quantity: 1
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Yerba Mate Tradicional Cruz de Malta 1 kg&quot;
+    - ean: &quot;7798085370080&quot;
+      quantity: 2
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Manteca Primer Premio 200 g&quot;
+    - ean: &quot;7791905023203&quot;
+      quantity: 2
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Lavandina Común Odex 1 L&quot;
+    - ean: &quot;7791290794283&quot;
+      quantity: 1
+      selected: true
+      numerator: 1
+      denominator: 1
+      name: &quot;Detergente Líquido Ultra Limón Ala 500 ml&quot;</code></pre>
+<ol start="2" type="1">
+<li><strong>Evaluación diaria e idempotente:</strong> la ejecución automatizada de <code>run_daily_update</code> (o manual mediante <code>run_basket_evolution</code>) evalúa todas las canastas del directorio sobre el catálogo regional y persiste los resúmenes diarios y precios por ítem en <code>evolution.sqlite</code>:</li>
+</ol>
+<pre class="bash"><code># Evaluar las canastas YAML del proyecto sobre el catálogo regional vigente
+uv run python -m sur_en_precios.tools.run_basket_evolution --evaluate --region AR-U
+
+# Consultar serie temporal, brecha entre ciudades de Chubut y ranking de sucursales
+uv run python -m sur_en_precios.tools.run_basket_evolution --report trend --basket &lt;clave&gt; --city Trelew
+uv run python -m sur_en_precios.tools.run_basket_evolution --report compare --basket &lt;clave&gt;
+uv run python -m sur_en_precios.tools.run_basket_evolution --report stores --basket &lt;clave&gt; --city Trelew
+
+# Exportar series a CSV (resúmenes diarios o detalle por artículo) y generar tablero HTML
+uv run python -m sur_en_precios.tools.run_basket_evolution --export csv --level items --city Trelew --output trelew_items.csv
+uv run python -m sur_en_precios.tools.run_basket_evolution --html --open</code></pre>
+<ol start="3" type="1">
+<li><strong>Salvaguarda de comparabilidad longitudinal (<code>composition_hash</code> e <code>is_complete</code>):</strong> la función <code>build_trend</code> solo calcula variaciones porcentuales entre dos fechas cuando coinciden tanto el <code>composition_hash</code> (huella SHA-256 truncada de los EANs, cantidades y ponderadores) como el número de artículos encontrados (<code>matched_items_count</code>). Como se comprueba empíricamente en la Sección 5.4 con la serie real de <code>evolution.sqlite</code>, esta salvaguarda bloquea automáticamente caídas artificiales del costo causadas por faltantes temporarios de stock.</li>
+</ol>
+<h3 id="43-nivel-3-análisis-cuantitativo-avanzado-y-validación-práctica-del-servidor-mcp-local">4.3. Nivel 3: Análisis cuantitativo avanzado y validación práctica del servidor MCP local</h3>
+<p>Para la fase de análisis cuantitativo, cruces espaciales o exploración asistida por modelos de lenguaje, <em>Sur en Precios</em> incluye dos interfaces técnicas de solo lectura listas para usar:</p>
+<ul>
+<li><strong>Servidor local MCP (<code>sur-en-precios-mcp</code> v0.1.0):</strong> adaptador estrictamente <strong>read-only</strong> sobre transporte <code>stdio</code> (<code>uv run sur-en-precios-mcp --workdir ~/Info/sur_en_precios</code>) que expone <strong>14 herramientas</strong> (<code>get_catalog_status</code>, <code>list_departments</code>, <code>list_stores</code>, <code>search_articles</code>, <code>suggest_brands</code>, <code>get_article_price_stats</code>, <code>list_baskets</code>, <code>get_basket_details</code>, <code>optimize_basket</code>, <code>list_tracked_baskets</code>, <code>get_basket_trend</code>, <code>compare_cities_basket</code>, <code>rank_basket_stores</code>, <code>get_inflation_drivers</code>), <strong>3 recursos</strong> (2 estáticos —<code>surenprecios://catalog/status</code> y <code>surenprecios://catalog/departments</code>— más 1 plantilla parametrizada para canastas públicas) y <strong>2 prompts analíticos</strong> (<code>plan_weekly_shopping</code> y <code>analyze_basket_inflation</code>).</li>
+<li><strong>Verificación experimental en esta Versión 1:</strong> previo a la redacción del informe se ejecutó una sesión real de cliente MCP sobre <code>stdio</code> contra las bases sincronizadas (<code>public.sqlite</code> 123,4 MB, <code>evolution.sqlite</code> 704,5 KB y <code>user_data.sqlite</code> 36,9 KB, todas con <code>PRAGMA integrity_check = ok</code>). La batería completa (inventario de herramientas/recursos/prompts, estado del catálogo, optimización de Canastas A y B en Trelew, optimización de la canasta de 6 ítems en las 11 ciudades de Chubut, consulta de estadísticas de los 26 EANs de los pares de envases y analítica longitudinal de <code>evolution.sqlite</code>) se completó en <strong>5,92 segundos</strong> con <strong>paridad exacta al peso</strong> respecto de las consultas en vivo en <a href="https://surenprecios.unp.edu.ar/">surenprecios.unp.edu.ar</a>.</li>
+<li><strong>Acceso programático SQLite en modo solo lectura (<code>mode=ro</code>):</strong> tanto <code>public.sqlite</code> (<code>articles</code>, <code>brands</code>, <code>categories</code>, <code>points_of_sale</code>, <code>daily_prices</code>, <code>daily_product_metrics</code>) como <code>evolution.sqlite</code> (<code>evolution_baskets</code>, <code>evolution_daily_summaries</code>, <code>evolution_daily_items</code>) pueden leerse directamente desde Python (SQLAlchemy 2.0 / Pandas / Polars), R o QGIS para cruces con encuestas de hogares y capas censales usando las coordenadas <code>latitude</code> y <code>longitude</code> de <code>points_of_sale</code>.</li>
+</ul>
+<hr />
+<h2 id="5-caso-demostrativo-empírico-con-datos-actualizados-de-trelew-y-chubut">5. Caso demostrativo empírico con datos actualizados de Trelew y Chubut</h2>
+<p>Todos los resultados de esta sección provienen exclusivamente de las <strong>bases vigentes sincronizadas del servidor de ingesta de la UNPSJB al 26 de noviembre de 2026</strong> y de consultas ejecutadas mediante el servidor MCP local <code>sur-en-precios-mcp</code>, en total concordancia con el portal público <a href="https://surenprecios.unp.edu.ar/">surenprecios.unp.edu.ar</a>:</p>
+<ul>
+<li><strong>Corte transversal vigente (<code>public.sqlite</code>, ventana móvil <code>20–26/11/2026</code>):</strong> <code>85.347</code> artículos catalogados, <code>47.677</code> EANs con precio activo y <code>370.551</code> observaciones de precios en 11 localidades y 9 cadenas de Chubut (<code>AR-U</code>); en Trelew, <strong>42.603 EANs únicos activos</strong> (<code>78.431</code> observaciones) distribuidos en 8 sucursales geolocalizadas.</li>
+<li><strong>Corte longitudinal permanente (<code>evolution.sqlite</code>, <code>26/10–26/11/2026</code>):</strong> <strong>28 corridas diarias</strong> acumuladas sobre la canasta de referencia registrada en el servidor (<code>Aceites comestibles</code>, <code>08d08b75-d35b-4026-b4bf-ac568784cfc5</code>).</li>
+</ul>
+<h3 id="51-radiografía-comercial-surtido-y-dispersión-intraurbana-en-trelew-2026112026">5.1. Radiografía comercial, surtido y dispersión intraurbana en Trelew (20–26/11/2026)</h3>
+<p>El mercado supermercadista formal de Trelew relevado por SEPA comprende <strong>8 sucursales geolocalizadas pertenecientes a 5 banderas comerciales</strong> (La Anónima con 4 bocas; Carrefour con 2 formatos, Hipermercado y Market; Changomas y Vea). La <strong>Tabla 2</strong> sintetiza su ubicación, distancia lineal al área céntrica (nodo de 9 de Julio 194, a una cuadra de Plaza Independencia), amplitud de surtido vigente e índice relativo de precios sobre los artículos comparables.</p>
+<div tabindex="0" role="region" aria-label="Tabla de datos 2" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Código SEPA</th>
+<th style="text-align: left;">Cadena y sucursal</th>
+<th style="text-align: left;">Dirección</th>
+<th style="text-align: center;">Coordenadas (Lat, Lon)</th>
+<th style="text-align: center;">Dist. centro (km)</th>
+<th style="text-align: center;">Surtido activo (EANs)*</th>
+<th style="text-align: center;">Índice de precios (Ciudad=100)*</th>
+<th style="text-align: center;">Liderazgo precio mín. (%)*</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>10-1-162</code></td>
+<td style="text-align: left;">Hipermercado Carrefour — Trelew</td>
+<td style="text-align: left;">Soberanía Nacional 140</td>
+<td style="text-align: center;">-43,2575, -65,3055</td>
+<td style="text-align: center;">0,75</td>
+<td style="text-align: center;">15.760</td>
+<td style="text-align: center;"><strong>97,53</strong></td>
+<td style="text-align: center;"><strong>60,3%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>10-2-146</code></td>
+<td style="text-align: left;">Carrefour Market — Trelew II</td>
+<td style="text-align: left;">9 de Julio 194</td>
+<td style="text-align: center;">-43,2514, -65,3096</td>
+<td style="text-align: center;">0,00</td>
+<td style="text-align: center;">6.353</td>
+<td style="text-align: center;">98,66</td>
+<td style="text-align: center;">51,0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>2-1-134</code></td>
+<td style="text-align: left;">La Anónima — Trelew 25 de Mayo</td>
+<td style="text-align: left;">25 de Mayo 1151</td>
+<td style="text-align: center;">-43,2565, -65,3217</td>
+<td style="text-align: center;">1,14</td>
+<td style="text-align: center;">3.112</td>
+<td style="text-align: center;">100,20</td>
+<td style="text-align: center;">47,9%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>2-1-044</code></td>
+<td style="text-align: left;">La Anónima — Autoserv. 3 Trelew</td>
+<td style="text-align: left;">Pellegrini 1694</td>
+<td style="text-align: center;">-43,2680, -65,2984</td>
+<td style="text-align: center;">2,05</td>
+<td style="text-align: center;">4.495</td>
+<td style="text-align: center;">100,24</td>
+<td style="text-align: center;">46,6%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>2-1-012</code></td>
+<td style="text-align: left;">La Anónima — Trelew (Centro)</td>
+<td style="text-align: left;">Belgrano 154</td>
+<td style="text-align: center;">-43,2470, -65,3107</td>
+<td style="text-align: center;">0,50</td>
+<td style="text-align: center;">7.334</td>
+<td style="text-align: center;">100,34</td>
+<td style="text-align: center;">44,2%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>2-1-016</code></td>
+<td style="text-align: left;">La Anónima — Trelew Fontana</td>
+<td style="text-align: left;">H. Yrigoyen 1650</td>
+<td style="text-align: center;">-43,2621, -65,2935</td>
+<td style="text-align: center;">1,76</td>
+<td style="text-align: center;">7.249</td>
+<td style="text-align: center;">100,34</td>
+<td style="text-align: center;">44,1%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>11-2-1042</code></td>
+<td style="text-align: left;">Changomas — Trelew</td>
+<td style="text-align: left;">Av. Eva Perón 719</td>
+<td style="text-align: center;">-43,2493, -65,2908</td>
+<td style="text-align: center;">1,54</td>
+<td style="text-align: center;"><strong>28.443</strong></td>
+<td style="text-align: center;">101,25</td>
+<td style="text-align: center;">26,0%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>9-1-752</code></td>
+<td style="text-align: left;">Vea — Trelew</td>
+<td style="text-align: left;">Ruta N° 7 y Av. Perón</td>
+<td style="text-align: center;">-43,2648, -65,2797</td>
+<td style="text-align: center;">2,84</td>
+<td style="text-align: center;">5.685</td>
+<td style="text-align: center;">101,55</td>
+<td style="text-align: center;">21,3%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>*Nota metodológica:</em> Surtido activo e índice relativo calculados sobre el corte censal vigente de Trelew (<code>public.sqlite</code>, 20–26/11/2026; 42.603 EANs únicos con precio positivo). El índice relativo corresponde al promedio geométrico de las razones <em>P</em><sub><em>e</em>,<em>s</em></sub> / <em>P</em><sub>ref</sub>(<em>e</em>) sobre artículos presentes en ≥ 4 sucursales de Trelew (excluyendo 3 anomalías extremas &gt; 500%; <em>n</em> entre 2.781 y 5.378 EANs comunes por boca). La suma de porcentajes de liderazgo supera 100% por empates en precio mínimo entre sucursales.</p>
+<p>Tres patrones estructurales relevantes para el análisis socioespacial emergen de la <strong>Tabla 2</strong>:</p>
+<ol type="1">
+<li><strong>Confirmación empírica de fijación uniforme intrarred (<em>uniform pricing</em>):</strong> las 4 sucursales de La Anónima, ubicadas en entornos urbanos diferenciados (centro en Belgrano 154, eje oeste en 25 de Mayo 1151, eje sur-este en H. Yrigoyen 1650 y Pellegrini 1694), exhiben un índice relativo prácticamente idéntico (<code>100,20</code> a <code>100,34</code>, con igualdad exacta al centésimo <code>100,34</code> entre Belgrano y Fontana) y arrojan totales exactos al peso en ambas canastas estratificadas. Este resultado corrobora en Trelew el hallazgo de <strong>DellaVigna y Gentzkow (2019)</strong>: la principal variación de precios no se origina entre barrios atendidos por una misma cadena, sino <strong>entre cadenas competidoras</strong>.</li>
+<li><strong>Asimetría de surtido y posicionamiento competitivo:</strong> Changomas concentra el catálogo más extenso de la ciudad (<code>28.443</code> EANs, <strong>66,8%</strong> de los artículos activos en Trelew), seguido por Hipermercado Carrefour (<code>15.760</code> EANs), mientras las bocas de proximidad operan con entre <code>3.112</code> y <code>7.334</code> artículos. En nivel de precios de lista, Hipermercado Carrefour lidera la competitividad (<code>97,53</code>, ofreciendo el menor precio en 60,3% de los productos comparables), seguido por Carrefour Market (<code>98,66</code>), frente a Changomas (<code>101,25</code>) y Vea (<code>101,55</code>, localizado a 2,84 km del centro sobre el acceso este por Ruta 7).</li>
+<li><strong>Dispersión intraurbana persistente por departamento:</strong> sobre los <code>42.603</code> EANs activos de Trelew, <code>28.884</code> figuran en una única boca, <code>13.716</code> están presentes en 2 o más sucursales (excluidas 3 anomalías &gt; 500%), <code>5.770</code> en 4 o más sucursales y <code>523</code> simultáneamente en las 8 sucursales. En el núcleo de mayor comparabilidad (<em>n</em> ≥ 4, <code>5.770</code> EANs), la brecha porcentual (<em>P</em><sub>máx</sub> − <em>P</em><sub>mín</sub>) / <em>P</em><sub>mín</sub> exhibe una <strong>mediana de 6,81%</strong>, una <strong>media de 10,31%</strong>, un percentil 75 de <strong>12,93%</strong> y un percentil 90 de <strong>21,89%</strong>, con <strong>11,8% de los artículos superando el 20% de diferencia</strong> y <strong>2,4% superando el 50%</strong> en la misma semana. Por departamento (<em>n</em> ≥ 2), las medianas más elevadas se observan en <em>Electro, Bazar y Hogar</em> (<code>7,17%</code>), <em>Mascotas</em> (<code>4,78%</code>), <em>Limpieza</em> (<code>4,26%</code>), <em>Bebé y Maternidad</em> (<code>4,16%</code>) y <em>Perfumería y Cuidado Personal</em> (<code>4,00%</code>), seguidas por <em>Bebidas</em> (<code>3,63%</code>), <em>Almacén</em> (<code>3,31%</code>) y <em>Lácteos y Frescos</em> (<code>3,01%</code>), en sintonía con la morfología empírica de <strong>Kaplan y Menzio (2015)</strong>.</li>
+</ol>
+<h3 id="52-canastas-estratificadas-en-trelew-26112026-vía-mcp-sustitución-de-marcas-vs-búsqueda-multitienda">5.2. Canastas estratificadas en Trelew (26/11/2026 vía MCP): sustitución de marcas vs. búsqueda multitienda</h3>
+<p>Para operacionalizar cómo interactúan la <strong>sustitución de marcas</strong> y la <strong>búsqueda multitienda (<em>shopping around</em>)</strong>, se evaluaron mediante la herramienta <code>optimize_basket</code> del servidor MCP local sobre la base vigente (<code>26/11/2026</code>) dos canastas paralelas de <strong>10 rubros de consumo masivo</strong> con <strong>idénticas cantidades físicas</strong> (4 L de leche larga vida entera, 1,8 L de aceite de girasol, 2 kg de fideos spaghetti, 2 kg de arroz largo fino, 2 kg de harina 000, 1,56 kg de puré de tomate, 1 kg de yerba mate, 400 g de manteca, 2 L de lavandina y 500 ml de detergente lavavajilla):</p>
+<ul>
+<li><strong>Canasta A — Perfil Marcas Líderes</strong> (<code>composition_hash: 3d505931b6467ba4</code>).</li>
+<li><strong>Canasta B — Perfil Alternativas Económicas / Segundas Marcas</strong> (<code>composition_hash: dfb2e34324886f85</code>).</li>
+</ul>
+<p>La <strong>Tabla 3</strong> detalla los resultados artículo por artículo, verificados de manera idéntica tanto en <code>sur-en-precios-mcp</code> como en <a href="https://surenprecios.unp.edu.ar/">surenprecios.unp.edu.ar</a>.</p>
+<div tabindex="0" role="region" aria-label="Tabla de datos 3" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Rubro (Cant. física)</th>
+<th style="text-align: left;">Canasta A: Marca Líder (EAN)</th>
+<th style="text-align: center;">Mín. / Ref. / Máx. A (ARS)</th>
+<th style="text-align: center;">Disp. A</th>
+<th style="text-align: left;">Canasta B: Alternativa Económica (EAN)</th>
+<th style="text-align: center;">Mín. / Ref. / Máx. B (ARS)</th>
+<th style="text-align: center;">Disp. B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Leche larga vida</strong> (4 × 1 L)</td>
+<td style="text-align: left;">La Serenísima Clásica 3% (<code>7790742363008</code>)</td>
+<td style="text-align: center;">$3.190 / $3.389 / $3.500</td>
+<td style="text-align: center;">9,7%</td>
+<td style="text-align: left;">Tres Niñas Entera (<code>7798338290028</code>)</td>
+<td style="text-align: center;">$2.415 / $2.849 / $3.050</td>
+<td style="text-align: center;">26,3%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Aceite girasol</strong> (2 × 900 ml)</td>
+<td style="text-align: left;">Natura (<code>7790272001005</code>)</td>
+<td style="text-align: center;">$4.719 / $4.855 / $4.950</td>
+<td style="text-align: center;">4,9%</td>
+<td style="text-align: left;">Legítimo (<code>7798316700808</code>)</td>
+<td style="text-align: center;">$3.900 / $4.184 / $4.749</td>
+<td style="text-align: center;">21,8%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Fideos spaghetti</strong> (4 × 500 g)</td>
+<td style="text-align: left;">Matarazzo N°3 (<code>7790070336309</code>)</td>
+<td style="text-align: center;">$2.190 / $2.381 / $2.550</td>
+<td style="text-align: center;">16,4%</td>
+<td style="text-align: left;">Favorita Fortif. (<code>7790070320285</code>)</td>
+<td style="text-align: center;">$1.025 / $1.296 / $1.400</td>
+<td style="text-align: center;">36,6%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Arroz largo fino</strong> (2 × 1 kg)</td>
+<td style="text-align: left;">Gallo (<code>7790070431448</code>)</td>
+<td style="text-align: center;">$2.799 / $2.990 / $3.149</td>
+<td style="text-align: center;">12,5%</td>
+<td style="text-align: left;">Molinos Ala 00000 (<code>7791120031557</code>)</td>
+<td style="text-align: center;">$1.300 / $1.525 / $2.469</td>
+<td style="text-align: center;"><strong>89,9%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Harina 000</strong> (2 × 1 kg)</td>
+<td style="text-align: left;">Cañuelas Fortif. (<code>7792180139320</code>)</td>
+<td style="text-align: center;">$1.110 / $1.308 / $1.419</td>
+<td style="text-align: center;">27,8%</td>
+<td style="text-align: left;">Morixe (<code>7790199000013</code>)</td>
+<td style="text-align: center;">$940 / $1.000 / $1.249</td>
+<td style="text-align: center;">32,9%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Puré de tomate</strong> (3 × 520 g)</td>
+<td style="text-align: left;">La Campagnola Salsati (<code>7793360000157</code>)</td>
+<td style="text-align: center;">$1.590 / $1.649 / $1.719</td>
+<td style="text-align: center;">8,1%</td>
+<td style="text-align: left;">Arcor (<code>7790580146115</code>)</td>
+<td style="text-align: center;">$850 / $920 / $1.379</td>
+<td style="text-align: center;"><strong>62,2%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Yerba mate</strong> (1 × 1 kg)</td>
+<td style="text-align: left;">Playadito Suave (<code>7793704000928</code>)</td>
+<td style="text-align: center;">$4.990 / $5.057 / $5.100</td>
+<td style="text-align: center;">2,2%</td>
+<td style="text-align: left;">Cruz de Malta Trad. (<code>7790070509055</code>)</td>
+<td style="text-align: center;">$3.390 / $4.137 / $5.790</td>
+<td style="text-align: center;"><strong>70,8%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Manteca</strong> (2 × 200 g)</td>
+<td style="text-align: left;">La Serenísima (<code>7793940054006</code>)</td>
+<td style="text-align: center;">$3.845 / $4.749 / $6.089</td>
+<td style="text-align: center;"><strong>58,4%</strong></td>
+<td style="text-align: left;">Primer Premio (<code>7798085370080</code>)</td>
+<td style="text-align: center;">$3.400 / $3.585 / $3.799</td>
+<td style="text-align: center;">11,7%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lavandina</strong> (2 × 1 L)</td>
+<td style="text-align: left;">Ayudín (<code>7793253003715</code>)</td>
+<td style="text-align: center;">$2.069 / $2.243 / $2.300</td>
+<td style="text-align: center;">11,2%</td>
+<td style="text-align: left;">Odex Común (<code>7791905023203</code>)</td>
+<td style="text-align: center;">$1.450 / $1.454 / $1.469</td>
+<td style="text-align: center;">1,3%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Detergente</strong> (1 × 500 ml)</td>
+<td style="text-align: left;">Cif Bioactive Lima (<code>7791290794115</code>)</td>
+<td style="text-align: center;">$3.890 / $4.489 / $4.850</td>
+<td style="text-align: center;">24,7%</td>
+<td style="text-align: left;">Ala Ultra Limón (<code>7791290794283</code>)</td>
+<td style="text-align: center;">$4.030 / $4.156 / $4.200</td>
+<td style="text-align: center;">4,2%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>TOTAL PONDERADO</strong></td>
+<td style="text-align: left;"><strong>10 artículos (23 envases)</strong></td>
+<td style="text-align: center;"><strong>$64.254 / $69.863 / $75.121</strong></td>
+<td style="text-align: center;"><strong>16,91%</strong></td>
+<td style="text-align: left;"><strong>10 artículos (23 envases)</strong></td>
+<td style="text-align: center;"><strong>$45.710 / $51.129 / $59.397</strong></td>
+<td style="text-align: center;"><strong>29,94%</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Fuente:</em> Elaboración propia mediante el servidor MCP local <code>sur-en-precios-mcp</code> (<code>optimize_basket</code>) sobre <code>public.sqlite</code> sincronizado al <code>2026-11-26</code> (paridad 100% verificada contra <code>https://surenprecios.unp.edu.ar/optimize</code>). Precios unitarios por envase en ARS enteros; totales ponderados por cantidad física.</p>
+<p>Al agregar el gasto por estrategia de compra en las 8 sucursales de Trelew (<strong>Tabla 4</strong>), emergen implicancias analíticas directas para el estudio de la posición social y la economía doméstica:</p>
+<div tabindex="0" role="region" aria-label="Tabla de datos 4" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Indicador de estrategia de compra (Trelew, 26/11/2026)</th>
+<th style="text-align: center;">Canasta A (Marcas Líderes)</th>
+<th style="text-align: center;">Canasta B (Alternativas Económicas)</th>
+<th style="text-align: center;">Diferencia (B vs. A)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Óptimo multitienda (<code>multi_store_optimal_total</code>)</strong></td>
+<td style="text-align: center;">$64.254</td>
+<td style="text-align: center;"><strong>$45.710</strong></td>
+<td style="text-align: center;">-$18.544 (-28,9%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Total de referencia — Media geométrica</strong></td>
+<td style="text-align: center;">$69.863</td>
+<td style="text-align: center;"><strong>$51.129</strong></td>
+<td style="text-align: center;">-$18.734 (-26,8%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Techo multitienda (suma de máximos)</strong></td>
+<td style="text-align: center;">$75.121</td>
+<td style="text-align: center;">$59.397</td>
+<td style="text-align: center;">-$15.724 (-20,9%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Dispersión total de canasta (<code>(Máx − Mín) / Mín</code>)</strong></td>
+<td style="text-align: center;"><strong>16,91%</strong></td>
+<td style="text-align: center;"><strong>29,94%</strong></td>
+<td style="text-align: center;">+13,03 p.p.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sucursales con 100% de disponibilidad (sobre 8)</strong></td>
+<td style="text-align: center;">6 / 8</td>
+<td style="text-align: center;">4 / 8</td>
+<td style="text-align: center;">-2 sucursales</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mejor comercio único completo (<code>best_single_store</code>)</strong></td>
+<td style="text-align: center;">$65.043 <em>(Hiper Carrefour)</em></td>
+<td style="text-align: center;">$50.820 <em>(La Anónima ×4)</em></td>
+<td style="text-align: center;">-$14.223 (-21,9%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Segundo / Peor comercio único completo</strong></td>
+<td style="text-align: center;">$66.470 <em>(Vea)</em> / $71.252 <em>(La Anónima ×4)</em></td>
+<td style="text-align: center;">$50.820 <em>(La Anónima ×4)</em></td>
+<td style="text-align: center;">—</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ahorro multitienda vs. mejor comercio único completo</strong></td>
+<td style="text-align: center;"><strong>$789 (1,21%)</strong></td>
+<td style="text-align: center;"><strong>$5.110 (10,06%)</strong></td>
+<td style="text-align: center;"><strong>+8,85 p.p.</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Ahorro multitienda vs. compra única en La Anónima</strong></td>
+<td style="text-align: center;"><strong>$6.998 (9,82%)</strong></td>
+<td style="text-align: center;"><strong>$5.110 (10,06%)</strong></td>
+<td style="text-align: center;">Similar (~10%)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Nota sobre comercios parciales (26/11/2026):</em> En Canasta A, Changomas ($62.861, 9/10) no registró Fideos Matarazzo N°3 y Carrefour Market ($65.182, 9/10) no registró Arroz Gallo 1 kg. En Canasta B, Hipermercado Carrefour alcanzó $44.355 en 9/10 ítems (faltando únicamente Lavandina Odex 1 L) y Vea $50.590 en 9/10 (mismo faltante), mientras Carrefour Market ($39.310) y Changomas ($48.799) cubrieron 8/10 artículos.</p>
+
+<figure class="chart-figure">
+  <svg viewBox="0 0 820 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="basket-chart-title basket-chart-desc" style="width:100%;height:auto;display:block;">
+    <title id="basket-chart-title">Comparación de costo total de canastas estratificadas en Trelew (26/11/2026)</title>
+    <desc id="basket-chart-desc">Gráfico de barras horizontales comparando Canasta A (Marcas Líderes) y Canasta B (Alternativas Económicas) en Trelew al 26 de noviembre de 2026 vía servidor MCP local.</desc>
+
+    <rect x="0" y="0" width="820" height="318" fill="#ffffff"/>
+    <text x="16" y="24" font-size="13" font-weight="700" fill="#0f172a">Costo total en Trelew según estrategia de compra y perfil de marca (ARS, 26/11/2026)</text>
+    <text x="16" y="41" font-size="10.5" fill="#475569">10 artículos básicos con idénticas cantidades físicas (23 envases) · Fuente: sur-en-precios-mcp / surenprecios.unp.edu.ar</text>
+
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="240" y1="58" x2="240" y2="282"/>
+      <line x1="370" y1="58" x2="370" y2="282"/>
+      <line x1="500" y1="58" x2="500" y2="282"/>
+      <line x1="630" y1="58" x2="630" y2="282"/>
+      <line x1="760" y1="58" x2="760" y2="282"/>
+    </g>
+    <line x1="240" y1="282" x2="768" y2="282" stroke="#cbd5e1" stroke-width="1.1"/>
+    <g font-size="9.5" fill="#64748b" text-anchor="middle">
+      <text x="240" y="299">$0</text>
+      <text x="370" y="299">$20.000</text>
+      <text x="500" y="299">$40.000</text>
+      <text x="630" y="299">$60.000</text>
+      <text x="760" y="299">$80.000</text>
+    </g>
+
+    <text x="16" y="75" font-size="11" font-weight="700" fill="#1e3a8a">CANASTA A · Marcas Líderes</text>
+    <text x="232" y="96" text-anchor="end" font-size="10" fill="#334155">Techo multitienda (Máx.)</text>
+    <rect x="240" y="84" width="488" height="16" rx="3" fill="#93c5fd"/>
+    <text x="734" y="96" font-size="10" font-weight="600" fill="#1e3a8a">$75.121</text>
+
+    <text x="232" y="117" text-anchor="end" font-size="10" fill="#334155">Compra única (La Anónima ×4)</text>
+    <rect x="240" y="105" width="463" height="16" rx="3" fill="#3b82f6"/>
+    <text x="709" y="117" font-size="10" font-weight="600" fill="#1e3a8a">$71.252</text>
+
+    <text x="232" y="138" text-anchor="end" font-size="10" fill="#334155">Referencia (Media geom.)</text>
+    <rect x="240" y="126" width="454" height="16" rx="3" fill="#2563eb"/>
+    <text x="700" y="138" font-size="10" font-weight="700" fill="#1e3a8a">$69.863</text>
+
+    <text x="232" y="159" text-anchor="end" font-size="10" fill="#334155">Mejor único (Hiper Carrefour)</text>
+    <rect x="240" y="147" width="423" height="16" rx="3" fill="#1d4ed8"/>
+    <text x="669" y="159" font-size="10" font-weight="600" fill="#1e3a8a">$65.043</text>
+
+    <text x="232" y="180" text-anchor="end" font-size="10" font-weight="600" fill="#0f172a">Óptimo multitienda (Mín.)</text>
+    <rect x="240" y="168" width="418" height="16" rx="3" fill="#1e3a8a"/>
+    <text x="664" y="180" font-size="10" font-weight="700" fill="#0f172a">$64.254</text>
+
+    <text x="16" y="207" font-size="11" font-weight="700" fill="#0f766e">CANASTA B · Alternativas Económicas</text>
+    <text x="232" y="226" text-anchor="end" font-size="10" fill="#334155">Referencia (Media geom.)</text>
+    <rect x="240" y="214" width="332" height="16" rx="3" fill="#14b8a6"/>
+    <text x="578" y="226" font-size="10" font-weight="700" fill="#115e59">$51.129 (-26,8% vs. A)</text>
+
+    <text x="232" y="247" text-anchor="end" font-size="10" fill="#334155">Mejor único completo (La Anónima)</text>
+    <rect x="240" y="235" width="330" height="16" rx="3" fill="#0d9488"/>
+    <text x="576" y="247" font-size="10" font-weight="600" fill="#115e59">$50.820</text>
+
+    <text x="232" y="268" text-anchor="end" font-size="10" font-weight="700" fill="#0f172a">Óptimo multitienda (Mín.)</text>
+    <rect x="240" y="256" width="297" height="16" rx="3" fill="#0f766e"/>
+    <text x="543" y="268" font-size="10" font-weight="700" fill="#0f172a">$45.710 (-35,8% vs. compra única A)</text>
+  </svg>
+  <figcaption><strong>Figura 2.</strong> Brecha de gasto total en Trelew (26/11/2026) según combinación de sustitución de marcas y búsqueda multitienda sobre 10 rubros de consumo esencial.</figcaption>
+</figure>
+
+<p>Cuatro conclusiones substantivas se desprenden de las <strong>Tablas 3 y 4</strong>:</p>
+<ul>
+<li><strong>La sustitución de marcas constituye la principal palanca de reducción del gasto:</strong> evaluada a precio de referencia, reemplazar marcas líderes por alternativas económicas con igual volumen físico ahorra <strong>$18.734 (-26,8%)</strong> en una sola compra quincenal básica.</li>
+<li><strong>Asimetría estructural en la dispersión y en el retorno de la búsqueda:</strong> los bienes de la canasta económica exhiben una dispersión casi doble (<strong>29,94%</strong> vs. <strong>16,91%</strong>), impulsada por brechas extremas en arroz Molinos Ala (<code>89,9%</code>), yerba Cruz de Malta (<code>70,8%</code>) y puré de tomate Arcor (<code>62,2%</code>). Además, en marcas líderes concurrir únicamente a Hipermercado Carrefour ($65.043) captura casi todo el ahorro posible (solo $789 o 1,21% sobre el óptimo multitienda), mientras que en alternativas económicas ningún local reúne simultáneamente los 10 artículos al menor precio: dividir la compra entre Hipermercado Carrefour y La Anónima genera <strong>$5.110 (10,06%)</strong> de ahorro frente al único operador completo, ilustrando la sustitución entre tiempo de búsqueda y gasto monetario (<strong>Aguiar y Hurst, 2007</strong>; <strong>Griffith et al., 2009</strong>).</li>
+<li><strong>Uniformidad intrarred exacta:</strong> en el corte vigente del <code>26/11/2026</code>, las cuatro sucursales de La Anónima en Trelew arrojaron exactamente <strong>$71.252</strong> en Canasta A y <strong>$50.820</strong> en Canasta B.</li>
+<li><strong>Brecha estratégica acumulada:</strong> un hogar que efectúa una compra única de primeras marcas en su boca tradicional (<strong>$71.252</strong>) desembolsa <strong>$25.542 más (+55,9%, o un ahorro inverso de -35,8%)</strong> que un hogar que combina sustitución de marcas y búsqueda multitienda (<strong>$45.710</strong>) por los mismos kilogramos y litros.</li>
+</ul>
+<h3 id="53-evidencia-empírica-de-poverty-penalty-por-tamaño-de-envase-en-trelew-26112026">5.3. Evidencia empírica de «poverty penalty» por tamaño de envase en Trelew (26/11/2026)</h3>
+<p>Para testear localmente la hipótesis de <strong>Kunreuther (1973)</strong>, <strong>Mendoza (2011)</strong> y <strong>Orhun y Palazzolo (2019)</strong> y verificar posibles inversiones de precios por cantidad (<strong>Widrick, 1979</strong>; <strong>Agrawal et al., 1993</strong>) se consultaron mediante la herramienta MCP <code>get_article_price_stats</code> (<strong>26/11/2026</strong>) <strong>13 pares verificados de idéntica marca y línea</strong> en Trelew, comparando el desembolso inicial y el precio por unidad de medida (<code>$/kg</code> o <code>$/L</code>) sobre el precio de referencia y sobre el mínimo urbano (<strong>Tabla 5</strong>).</p>
+<div tabindex="0" role="region" aria-label="Tabla de datos 5" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Producto (Marca y línea)</th>
+<th style="text-align: left;">Envase chico (EAN)</th>
+<th style="text-align: left;">Envase grande (EAN)</th>
+<th style="text-align: center;">Ref. chico / grande (ARS)</th>
+<th style="text-align: center;">Ratio desembolso</th>
+<th style="text-align: center;">Precio unit. ref. chico vs. grande</th>
+<th style="text-align: center;">Recargo unit. envase chico (Ref.)</th>
+<th style="text-align: center;">Recargo unit. (Mín.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Arroz Largo Fino Molinos Ala</strong></td>
+<td style="text-align: left;">500 g (<code>7791120031564</code>)</td>
+<td style="text-align: left;">1 kg (<code>7791120031557</code>)</td>
+<td style="text-align: center;">$1.396 / $1.525</td>
+<td style="text-align: center;">×1,09</td>
+<td style="text-align: center;">$2.792 vs. $1.525 /kg</td>
+<td style="text-align: center;"><strong>+83,1%</strong></td>
+<td style="text-align: center;">+69,2%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Shampoo Sedal Ceramidas</strong></td>
+<td style="text-align: left;">190 ml (<code>7791293045658</code>)</td>
+<td style="text-align: left;">650 ml (<code>7791293045795</code>)</td>
+<td style="text-align: center;">$4.544 / $8.659</td>
+<td style="text-align: center;">×1,91</td>
+<td style="text-align: center;">$23.916 vs. $13.322 /L</td>
+<td style="text-align: center;"><strong>+79,5%</strong></td>
+<td style="text-align: center;"><strong>+121,2%</strong></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Mayonesa Hellmann's Clásica</strong></td>
+<td style="text-align: left;">237 g (<code>7794000006065</code>)</td>
+<td style="text-align: left;">950 g (<code>7794000006058</code>)</td>
+<td style="text-align: center;">$1.970 / $4.807</td>
+<td style="text-align: center;">×2,44</td>
+<td style="text-align: center;">$8.312 vs. $5.060 /kg</td>
+<td style="text-align: center;"><strong>+64,3%</strong></td>
+<td style="text-align: center;">+71,8%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Leche en Polvo La Lechera</strong></td>
+<td style="text-align: left;">400 g (<code>8445290702302</code>)</td>
+<td style="text-align: left;">800 g (<code>8445290702234</code>)</td>
+<td style="text-align: center;">$9.776 / $12.495</td>
+<td style="text-align: center;">×1,28</td>
+<td style="text-align: center;">$24.440 vs. $15.619 /kg</td>
+<td style="text-align: center;"><strong>+56,5%</strong></td>
+<td style="text-align: center;">+57,6%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Manteca La Serenísima</strong></td>
+<td style="text-align: left;">100 g (<code>7793940052002</code>)</td>
+<td style="text-align: left;">200 g (<code>7793940054006</code>)</td>
+<td style="text-align: center;">$3.529 / $4.749</td>
+<td style="text-align: center;">×1,35</td>
+<td style="text-align: center;">$35.290 vs. $23.745 /kg</td>
+<td style="text-align: center;"><strong>+48,6%</strong></td>
+<td style="text-align: center;">+64,8%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Arroz Largo Fino Lucchetti</strong></td>
+<td style="text-align: left;">500 g (<code>7790070431493</code>)</td>
+<td style="text-align: left;">1 kg (<code>7790070431486</code>)</td>
+<td style="text-align: center;">$1.438 / $2.237</td>
+<td style="text-align: center;">×1,56</td>
+<td style="text-align: center;">$2.876 vs. $2.237 /kg</td>
+<td style="text-align: center;"><strong>+28,6%</strong></td>
+<td style="text-align: center;">+26,9%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Yerba Mate Amanda Suave</strong></td>
+<td style="text-align: left;">500 g (<code>7792710006436</code>)</td>
+<td style="text-align: left;">1 kg (<code>7792710006443</code>)</td>
+<td style="text-align: center;">$3.337 / $5.498</td>
+<td style="text-align: center;">×1,65</td>
+<td style="text-align: center;">$6.674 vs. $5.498 /kg</td>
+<td style="text-align: center;"><strong>+21,4%</strong></td>
+<td style="text-align: center;">+9,3%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Manteca Tonadita</strong></td>
+<td style="text-align: left;">100 g (<code>7798060850019</code>)</td>
+<td style="text-align: left;">200 g (<code>7798060850026</code>)</td>
+<td style="text-align: center;">$2.670 / $4.553</td>
+<td style="text-align: center;">×1,71</td>
+<td style="text-align: center;">$26.700 vs. $22.765 /kg</td>
+<td style="text-align: center;"><strong>+17,3%</strong></td>
+<td style="text-align: center;">+20,9%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Aceite de Girasol Natura</strong></td>
+<td style="text-align: left;">900 ml (<code>7790272001005</code>)</td>
+<td style="text-align: left;">1,5 L (<code>7790272001029</code>)</td>
+<td style="text-align: center;">$4.855 / $6.954</td>
+<td style="text-align: center;">×1,43</td>
+<td style="text-align: center;">$5.394 vs. $4.636 /L</td>
+<td style="text-align: center;"><strong>+16,4%</strong></td>
+<td style="text-align: center;">+15,8%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Crema Dental Colgate Triple Acc.</strong></td>
+<td style="text-align: left;">90 g (<code>7509546686523</code>)</td>
+<td style="text-align: left;">180 g (<code>7509546686509</code>)</td>
+<td style="text-align: center;">$4.673 / $8.667</td>
+<td style="text-align: center;">×1,85</td>
+<td style="text-align: center;">$51.922 vs. $48.150 /kg</td>
+<td style="text-align: center;">+7,8%</td>
+<td style="text-align: center;">-2,7%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lavandina Común Odex</strong></td>
+<td style="text-align: left;">1 L (<code>7791905023203</code>)</td>
+<td style="text-align: left;">2 L (<code>7791905023210</code>)</td>
+<td style="text-align: center;">$1.454 / $2.750</td>
+<td style="text-align: center;">×1,89</td>
+<td style="text-align: center;">$1.454 vs. $1.375 /L</td>
+<td style="text-align: center;">+5,7%</td>
+<td style="text-align: center;">+5,5%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Yerba Mate Playadito Suave</strong></td>
+<td style="text-align: left;">500 g (<code>7793704000911</code>)</td>
+<td style="text-align: left;">1 kg (<code>7793704000928</code>)</td>
+<td style="text-align: center;">$2.607 / $5.057</td>
+<td style="text-align: center;">×1,94</td>
+<td style="text-align: center;">$5.214 vs. $5.057 /kg</td>
+<td style="text-align: center;">+3,1%</td>
+<td style="text-align: center;">-0,2%</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Aceite Girasol Cocinero</strong> <em>(Inversión)</em></td>
+<td style="text-align: left;">900 ml (<code>7790070012050</code>)</td>
+<td style="text-align: left;">1,5 L (<code>7790060023684</code>)</td>
+<td style="text-align: center;">$4.151 / $7.626</td>
+<td style="text-align: center;">×1,84</td>
+<td style="text-align: center;">$4.612 vs. $5.084 /L</td>
+<td style="text-align: center;"><strong>-9,3%</strong></td>
+<td style="text-align: center;"><strong>-10,9%</strong></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Fuente:</em> Elaboración propia mediante el servidor MCP local <code>sur-en-precios-mcp</code> (<code>get_article_price_stats</code>) sobre <code>public.sqlite</code> sincronizado al <code>2026-11-26</code> (Trelew). El ratio de desembolso indica cuántas veces mayor es el gasto inicial necesario para adquirir el envase grande frente al chico.</p>
+
+<figure class="chart-figure">
+  <svg viewBox="0 0 820 355" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pen-chart-title pen-chart-desc" style="width:100%;height:auto;display:block;">
+    <title id="pen-chart-title">Recargo porcentual por unidad de medida al comprar envase pequeño en Trelew (26/11/2026)</title>
+    <desc id="pen-chart-desc">Gráfico de barras horizontales mostrando la penalización porcentual por kilo o litro de comprar el formato pequeño respecto del formato grande de la misma marca y línea en Trelew.</desc>
+
+    <rect x="0" y="0" width="820" height="355" fill="#ffffff"/>
+    <text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">Penalización unitaria («poverty penalty») por envase pequeño en Trelew (%, 26/11/2026)</text>
+    <text x="16" y="38" font-size="10.2" fill="#475569">Diferencia porcentual en precio de referencia por kg o L (envase chico vs. grande de idéntica marca y línea)</text>
+
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="284" y1="52" x2="284" y2="322"/>
+      <line x1="422" y1="52" x2="422" y2="322"/>
+      <line x1="514" y1="52" x2="514" y2="322"/>
+      <line x1="606" y1="52" x2="606" y2="322"/>
+      <line x1="698" y1="52" x2="698" y2="322"/>
+    </g>
+    <line x1="330" y1="50" x2="330" y2="324" stroke="#334155" stroke-width="1.4"/>
+    <g font-size="9.5" fill="#64748b" text-anchor="middle">
+      <text x="284" y="338">-10%</text>
+      <text x="330" y="338">0%</text>
+      <text x="422" y="338">+20%</text>
+      <text x="514" y="338">+40%</text>
+      <text x="606" y="338">+60%</text>
+      <text x="698" y="338">+80%</text>
+    </g>
+
+    <g font-size="9.8" fill="#1e293b">
+      <text x="255" y="69" text-anchor="end">Arroz Molinos Ala (500 g vs. 1 kg)</text>
+      <rect x="330" y="58" width="382" height="14" rx="2.5" fill="#b91c1c"/>
+      <text x="718" y="69" font-weight="700" fill="#991b1b">+83,1%</text>
+
+      <text x="255" y="89.5" text-anchor="end">Shampoo Sedal Ceram. (190 vs. 650 ml)</text>
+      <rect x="330" y="78.5" width="366" height="14" rx="2.5" fill="#b91c1c"/>
+      <text x="702" y="89.5" font-weight="700" fill="#991b1b">+79,5%</text>
+
+      <text x="255" y="110" text-anchor="end">Mayonesa Hellmann's (237 vs. 950 g)</text>
+      <rect x="330" y="99" width="296" height="14" rx="2.5" fill="#dc2626"/>
+      <text x="632" y="110" font-weight="700" fill="#991b1b">+64,3%</text>
+
+      <text x="255" y="130.5" text-anchor="end">Leche Polvo La Lechera (400 vs. 800 g)</text>
+      <rect x="330" y="119.5" width="260" height="14" rx="2.5" fill="#dc2626"/>
+      <text x="596" y="130.5" font-weight="700" fill="#991b1b">+56,5%</text>
+
+      <text x="255" y="151" text-anchor="end">Manteca La Serenísima (100 vs. 200 g)</text>
+      <rect x="330" y="140" width="224" height="14" rx="2.5" fill="#ea580c"/>
+      <text x="560" y="151" font-weight="700" fill="#9a3412">+48,6%</text>
+
+      <text x="255" y="171.5" text-anchor="end">Arroz Lucchetti (500 g vs. 1 kg)</text>
+      <rect x="330" y="160.5" width="132" height="14" rx="2.5" fill="#f97316"/>
+      <text x="468" y="171.5" font-weight="600" fill="#9a3412">+28,6%</text>
+
+      <text x="255" y="192" text-anchor="end">Yerba Amanda Suave (500 g vs. 1 kg)</text>
+      <rect x="330" y="181" width="98" height="14" rx="2.5" fill="#f59e0b"/>
+      <text x="434" y="192" font-weight="600" fill="#92400e">+21,4%</text>
+
+      <text x="255" y="212.5" text-anchor="end">Manteca Tonadita (100 vs. 200 g)</text>
+      <rect x="330" y="201.5" width="80" height="14" rx="2.5" fill="#f59e0b"/>
+      <text x="416" y="212.5" font-weight="600" fill="#92400e">+17,3%</text>
+
+      <text x="255" y="233" text-anchor="end">Aceite Natura (900 ml vs. 1,5 L)</text>
+      <rect x="330" y="222" width="75" height="14" rx="2.5" fill="#f59e0b"/>
+      <text x="411" y="233" font-weight="600" fill="#92400e">+16,4%</text>
+
+      <text x="255" y="253.5" text-anchor="end">Crema Dental Colgate (90 vs. 180 g)</text>
+      <rect x="330" y="242.5" width="36" height="14" rx="2.5" fill="#64748b"/>
+      <text x="372" y="253.5" font-weight="600" fill="#334155">+7,8%</text>
+
+      <text x="255" y="274" text-anchor="end">Lavandina Odex (1 L vs. 2 L)</text>
+      <rect x="330" y="263" width="26" height="14" rx="2.5" fill="#64748b"/>
+      <text x="362" y="274" font-weight="600" fill="#334155">+5,7%</text>
+
+      <text x="255" y="294.5" text-anchor="end">Yerba Playadito Suave (500 g vs. 1 kg)</text>
+      <rect x="330" y="283.5" width="14" height="14" rx="2.5" fill="#64748b"/>
+      <text x="350" y="294.5" font-weight="600" fill="#334155">+3,1%</text>
+
+      <text x="255" y="315" text-anchor="end" font-weight="600" fill="#0f766e">Aceite Cocinero (900 ml vs. 1,5 L)*</text>
+      <rect x="287" y="304" width="43" height="14" rx="2.5" fill="#0d9488"/>
+      <text x="336" y="315" text-anchor="start" font-weight="700" fill="#0f766e">-9,3%</text>
+    </g>
+  </svg>
+  <figcaption><strong>Figura 3.</strong> Recargo unitario porcentual por compra de envase chico frente a envase grande de igual marca y línea en Trelew (26/11/2026). <em>*Caso de inversión por sobrecargo de cantidad (quantity surcharge).</em></figcaption>
+</figure>
+
+<p>Los datos de la <strong>Tabla 5</strong> muestran los resultados para el estudio de estrategias domésticas:</p>
+<ul>
+<li>En alimentos básicos y cuidado personal, un hogar con liquidez restringida que compra formatos pequeños enfrenta penalizaciones unitarias de entre <strong>+48,6% y +83,1%</strong> en arroz Molinos Ala, shampoo Sedal, mayonesa Hellmann's, leche en polvo La Lechera y manteca La Serenísima. En leche en polvo La Lechera, afrontar un desembolso inicial apenas 28% superior ($12.495 vs. $9.776) duplica el contenido y reduce el precio por kilogramo de $24.440 a $15.619 (-36,1%).</li>
+<li>En sentido inverso, la detección de un <strong>sobrecargo por cantidad (<em>quantity surcharge</em>)</strong> en Aceite de Girasol Cocinero, donde comprar 900 ml resulta <strong>9,3% más económico por litro</strong> que 1,5 L, confirma que la heurística «envase grande = más barato» admite excepciones frecuentes y valida la utilidad de monitorear <code>unit_price</code> en línea con la Resolución 4/2025.</li>
+</ul>
+<h3 id="54-seguimiento-longitudinal-real-en-evolutionsqlite-261026112026-vía-mcp">5.4. Seguimiento longitudinal real en <code>evolution.sqlite</code> (26/10–26/11/2026 vía MCP)</h3>
+<p>A diferencia de las simulaciones sobre cortes aislados, la base permanente <code>evolution.sqlite</code> sincronizada del servidor de la UNPSJB permite auditar <strong>28 corridas diarias consecutivas</strong> entre el <strong>26 de octubre y el 26 de noviembre de 2026</strong> sobre la canasta testigo actualmente configurada (<code>Aceites comestibles</code>, clave <code>08d08b75-d35b-4026-b4bf-ac568784cfc5</code>, <code>composition_hash: d8ed94da2f37aae5</code>, 13 ítems), consultada en su totalidad mediante las herramientas MCP <code>list_tracked_baskets</code>, <code>get_basket_trend</code> y <code>get_inflation_drivers</code>.</p>
+<p>Este relevamiento real de un mes arroja <strong>dos resultados complementarios de gran valor metodológico</strong> (<strong>Tabla 6</strong>):</p>
+<ol type="1">
+<li><strong>Descomposición exacta de la inflación acumulada donde la cobertura es estable (Comodoro Rivadavia y Rada Tilly):</strong> en <strong>Comodoro Rivadavia</strong> (6/13 artículos presentes de forma ininterrumpida en las 28 fechas), el costo de referencia pasó de <strong>$64.694</strong> (<code>26/10</code>) a <strong>$65.950</strong> (<code>07/11</code>, manteniéndose constante hasta el <code>26/11</code>), registrando una variación acumulada de <strong>+1,94% (+$1.256)</strong>. La herramienta <code>get_inflation_drivers</code> descompone exactamente ese incremento: tres aceites de girasol explican el 100% de la suba (Aceite Girasol Legítimo 3 L: <strong>+4,84%</strong>, <code>+0,93 p.p.</code>; Aceite Cooperativa 900 ml ×2: <strong>+5,67%</strong>, <code>+0,70 p.p.</code>; Aceite Cooperativa 1,5 L: <strong>+3,23%</strong>, <code>+0,31 p.p.</code>), mientras las tres presentaciones de aceite de canola Carrefour permanecieron inmóviles (<code>0,00%</code>). En <strong>Rada Tilly</strong> —donde solo los tres artículos de Cooperativa Obrera tienen presencia continua (3/13)— el mismo ajuste del <code>07/11</code> elevó el subtotal de <strong>$26.624 a $27.880 (+4,72%)</strong>, mientras en <strong>Puerto Madryn</strong> (3/13 de Carrefour) permaneció en <strong>$38.070 (0,00%)</strong>.</li>
+<li><strong>Validación en vivo del blindaje contra sesgos de cobertura en Trelew:</strong> en <strong>Trelew</strong>, la canasta testigo incluía marcas propias de Cooperativa Obrera (sin bocas SEPA en la ciudad) y productos de baja distribución, por lo que inició el <code>26/10</code> con solo <strong>3/13 ítems</strong> ($38.070, los tres aceites de canola Carrefour). Entre el <strong>31/10 y el 10/11</strong>, uno de esos tres artículos dejó de informarse en Trelew (<code>matched_items</code> cayó de <code>3/13</code> a <code>2/13</code>, y el total nominal descendió de $38.070 a $25.380), reincorporándose el <strong>11/11</strong> (<code>3/13</code>, $38.070). En ambas fechas de transición (<code>31/10</code> y <code>11/11</code>), <code>build_trend</code> activó automáticamente la bandera <code>comparable_with_prev = False</code> y omitió el cálculo de <code>change_prev_pct</code>, <strong>evitando una falsa caída inflacionaria de -33,3% seguida de una falsa suba de +50,0%</strong>.</li>
+</ol>
+<div tabindex="0" role="region" aria-label="Tabla de datos 6" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Ciudad / Componente (Serie <code>evolution.sqlite</code>, 28 fechas: 26/10 → 26/11/2026)</th>
+<th style="text-align: center;">Cobertura (ítems)</th>
+<th style="text-align: center;">Inicial 26/10 (ARS)</th>
+<th style="text-align: center;">Final 26/11 (ARS)</th>
+<th style="text-align: center;">Variación (%)</th>
+<th style="text-align: left;">Aporte / Estado de comparabilidad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Comodoro Rivadavia — Subtotal monitoreado</strong></td>
+<td style="text-align: center;">6 / 13 <em>(estable)</em></td>
+<td style="text-align: center;">$64.694</td>
+<td style="text-align: center;">$65.950</td>
+<td style="text-align: center;"><strong>+1,94%</strong></td>
+<td style="text-align: left;">Serie 100% comparable (salto el 07/11)</td>
+</tr>
+<tr>
+<td style="text-align: left;">↳ <em>Impulsor 1:</em> Aceite Girasol Legítimo 3 L (<code>7798316700822</code>, ×1)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">$12.390</td>
+<td style="text-align: center;">$12.990</td>
+<td style="text-align: center;">+4,84%</td>
+<td style="text-align: left;"><strong>+0,93 p.p.</strong> (+$600)</td>
+</tr>
+<tr>
+<td style="text-align: left;">↳ <em>Impulsor 2:</em> Aceite Girasol Cooperativa 900 ml (<code>7791102068199</code>, ×2)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">$4.022</td>
+<td style="text-align: center;">$4.250</td>
+<td style="text-align: center;">+5,67%</td>
+<td style="text-align: left;"><strong>+0,70 p.p.</strong> (+$456 en línea ×2)</td>
+</tr>
+<tr>
+<td style="text-align: left;">↳ <em>Impulsor 3:</em> Aceite Girasol Cooperativa 1,5 L (<code>7791102068205</code>, ×1)</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">$6.190</td>
+<td style="text-align: center;">$6.390</td>
+<td style="text-align: center;">+3,23%</td>
+<td style="text-align: left;"><strong>+0,31 p.p.</strong> (+$200)</td>
+</tr>
+<tr>
+<td style="text-align: left;">↳ <em>Sin variación:</em> 3 variedades Aceite Canola Carrefour 500 ml</td>
+<td style="text-align: center;">—</td>
+<td style="text-align: center;">$12.690 c/u</td>
+<td style="text-align: center;">$12.690 c/u</td>
+<td style="text-align: center;">0,00%</td>
+<td style="text-align: left;">0,00 p.p. ($0)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rada Tilly — Subtotal monitoreado</strong></td>
+<td style="text-align: center;">3 / 13 <em>(estable)</em></td>
+<td style="text-align: center;">$26.624</td>
+<td style="text-align: center;">$27.880</td>
+<td style="text-align: center;"><strong>+4,72%</strong></td>
+<td style="text-align: left;">Serie 100% comparable (+$1.256)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Puerto Madryn — Subtotal monitoreado</strong></td>
+<td style="text-align: center;">3 / 13 <em>(estable)</em></td>
+<td style="text-align: center;">$38.070</td>
+<td style="text-align: center;">$38.070</td>
+<td style="text-align: center;">0,00%</td>
+<td style="text-align: left;">Serie 100% comparable ($0)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trelew — Subtotal monitoreado</strong></td>
+<td style="text-align: center;">3/13 → 2/13 → 3/13</td>
+<td style="text-align: center;">$38.070</td>
+<td style="text-align: center;">$38.070</td>
+<td style="text-align: center;">0,00%*</td>
+<td style="text-align: left;">Quiebres <strong>31/10</strong> ($25.380) y <strong>11/11</strong> bloqueados (<code>comparable_with_prev=False</code>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>Fuente:</em> Elaboración propia mediante el servidor MCP local <code>sur-en-precios-mcp</code> (<code>get_basket_trend</code> y <code>get_inflation_drivers</code>) sobre <code>evolution.sqlite</code> sincronizado al <code>26/11/2026</code>. *En Trelew el precio de los tres artículos disponibles el 26/10 y el 26/11 no varió (<code>0,00%</code>), y la caída transitoria por quiebre de stock fue correctamente aislada por el motor de comparabilidad.</p>
+<p><strong>Sugerencia operativa:</strong> el contraste entre <code>canasta_1.yaml</code> (diseñada con marcas propias de cadenas no presentes en toda la provincia, con <code>0</code> sucursales completas en las 11 ciudades) y las <strong>Canastas A y B de Trelew</strong> (Sección 5.2, con 10/10 artículos presentes y 4 a 6 sucursales completas en la ciudad) demuestra que incorporar los archivos YAML diseñados específicamente para Trelew en <code>data/baskets/</code> desde el inicio del proyecto habilitará series longitudinales limpias, continuas y libres de sesgos de cobertura en <code>evolution.sqlite</code>.</p>
+<h3 id="55-comparación-intrarregional-en-chubut-las-11-localidades-en-el-corte-vigente-2026112026">5.5. Comparación intrarregional en Chubut: las 11 localidades en el corte vigente (20–26/11/2026)</h3>
+<p>Para situar el costo de vida minorista de Trelew dentro de toda la provincia del Chubut, la <strong>Tabla 7</strong> reúne, para las <strong>11 localidades completas</strong>, dos mediciones ejecutadas sobre el mismo corte vigente (<code>20–26/11/2026</code>): (a) el índice censal provincial sobre todos los EANs presentes en ≥ 4 ciudades (<code>public.sqlite</code>, <em>n</em> entre <code>4.824</code> y <code>8.456</code> artículos por ciudad); y (b) la optimización mediante el servidor MCP (<code>optimize_basket</code>) de la <strong>canasta testigo de 6 productos de marcas líderes</strong> (Aceite Natura 900 ml, Fideos Matarazzo 500 g, Arroz Gallo 1 kg, Harina Cañuelas 1 kg, Puré Arcor 520 g y Yerba Playadito 1 kg).</p>
+<div tabindex="0" role="region" aria-label="Tabla de datos 7" class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Localidad (Chubut, AR-U)</th>
+<th style="text-align: center;">Sucursales SEPA</th>
+<th style="text-align: center;">Índice censal regional (Chubut=100)*</th>
+<th style="text-align: center;">Brecha censal vs. Trelew*</th>
+<th style="text-align: center;">Canasta 6 ítems (26/11): Mejor comercio único</th>
+<th style="text-align: center;">Óptimo multitienda (26/11)</th>
+<th style="text-align: center;">Ahorro multitienda (26/11)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Puerto Madryn</strong></td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;"><strong>98,94</strong></td>
+<td style="text-align: center;">-0,06%</td>
+<td style="text-align: center;">$17.240 <em>(Vea)</em></td>
+<td style="text-align: center;">$16.658</td>
+<td style="text-align: center;">$582 (3,38%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trelew</strong></td>
+<td style="text-align: center;"><strong>8</strong></td>
+<td style="text-align: center;"><strong>99,00</strong></td>
+<td style="text-align: center;"><strong>0,00% (base)</strong></td>
+<td style="text-align: center;"><strong>$16.723</strong> <em>(Hiper Carrefour)</em></td>
+<td style="text-align: center;"><strong>$16.658</strong></td>
+<td style="text-align: center;">$65 (0,39%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Gaiman</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">99,07</td>
+<td style="text-align: center;">+0,18%</td>
+<td style="text-align: center;">$17.688 <em>(La Anónima)</em></td>
+<td style="text-align: center;">$17.688</td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Playa Unión</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">99,09</td>
+<td style="text-align: center;">+0,22%</td>
+<td style="text-align: center;">$17.688 <em>(La Anónima)</em></td>
+<td style="text-align: center;">$17.688</td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rawson</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">99,16</td>
+<td style="text-align: center;">+0,24%</td>
+<td style="text-align: center;"><em>Incompleta (5/6: $15.250, La Anónima)</em></td>
+<td style="text-align: center;">$15.250 <em>(5/6)</em></td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Comodoro Rivadavia</strong></td>
+<td style="text-align: center;">19</td>
+<td style="text-align: center;">99,71</td>
+<td style="text-align: center;">+0,72%</td>
+<td style="text-align: center;">$16.723 <em>(Hiper Carrefour)</em></td>
+<td style="text-align: center;">$16.669</td>
+<td style="text-align: center;">$54 (0,32%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Rada Tilly</strong></td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">99,84</td>
+<td style="text-align: center;">+0,86%</td>
+<td style="text-align: center;">$17.488 <em>(La Anónima)</em></td>
+<td style="text-align: center;">$17.325</td>
+<td style="text-align: center;">$163 (0,93%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Sarmiento</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">101,15</td>
+<td style="text-align: center;">+2,25%</td>
+<td style="text-align: center;">$17.538 <em>(La Anónima)</em></td>
+<td style="text-align: center;">$17.538</td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Trevelin</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">101,70</td>
+<td style="text-align: center;">+2,83%</td>
+<td style="text-align: center;"><strong>$20.488</strong> <em>(La Anónima)</em></td>
+<td style="text-align: center;"><strong>$20.488</strong></td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Esquel</strong></td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">101,79</td>
+<td style="text-align: center;"><strong>+2,92%</strong></td>
+<td style="text-align: center;"><strong>$20.488</strong> <em>(La Anónima ×3)</em></td>
+<td style="text-align: center;"><strong>$20.488</strong></td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Lago Puelo</strong></td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">101,79</td>
+<td style="text-align: center;">+2,95%</td>
+<td style="text-align: center;"><strong>$20.488</strong> <em>(La Anónima)</em></td>
+<td style="text-align: center;"><strong>$20.488</strong></td>
+<td style="text-align: center;">$0 (0,00%)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><em>*Nota:</em> Índice censal calculado sobre <code>public.sqlite</code> vigente (<code>20–26/11/2026</code>) como razón geométrica frente a la media provincial de EANs presentes en ≥ 4 ciudades (<em>n</em> entre <code>4.824</code> y <code>8.456</code> EANs por ciudad). La canasta de 6 ítems corresponde a llamadas directas a <code>optimize_basket</code> del servidor MCP local sobre el corte del <code>26/11/2026</code> (Rawson registró 5/6 ítems por ausencia de Fideos Matarazzo 500 g ese día).</p>
+
+<figure class="chart-figure">
+  <svg viewBox="0 0 820 318" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="chubut-chart-title chubut-chart-desc" style="width:100%;height:auto;display:block;">
+    <title id="chubut-chart-title">Brecha censal de precios minoristas en Chubut respecto de Trelew (20-26/11/2026)</title>
+    <desc id="chubut-chart-desc">Gráfico de barras horizontales mostrando la brecha porcentual de precios de 11 localidades de Chubut frente a Trelew sobre EANs comunes en el corte del 20 al 26 de noviembre de 2026.</desc>
+
+    <rect x="0" y="0" width="820" height="318" fill="#ffffff"/>
+    <text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">Brecha censal de precios minoristas en Chubut frente a Trelew (%, 20–26/11/2026)</text>
+    <text x="16" y="38" font-size="10.2" fill="#475569">Promedio geométrico sobre 4.824–8.456 EANs comunes por localidad (AR-U) · Base Trelew = 0,00%</text>
+
+    <!-- Zero axis at x=210; scale: 1% = 155px -->
+    <g stroke="#e2e8f0" stroke-width="1">
+      <line x1="365" y1="52" x2="365" y2="286"/>
+      <line x1="520" y1="52" x2="520" y2="286"/>
+      <line x1="675" y1="52" x2="675" y2="286"/>
+    </g>
+    <line x1="210" y1="50" x2="210" y2="288" stroke="#334155" stroke-width="1.4"/>
+    <g font-size="9.5" fill="#64748b" text-anchor="middle">
+      <text x="210" y="304">0,0% (Trelew)</text>
+      <text x="365" y="304">+1,0%</text>
+      <text x="520" y="304">+2,0%</text>
+      <text x="675" y="304">+3,0%</text>
+    </g>
+
+    <g font-size="9.8" fill="#1e293b">
+      <text x="192" y="69" text-anchor="end">Puerto Madryn (8 suc.)</text>
+      <rect x="201" y="58" width="9" height="13" rx="2" fill="#0d9488"/>
+      <text x="216" y="69" font-weight="600" fill="#0f766e">-0,06%</text>
+
+      <text x="192" y="90" text-anchor="end" font-weight="700" fill="#0f3d6e">Trelew (8 suc. · Base)</text>
+      <circle cx="210" cy="85" r="4" fill="#0f3d6e"/>
+      <text x="220" y="90" font-weight="700" fill="#0f3d6e">0,00%</text>
+
+      <text x="192" y="111" text-anchor="end">Gaiman (1 suc.)</text>
+      <rect x="210" y="100" width="28" height="13" rx="2" fill="#38bdf8"/>
+      <text x="244" y="111" fill="#0369a1">+0,18%</text>
+
+      <text x="192" y="132" text-anchor="end">Playa Unión (1 suc.)</text>
+      <rect x="210" y="121" width="34" height="13" rx="2" fill="#38bdf8"/>
+      <text x="250" y="132" fill="#0369a1">+0,22%</text>
+
+      <text x="192" y="153" text-anchor="end">Rawson (1 suc.)</text>
+      <rect x="210" y="142" width="37" height="13" rx="2" fill="#38bdf8"/>
+      <text x="253" y="153" fill="#0369a1">+0,24%</text>
+
+      <text x="192" y="174" text-anchor="end">Comodoro Rivadavia (19 suc.)</text>
+      <rect x="210" y="163" width="112" height="13" rx="2" fill="#3b82f6"/>
+      <text x="328" y="174" font-weight="600" fill="#1d4ed8">+0,72%</text>
+
+      <text x="192" y="195" text-anchor="end">Rada Tilly (2 suc.)</text>
+      <rect x="210" y="184" width="133" height="13" rx="2" fill="#3b82f6"/>
+      <text x="349" y="195" font-weight="600" fill="#1d4ed8">+0,86%</text>
+
+      <text x="192" y="216" text-anchor="end">Sarmiento (1 suc.)</text>
+      <rect x="210" y="205" width="349" height="13" rx="2" fill="#f59e0b"/>
+      <text x="565" y="216" font-weight="600" fill="#92400e">+2,25%</text>
+
+      <text x="192" y="237" text-anchor="end">Trevelin (1 suc.)</text>
+      <rect x="210" y="226" width="439" height="13" rx="2" fill="#ea580c"/>
+      <text x="655" y="237" font-weight="700" fill="#9a3412">+2,83%</text>
+
+      <text x="192" y="258" text-anchor="end">Esquel (3 suc.)</text>
+      <rect x="210" y="247" width="453" height="13" rx="2" fill="#dc2626"/>
+      <text x="669" y="258" font-weight="700" fill="#991b1b">+2,92%</text>
+
+      <text x="192" y="279" text-anchor="end">Lago Puelo (1 suc.)</text>
+      <rect x="210" y="268" width="457" height="13" rx="2" fill="#dc2626"/>
+      <text x="673" y="279" font-weight="700" fill="#991b1b">+2,95%</text>
+    </g>
+  </svg>
+  <figcaption><strong>Figura 4.</strong> Gradiente logístico y competitivo entre las 11 localidades de Chubut relevadas en <code>public.sqlite</code> (20–26/11/2026): corredor costero-VIRCH (azul claro/verde), corredor sur petrolero (azul) y zona interior-cordillerana (naranja/rojo).</figcaption>
+</figure>
+
+<p>La radiografía completa de las 11 localidades revela <strong>dos regularidades económicas sumamente nítidas</strong>:</p>
+<ul>
+<li><strong>Gradiente geográfico-competitivo y zonificación tarifaria de cadena:</strong> mientras el corredor costero-VIRCH (<strong>Puerto Madryn y Trelew</strong>) encabeza los menores niveles de precios de Chubut, las localidades del interior y la cordillera (<strong>Sarmiento, Trevelin, Esquel y Lago Puelo</strong>) soportan un sobreprecio estructural promedio de <strong>+2,25% a +2,95%</strong> en todo el catálogo comparable. Más aún, la canasta de 6 líderes desnuda una <strong>zonificación tarifaria exacta</strong> dentro del operador regional predominante (La Anónima): <strong>$17.688</strong> en todo el VIRCH (Trelew, Gaiman y Playa Unión), <strong>$17.488</strong> en el corredor sur (Comodoro Rivadavia y Rada Tilly), <strong>$17.538</strong> en Sarmiento y <strong>$20.488</strong> exactos en toda la zona cordillerana (Esquel, Trevelin y Lago Puelo — <strong>+22,5%</strong> por encima del mejor comercio de Trelew, explicada principalmente por Yerba Playadito 1 kg a $7.700 frente a $5.057 de referencia en Trelew).</li>
+<li><strong>Competencia multicanal vs. monopolio formal en localidades vecinas:</strong> en Trelew, Puerto Madryn y Comodoro Rivadavia la presencia simultánea de múltiples cadenas habilita márgenes de ahorro por comparación y presión competitiva sobre precios de lista; en cambio, en localidades de un solo operador SEPA (Gaiman, Playa Unión, Rawson, Sarmiento, Trevelin y Lago Puelo) el ahorro multitienda formal es <strong>$0</strong>, lo que explica tanto la mayor vulnerabilidad ante faltantes puntuales (como en Rawson, 5/6) como la atracción de compras del VIRCH hacia los hipermercados de Trelew.</li>
+</ul>
+<hr />
+<h2 id="6-propuesta-de-diseño-integrado-con-el-trabajo-de-campo-del-proyecto">6. Propuesta de diseño integrado con el trabajo de campo del proyecto</h2>
+<p>Con las herramientas actuales de <em>Sur en Precios</em>, es posible articular un protocolo mixto de cuatro fases:</p>
+<ol type="1">
+<li><strong>Fase 1 — Tipificación empírica de canastas por posición social:</strong> a partir de la encuesta de hogares, diarios de compras o grupos focales aplicados en Trelew, traducir los patrones de abastecimiento observados en distintos estratos socio-ocupacionales o deciles de ingreso en <strong>3 a 5 canastas YAML versionadas</strong> (p. ej., <em>Canasta Estrato Popular — Formatos Económicos/Chicos</em>, <em>Canasta Estrato Medio — Mixta</em>, <em>Canasta Estrato Medio-Alto — Primeras Marcas</em>), utilizando ponderadores fraccionarios (<code>numerator</code>/<code>denominator</code>) para reflejar frecuencias de reposición reales y verificando su cobertura multicanal en Trelew antes de congelar el <code>composition_hash</code>.</li>
+<li><strong>Fase 2 — Medición de brechas entre costo teórico, proximidad y gasto efectivo:</strong> para cada hogar o tipología de hogar, contrastar el gasto reportado en campo con tres cotas objetivas calculadas mediante <code>optimize_basket</code> (portal web o MCP) en la misma semana del relevamiento: (a) el <strong>óptimo multitienda</strong> (<code>multi_store_optimal_total</code>), (b) el costo en el <strong>supermercado más cercano al barrio de residencia</strong> (cruzando <code>points_of_sale</code>), y (c) el <strong>valor de referencia ciudad</strong> (media geométrica). Esta triangulación permite cuantificar cuánto ahorran efectivamente las estrategias activas de búsqueda y qué penalización implícita soportan los hogares con restricciones de movilidad o liquidez.</li>
+<li><strong>Fase 3 — Análisis espacial de accesibilidad comercial en Trelew:</strong> exportar la tabla <code>points_of_sale</code> de <code>public.sqlite</code> (con las coordenadas verificadas de las 8 sucursales) hacia QGIS o Python/GeoPandas para superponerla con radios censales del Censo Nacional 2022, red de transporte público urbano y barrios muestreados por el proyecto, evaluando si el ahorro potencial multitienda ($5.110 en Canasta B) compensa el costo monetario y de tiempo de traslado desde sectores periféricos hacia los hipermercados arteriales.</li>
+<li><strong>Fase 4 — Observatorio longitudinal del proyecto (<code>evolution.sqlite</code>):</strong> incorporar los archivos YAML definitivos del proyecto en <code>data/baskets/</code> del servidor de ingesta de la UNPSJB para acumular series diarias ininterrumpidas durante toda la vigencia de la investigación, habilitando informes trimestrales automáticos (<code>run_basket_evolution --html</code> / <code>--export csv</code> y consultas asistidas por <code>sur-en-precios-mcp</code>) sobre inflación específica por estrato, rotación de liderazgos comerciales y principales impulsores del gasto familiar en Trelew.</li>
+</ol>
+<hr />
+<h2 id="7-alcances-limitaciones-metodológicas-y-resguardos-de-validez">7. Alcances, limitaciones metodológicas y resguardos de validez</h2>
+<p>El uso científico riguroso de <em>Sur en Precios</em> exige explicitar con transparencia las fronteras actuales de la fuente SEPA y de la implementación vigente, evitando sobredimensionar inferencias:</p>
+<ol type="1">
+<li><strong>Sesgo de cobertura hacia el canal supermercadista formal:</strong> el régimen SEPA (Resolución 12/2016) comprende únicamente a grandes cadenas y supermercados obligados a reportar. Quedan excluidos <strong>almacenes de barrio, autoservicios independientes, verdulerías, carnicerías, panaderías artesanales, ferias barriales y canales mayoristas no informantes</strong>, que ocupan un lugar central en las estrategias de consumo de sectores populares y medios-bajos de Trelew (fiado, fraccionamiento al peso, compras diarias). Por ello, <em>Sur en Precios</em> debe emplearse como <strong>marco de referencia del canal formal</strong>, complementado en campo con relevamientos puntuales de comercios de proximidad.</li>
+<li><strong>Precios de lista frente a precios netos promocionales y medios de pago:</strong> actualmente, el proceso ETL de <em>Sur en Precios</em> (<code>ProcessAndPublishRegionUseCase</code>) ingesta el campo <code>productos_precio_lista</code> (redondeado a peso entero) y no incorpora las columnas promocionales opcionales de SEPA (<code>promo1</code>, <code>promo2</code>) ni descuentos bancarios, billeteras virtuales (MODO, Mercado Pago, reintegros bancarios por día de la semana) o programas de fidelización. Dado que aprovechar promociones bancarias requiere bancarización formal y liquidez, una variable fuertemente estratificada por posición social, el precio de lista constituye una <strong>cota superior conservadora</strong> y la encuesta de hogares debe indagar específicamente el acceso a descuentos financieros.</li>
+<li><strong>Mayor representatividad en bienes envasados con código EAN:</strong> el sistema ofrece cobertura exhaustiva en almacén (<code>30.416</code> EANs en Trelew), bebidas (<code>3.054</code>), lácteos envasados (<code>1.933</code>), perfumería (<code>1.737</code>) y limpieza (<code>1.028</code>), pero presenta menor estandarización en frescos a granel (carnes, frutas y verduras sin EAN uniforme) y no abarca servicios urbanos ni tarifas públicas (energía eléctrica, gas natural en clima patagónico, alquileres, transporte), cuyo peso en el presupuesto familiar debe integrarse mediante fuentes complementarias (INDEC, entes reguladores y encuesta propia).</li>
+<li><strong>Persistencia temporal diferenciada:</strong> dado que <code>public.sqlite</code> conserva exclusivamente una ventana móvil de 7 días para optimizar el desempeño web, <strong>ningún análisis longitudinal debe depender únicamente del catálogo público</strong>. Toda canasta destinada a seguimiento intertemporal requiere su registro temprano en <code>evolution.sqlite</code> o el archivado sistemático de los reportes JSON descargados de <code>/optimize?format=json</code>.</li>
+<li><strong>Control de calidad de metadatos de origen:</strong> ocasionalmente los archivos fuente de SEPA presentan anomalías de carga (en el corte censal vigente del 20–26/11/2026 se detectaron 3 EANs en Trelew con dispersiones &gt; 500% por probables errores de carga de bulto/unidad) o unidades heterogéneas (<code>uni</code>, <code>ea</code>, <code>m</code>, <code>pck</code>). Se recomienda aplicar filtros explícitos de depuración, como el umbral empleado en la Sección 5.1 y validar los EANs de cada canasta antes de iniciar la serie histórica.</li>
+</ol>
+<hr />
+<h2 id="8-referencias-bibliográficas">8. Referencias bibliográficas</h2>
+<div class="apa-references">
+
+<p>Agrawal, J., Grimm, P. E., &amp; Srinivasan, N. (1993). Quantity surcharges on groceries. <em>The Journal of Consumer Affairs</em>, <em>27</em>(2), 335–356. <a href="https://doi.org/10.1111/j.1745-6606.1993.tb00752.x">https://doi.org/10.1111/j.1745-6606.1993.tb00752.x</a></p>
+<p>Aguiar, M., &amp; Hurst, E. (2007). Life-cycle prices and production. <em>American Economic Review</em>, <em>97</em>(5), 1533–1559. <a href="https://doi.org/10.1257/aer.97.5.1533">https://doi.org/10.1257/aer.97.5.1533</a></p>
+<p>Allcott, H., Diamond, R., Dubé, J.-P., Handbury, J., Rahkovsky, I., &amp; Schnell, M. (2019). Food deserts and the causes of nutritional inequality. <em>The Quarterly Journal of Economics</em>, <em>134</em>(4), 1793–1844. <a href="https://doi.org/10.1093/qje/qjz015">https://doi.org/10.1093/qje/qjz015</a></p>
+<p>Argente, D., &amp; Lee, M. (2021). Cost of living inequality during the Great Recession. <em>Journal of the European Economic Association</em>, <em>19</em>(2), 913–952. <a href="https://doi.org/10.1093/jeea/jvaa018">https://doi.org/10.1093/jeea/jvaa018</a></p>
+<p>Cavallo, A. (2017). Are online and offline prices similar? Evidence from large multi-channel retailers. <em>American Economic Review</em>, <em>107</em>(1), 283–303. <a href="https://doi.org/10.1257/aer.20160542">https://doi.org/10.1257/aer.20160542</a></p>
+<p>Cavallo, A., &amp; Rigobon, R. (2016). The Billion Prices Project: Using online prices for measurement and research. <em>Journal of Economic Perspectives</em>, <em>30</em>(2), 151–178. <a href="https://doi.org/10.1257/jep.30.2.151">https://doi.org/10.1257/jep.30.2.151</a></p>
+<p>DellaVigna, S., &amp; Gentzkow, M. (2019). Uniform pricing in U.S. retail chains. <em>The Quarterly Journal of Economics</em>, <em>134</em>(4), 2011–2084. <a href="https://doi.org/10.1093/qje/qjz019">https://doi.org/10.1093/qje/qjz019</a></p>
+<p>Engel, E. (1857). Die Productions- und Consumtionsverhältnisse des Königreichs Sachsen. <em>Zeitschrift des Statistischen Bureaus des Königlich Sächsischen Ministeriums des Innern</em>, (8–9), 1–54.</p>
+<p>Griffith, R., Leibtag, E., Leicester, A., &amp; Nevo, A. (2009). Consumer shopping behavior: How much do consumers save? <em>Journal of Economic Perspectives</em>, <em>23</em>(2), 99–120. <a href="https://doi.org/10.1257/jep.23.2.99">https://doi.org/10.1257/jep.23.2.99</a></p>
+<p>Houthakker, H. S. (1957). An international comparison of household expenditure patterns, commemorating the centenary of Engel's Law. <em>Econometrica</em>, <em>25</em>(4), 532–551. <a href="https://doi.org/10.2307/1905382">https://doi.org/10.2307/1905382</a></p>
+<p>Instituto Nacional de Estadística y Censos. (2016). <em>La medición de la pobreza y la indigencia en la Argentina</em> (Metodología INDEC N° 22). INDEC. <a href="https://www.indec.gob.ar/ftp/cuadros/sociedad/EPH_metodologia_22_pobreza.pdf">https://www.indec.gob.ar/ftp/cuadros/sociedad/EPH_metodologia_22_pobreza.pdf</a></p>
+<p>Instituto Nacional de Estadística y Censos. (2019a). <em>Encuesta Nacional de Gastos de los Hogares 2017-2018: Informe de gastos</em> (ISBN 978-950-896-563-9). INDEC.</p>
+<p>Instituto Nacional de Estadística y Censos. (2019b). <em>Metodología del Índice de precios al consumidor (IPC). Base diciembre 2016=100</em> (Metodología INDEC N° 32; ISBN 978-950-896-558-5). INDEC.</p>
+<p>International Monetary Fund, International Labour Organization, Organisation for Economic Co-operation and Development, Statistical Office of the European Union, United Nations Economic Commission for Europe, &amp; World Bank. (2020). <em>Consumer price index manual: Concepts and methods</em>. International Monetary Fund. <a href="https://doi.org/10.5089/9781484354841.069">https://doi.org/10.5089/9781484354841.069</a></p>
+<p>Jaravel, X. (2019). The unequal gains from product innovations: Evidence from the U.S. retail sector. <em>The Quarterly Journal of Economics</em>, <em>134</em>(2), 715–783. <a href="https://doi.org/10.1093/qje/qjy031">https://doi.org/10.1093/qje/qjy031</a></p>
+<p>Kaplan, G., &amp; Menzio, G. (2015). The morphology of price dispersion. <em>International Economic Review</em>, <em>56</em>(4), 1165–1206. <a href="https://doi.org/10.1111/iere.12134">https://doi.org/10.1111/iere.12134</a></p>
+<p>Kaplan, G., &amp; Schulhofer-Wohl, S. (2017). Inflation at the household level. <em>Journal of Monetary Economics</em>, <em>91</em>, 19–38. <a href="https://doi.org/10.1016/j.jmoneco.2017.08.002">https://doi.org/10.1016/j.jmoneco.2017.08.002</a></p>
+<p>Kunreuther, H. (1973). Why the poor may pay more for food: Theoretical and empirical evidence. <em>The Journal of Business</em>, <em>46</em>(3), 368–383. <a href="https://doi.org/10.1086/295546">https://doi.org/10.1086/295546</a></p>
+<p>Mendoza, R. U. (2011). Why do the poor pay more? Exploring the poverty penalty concept. <em>Journal of International Development</em>, <em>23</em>(1), 1–28. <a href="https://doi.org/10.1002/jid.1504">https://doi.org/10.1002/jid.1504</a></p>
+<p>Orhun, A. Y., &amp; Palazzolo, M. (2019). Frugality is hard to afford. <em>Journal of Marketing Research</em>, <em>56</em>(1), 1–17. <a href="https://doi.org/10.1177/0022243718821660">https://doi.org/10.1177/0022243718821660</a></p>
+<p>Secretaría de Comercio. (2016, 15 de febrero). <em>Resolución 12/2016: Créase el Sistema Electrónico de Publicidad de Precios Argentinos (SEPA)</em>. Boletín Oficial de la República Argentina, N° 33.316.</p>
+<p>Secretaría de Industria y Comercio. (2025, enero). <em>Resolución 4/2025: Exhibición de precios y precio por unidad de medida (deroga Resolución 7/2002)</em>. Boletín Oficial de la República Argentina.</p>
+<p>Sorensen, A. T. (2000). Equilibrium price dispersion in retail markets for prescription drugs. <em>Journal of Political Economy</em>, <em>108</em>(4), 833–862. <a href="https://doi.org/10.1086/316103">https://doi.org/10.1086/316103</a></p>
+<p>Stigler, G. J. (1961). The economics of information. <em>Journal of Political Economy</em>, <em>69</em>(3), 213–225. <a href="https://doi.org/10.1086/258464">https://doi.org/10.1086/258464</a></p>
+<p>Widrick, S. M. (1979). Measurement of incidents of quantity surcharge among selected grocery products. <em>The Journal of Consumer Affairs</em>, <em>13</em>(1), 99–107. <a href="https://doi.org/10.1111/j.1745-6606.1979.tb00131.x">https://doi.org/10.1111/j.1745-6606.1979.tb00131.x</a></p>
+</div>
+
+    <footer class="doc-footer">
+      <span>Propuesta técnico-metodológica · Sur en Precios (FCE-UNPSJB)</span>
+      <span>Fuente primaria: SEPA Precios Claros · surenprecios.unp.edu.ar · sur-en-precios-mcp</span>
+    </footer>
+  </main>
+</body>
+</html>

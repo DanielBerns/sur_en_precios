@@ -1,0 +1,309 @@
+# Sur en Precios — Curated Homogeneous Product Slots for Chubut (AR-U)
+# Validated empirically against the 53-day (2026-10-01..2026-11-27) DuckDB history
+# across all 11 Chubut localities (11 storable + 3 perishable slots; exact physical parity).
+version: "1.0"
+slots:
+  - slot_id: leche_uht_entera
+    label_es: "Leche entera larga vida (UHT)"
+    target_quantity: 4.0
+    base_unit: L
+    min_pkg_base: 0.5
+    max_pkg_base: 1.5
+    min_unit_price_ars: 1000
+    max_unit_price_ars: 7500
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\bleche\\b"
+      - "(?:larga\\s+vida|\\buat\\b|\\buht\\b|tetra)"
+      - "\\bentera\\b"
+    exclude_patterns:
+      - "deslact|sin\\s+lact|chocolat|polvo|almendr|soja|avena|coco|bebida|formula|infantil|condensad|crema"
+    leader_ean: "7790742363008"
+    leader_label: "Leche Entera Larga Vida Clásica 3% La Serenísima 1 L"
+    leader_qty: 4
+    economy_ean: "7798338290028"
+    economy_label: "Leche Entera Larga Vida Tres Niñas 1 L"
+    economy_qty: 4
+
+  - slot_id: aceite_girasol
+    label_es: "Aceite de girasol"
+    target_quantity: 1.8
+    base_unit: L
+    min_pkg_base: 0.5
+    max_pkg_base: 3.0
+    min_unit_price_ars: 2000
+    max_unit_price_ars: 12000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\baceite\\b"
+      - "\\bgirasol\\b"
+    exclude_patterns:
+      - "oliva|vinagre|aceto|canola|maiz|soja|blend|mezcla|aerosol|rocio|spray|alto\\s+oleico"
+    leader_ean: "7790272001005"
+    leader_label: "Aceite de Girasol Natura 900 ml"
+    leader_qty: 2
+    economy_ean: "7798316700808"
+    economy_label: "Aceite de Girasol Legítimo 900 ml"
+    economy_qty: 2
+
+  - slot_id: fideos_secos_trigo
+    label_es: "Fideos secos de trigo"
+    target_quantity: 2.0
+    base_unit: kg
+    min_pkg_base: 0.4
+    max_pkg_base: 1.0
+    min_unit_price_ars: 1200
+    max_unit_price_ars: 14000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\bfideo"
+    exclude_patterns:
+      - "sin\\s+tacc|sin\\s+gluten|arroz|legumbr|lentej|garbanz|arvej|integral|huevo|rellen|fresc|instant|ramen|sopa|guiso\\s+listo"
+    leader_ean: "7790070336316"
+    leader_label: "Fideos Tallarines N°5 Matarazzo 500 g"
+    leader_qty: 4
+    economy_ean: "7790070320285"
+    economy_label: "Fideos Spaghetti Fortificados Favorita 500 g"
+    economy_qty: 4
+
+  - slot_id: arroz_largo_fino
+    label_es: "Arroz blanco largo fino"
+    target_quantity: 2.0
+    base_unit: kg
+    min_pkg_base: 0.5
+    max_pkg_base: 2.0
+    min_unit_price_ars: 900
+    max_unit_price_ars: 8000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\barroz\\b"
+      - "largo\\s+fino"
+    exclude_patterns:
+      - "parboil|integral|yamani|carnaroli|arboreo|sushi|doble\\s+carolina|saboriz|risotto|gallet|tostad|snack|leche|bebida"
+    leader_ean: "7790070431448"
+    leader_label: "Arroz Largo Fino Gallo 1 kg"
+    leader_qty: 2
+    economy_ean: "7791120031557"
+    economy_label: "Arroz Largo Fino 00000 Molinos Ala 1 kg"
+    economy_qty: 2
+
+  - slot_id: harina_trigo_000
+    label_es: "Harina de trigo 000"
+    target_quantity: 2.0
+    base_unit: kg
+    min_pkg_base: 0.8
+    max_pkg_base: 2.0
+    min_unit_price_ars: 500
+    max_unit_price_ars: 4500
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\bharina\\b"
+      - "\\b000\\b"
+    exclude_patterns:
+      - "\\b0000\\b|leudante|integral|maiz|polenta|garbanz|almendr|avena|arroz|sin\\s+tacc|premezcla|pizza|bizcoch"
+    leader_ean: "7792180139320"
+    leader_label: "Harina de Trigo 000 Fortificada Cañuelas 1 kg"
+    leader_qty: 2
+    economy_ean: "7790199000013"
+    economy_label: "Harina de Trigo 000 Morixe 1 kg"
+    economy_qty: 2
+
+  - slot_id: pure_tomate
+    label_es: "Puré de tomate"
+    target_quantity: 1.56
+    base_unit: kg
+    min_pkg_base: 0.45
+    max_pkg_base: 1.2
+    min_unit_price_ars: 1000
+    max_unit_price_ars: 9000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\bpure\\b"
+      - "\\btomate"
+    exclude_patterns:
+      - "papa|zapallo|calabaz|arvej|passata|extracto|salsa\\s+lista|pomarola|fileto|bolognes|tuco|ketchup"
+    leader_ean: "7793360000157"
+    leader_label: "Puré de Tomate Tetrabrik Salsati La Campagnola 520 g"
+    leader_qty: 3
+    economy_ean: "7790580146115"
+    economy_label: "Puré de Tomate Arcor 520 g"
+    economy_qty: 3
+
+  - slot_id: yerba_mate_con_palo
+    label_es: "Yerba mate tradicional con palo"
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.5
+    max_pkg_base: 2.0
+    min_unit_price_ars: 2000
+    max_unit_price_ars: 15000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\byerba\\b"
+    exclude_patterns:
+      - "compuest|hierb|serran|sabor|naranj|limon|pomelo|menta|peperin|despalad|sin\\s+palo|organ|barbacua|mate\\s+cocido|saquito"
+    leader_ean: "7793704000928"
+    leader_label: "Yerba Mate Suave Playadito 1 kg"
+    leader_qty: 1
+    economy_ean: "7790070509055"
+    economy_label: "Yerba Mate Tradicional Cruz de Malta 1 kg"
+    economy_qty: 1
+
+  - slot_id: mayonesa
+    label_es: "Mayonesa clásica / regular"
+    target_quantity: 0.475
+    base_unit: kg
+    min_pkg_base: 0.2
+    max_pkg_base: 1.0
+    min_unit_price_ars: 2500
+    max_unit_price_ars: 18000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\bmayonesa\\b"
+    exclude_patterns:
+      - "oliva|palta|ajo|ahumad|vegan|veggie|not\\s+mayo|mostaza|ketchup|salsa\\s+golf|de\\s+ave|ensalada"
+    leader_ean: "7794000006072"
+    leader_label: "Mayonesa Regular Doypack Hellmann's 475 g"
+    leader_qty: 1
+    economy_ean: "7791866000572"
+    economy_label: "Mayonesa Liviana Doypack Cada Día 475 g"
+    economy_qty: 1
+
+  - slot_id: lavandina_comun
+    label_es: "Lavandina líquida común"
+    target_quantity: 2.0
+    base_unit: L
+    min_pkg_base: 0.9
+    max_pkg_base: 4.0
+    min_unit_price_ars: 600
+    max_unit_price_ars: 6000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "\\blavandina\\b"
+    exclude_patterns:
+      - "\\bgel\\b|ropa\\s+color|blanqueador|en\\s+polvo|pastilla|limpiador\\s+cremoso|antigrasa"
+    leader_ean: "7793253003715"
+    leader_label: "Lavandina Común Ayudín 1 L"
+    leader_qty: 2
+    economy_ean: "7791905023203"
+    economy_label: "Lavandina Común Odex 1 L"
+    economy_qty: 2
+
+  - slot_id: detergente_vajilla
+    label_es: "Detergente líquido lavavajilla"
+    target_quantity: 0.5
+    base_unit: L
+    min_pkg_base: 0.3
+    max_pkg_base: 1.0
+    min_unit_price_ars: 2000
+    max_unit_price_ars: 22000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "(?:detergente|lavavajilla)"
+    exclude_patterns:
+      - "ropa|matic|camellito|suaviz|maquina|pastilla|capsula|abrillant|sal\\s+para|dispensador|esponja"
+    leader_ean: "7791290794115"
+    leader_label: "Detergente Líquido Bioactive Lima Cif 500 ml"
+    leader_qty: 1
+    economy_ean: "7791290794283"
+    economy_label: "Detergente Líquido Ultra Limón Ala 500 ml"
+    economy_qty: 1
+
+  - slot_id: crema_dental
+    label_es: "Crema dental fluorada estándar"
+    target_quantity: 0.18
+    base_unit: kg
+    min_pkg_base: 0.07
+    max_pkg_base: 0.2
+    min_unit_price_ars: 12000
+    max_unit_price_ars: 160000
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "(?:crema\\s+dental|pasta\\s+dental)"
+    exclude_patterns:
+      - "kid|infantil|bebe|niñ|trolls|junior|sensodyne|parodontax|carbon|blanquead.*pro|cepillo|enjuague"
+    leader_ean: "7509546686523"
+    leader_label: "Crema Dental Triple Acción Colgate 90 g"
+    leader_qty: 2
+    economy_ean: "7509546687292"
+    economy_label: "Crema Dental Doble Protección Odol 90 g"
+    economy_qty: 2
+
+  - slot_id: manteca
+    label_es: "Manteca (perecedero refrigerado)"
+    target_quantity: 0.4
+    base_unit: kg
+    min_pkg_base: 0.1
+    max_pkg_base: 0.5
+    min_unit_price_ars: 10000
+    max_unit_price_ars: 55000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\bmanteca\\b"
+    exclude_patterns:
+      - "margarina|untable|cacao|mani|karite|ghee|clarificad|gallet|bizcoch|pan\\s+|budin|medialun"
+    leader_ean: "7793940054006"
+    leader_label: "Manteca La Serenísima 200 g"
+    leader_qty: 2
+    economy_ean: "7798085370080"
+    economy_label: "Manteca Primer Premio 200 g"
+    economy_qty: 2
+
+  - slot_id: yogur_bebible_sachet
+    label_es: "Yogur bebible en sachet (perecedero refrigerado)"
+    target_quantity: 1.8
+    base_unit: kg
+    min_pkg_base: 0.85
+    max_pkg_base: 1.1
+    min_unit_price_ars: 2000
+    max_unit_price_ars: 12000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\byogur\\b"
+      - "(?:sachet|bebible)"
+    exclude_patterns:
+      - "griego|cereal|colchon|pote|firme|batido|helado|gallet|bebida\\s+vegetal"
+    leader_ean: "7791337010369"
+    leader_label: "Yogur Bebible Entero Vainilla Sachet La Serenísima 900 g"
+    leader_qty: 2
+    leader_numerator: 1
+    leader_denominator: 1
+    economy_ean: "7790787960521"
+    economy_label: "Yogur Bebible Entero Vainilla Sachet Ilolay 1 kg (ponderado a 1,8 kg)"
+    economy_qty: 2
+    economy_numerator: 9
+    economy_denominator: 10
+
+  - slot_id: crema_leche
+    label_es: "Crema de leche (perecedero refrigerado)"
+    target_quantity: 0.4
+    base_unit: L
+    min_pkg_base: 0.18
+    max_pkg_base: 0.5
+    min_unit_price_ars: 8000
+    max_unit_price_ars: 45000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "crema\\s+de\\s+leche"
+    exclude_patterns:
+      - "chantilly|aerosol|vegetal|postre|helado|sopa|gallet|chocolate|corporal|facial"
+    leader_ean: "7790742011701"
+    leader_label: "Crema de Leche La Serenísima 200 ml"
+    leader_qty: 2
+    economy_ean: "7798060850095"
+    economy_label: "Crema de Leche Pasteurizada Tonadita 200 ml"
+    economy_qty: 2

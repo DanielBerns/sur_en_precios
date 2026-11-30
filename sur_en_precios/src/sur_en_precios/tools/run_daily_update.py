@@ -156,6 +156,49 @@ def run_daily_update_sync(
                     file=sys.stderr,
                 )
 
+        # Step 5 (optional): Append exact-date AR-U history to DuckDB/Parquet & refresh Layer A
+        hist_cfg = config.get_history_settings()
+        if hist_cfg.auto_extract_daily:
+            print("\n[5/5] Actualizando almacén histórico AR-U (DuckDB/Parquet)...")
+            try:
+                from sur_en_precios.tools.extract_chubut_history import (
+                    extract_history,
+                )
+
+                hist_res = extract_history(
+                    workdir=config.workdir,
+                    region=config.get_region(),
+                    source_mode="local",
+                    workers=1,
+                    finalize_dq=True,
+                )
+                print(
+                    f"Almacén histórico actualizado: {hist_res['extracted_count']} fecha(s) nueva(s)."
+                )
+                if hist_cfg.auto_update_data_package:
+                    from sur_en_precios.tools.run_periodic_report import (
+                        _default_slots_path,
+                        run_periodic_pipeline,
+                    )
+
+                    run_periodic_pipeline(
+                        workdir=config.workdir,
+                        slots_yaml=_default_slots_path(),
+                        output_root=config.periodic_reports_dir,
+                        period_label="daily-latest",
+                        data_only=True,
+                        generate_pdf=False,
+                    )
+            except Exception as hist_exc:
+                logger.warning(
+                    "Fallo no crítico en actualización del almacén histórico AR-U: %s",
+                    hist_exc,
+                )
+                print(
+                    f"[AVISO] No se pudo actualizar el almacén histórico AR-U: {hist_exc}",
+                    file=sys.stderr,
+                )
+
     except Exception as exc:
         status = "ERROR"
         error_msg = str(exc)

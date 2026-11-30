@@ -68,6 +68,13 @@ class EvolutionSettings(BaseModel):
     auto_generate_html_report: bool = True
 
 
+class HistorySettings(BaseModel):
+    history_dir: str = "data/history"
+    periodic_reports_dir: str = "reports/periodic"
+    auto_extract_daily: bool = False
+    auto_update_data_package: bool = False
+
+
 class AppConfig(BaseModel):
     app: AppSettings = Field(default_factory=AppSettings)
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
@@ -77,6 +84,7 @@ class AppConfig(BaseModel):
     log_analyzer: LogAnalyzerSettings = Field(default_factory=LogAnalyzerSettings)
     sync: SyncSettings = Field(default_factory=SyncSettings)
     evolution: EvolutionSettings = Field(default_factory=EvolutionSettings)
+    history: HistorySettings = Field(default_factory=HistorySettings)
 
 
 class Config:
@@ -159,6 +167,21 @@ class Config:
 
     def get_evolution_settings(self) -> EvolutionSettings:
         return self._settings.evolution
+
+    def get_history_settings(self) -> HistorySettings:
+        return self._settings.history
+
+    @property
+    def history_dir(self) -> Path:
+        path = self._workdir / self._settings.history.history_dir
+        path.mkdir(parents=True, exist_ok=True)
+        return path
+
+    @property
+    def periodic_reports_dir(self) -> Path:
+        path = self._workdir / self._settings.history.periodic_reports_dir
+        path.mkdir(parents=True, exist_ok=True)
+        return path
 
     @property
     def baskets_dir(self) -> Path:

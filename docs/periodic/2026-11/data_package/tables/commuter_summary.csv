@@ -1,0 +1,16 @@
+origin_city,hub_city,corridor_type,one_way_km,basket_tier,days_compared,mean_origin_cost_ars,mean_hub_single_ars,mean_hub_two_store_ars,mean_gross_saving_single_ars,mean_gross_saving_single_pct,bus_roundtrip_ars,fuel_roundtrip_ars,mean_breakeven_bus_ars,mean_breakeven_fuel_ars,mean_net_saving_biweekly_bus_ars,mean_net_saving_monthly_bus_ars,mean_net_saving_monthly_fuel_ars,mean_origin_matched_slots,mean_hub_matched_slots
+Rawson,Trelew,multi_chain_arbitrage,18.0,leader,53,102418.7,93951.04,91369.34,8467.66,8.23,3000,4200,45603.56,63844.98,5467.66,13935.32,12735.32,13.94,14.0
+Rawson,Trelew,multi_chain_arbitrage,18.0,economy,53,72170.35,69638.62,64666.93,2531.73,3.51,3000,4200,137086.08,191920.58,-468.27,2063.46,863.46,13.08,13.85
+Rawson,Trelew,multi_chain_arbitrage,18.0,agnostic,53,59621.01,58440.66,54982.04,1180.35,1.91,3000,4200,350689.0,490964.66,-1819.65,-639.31,-1839.31,14.0,14.0
+Playa Unión,Trelew,multi_chain_arbitrage,24.0,leader,53,102307.65,93951.04,91369.34,8356.62,8.12,3600,5600,54720.87,85121.4,4756.62,13113.23,11113.23,13.91,14.0
+Playa Unión,Trelew,multi_chain_arbitrage,24.0,economy,53,72685.89,69638.62,64666.93,3047.27,4.18,3600,5600,136423.75,212214.63,-552.73,2494.55,494.55,12.85,13.85
+Playa Unión,Trelew,multi_chain_arbitrage,24.0,agnostic,53,59703.53,58440.66,54982.04,1262.87,2.05,3600,5600,279339.5,434528.2,-2337.13,-1074.25,-3074.25,14.0,14.0
+Gaiman,Trelew,multi_chain_arbitrage,16.0,leader,53,102490.77,93951.04,91369.34,8539.74,8.29,2800,3700,48493.91,64081.3,5739.74,14279.47,13379.47,13.92,14.0
+Gaiman,Trelew,multi_chain_arbitrage,16.0,economy,53,73353.65,69638.62,64666.93,3715.03,5.04,2800,3700,98839.06,130608.79,915.03,4630.07,3730.07,12.6,13.85
+Gaiman,Trelew,multi_chain_arbitrage,16.0,agnostic,53,59525.44,58440.66,54982.04,1084.78,1.79,2800,3700,376260.23,497200.93,-1715.22,-630.44,-1530.44,14.0,14.0
+Rada Tilly,Comodoro Rivadavia,multi_chain_arbitrage,14.0,leader,53,101235.24,91693.19,89917.98,9542.05,9.4,2600,3300,34147.09,43340.4,6942.05,16484.1,15784.1,14.0,14.0
+Rada Tilly,Comodoro Rivadavia,multi_chain_arbitrage,14.0,economy,53,70084.03,69368.88,63280.82,715.15,1.04,2600,3300,178559.25,226632.85,-1884.85,-1169.7,-1869.7,13.96,14.0
+Rada Tilly,Comodoro Rivadavia,multi_chain_arbitrage,14.0,agnostic,53,60165.7,58629.16,54794.42,1536.54,2.53,2600,3300,120384.73,152795.8,-1063.46,473.08,-226.92,14.0,14.0
+Trevelin,Esquel,assortment_only,22.0,leader,53,110240.68,110638.79,,-398.11,-0.38,3200,5100,,,-3598.11,-3996.23,-5896.23,13.81,14.0
+Trevelin,Esquel,assortment_only,22.0,economy,53,78197.32,77621.87,,575.45,0.7,3200,5100,224020.73,357033.09,-2624.55,-2049.1,-3949.1,12.21,13.57
+Trevelin,Esquel,assortment_only,22.0,agnostic,53,62629.77,61807.8,,821.98,1.31,3200,5100,659305.17,1050767.63,-2378.02,-1556.05,-3456.05,14.0,14.0

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "checked_claims": 98,
+  "checked_tables": 16,
+  "power_status": "EXPLORATORY",
+  "power_guard_ok": true,
+  "errors": []
+}
