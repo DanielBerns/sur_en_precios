@@ -1,56 +1,56 @@
 # Sur en Precios — Canasta de Compras
-version: "1.0"
+version: '1.0'
 basket:
-  name: Canasta Básica de Alimentos (CBA)
-  uuid: 550e8400-e29b-41d4-a716-446655440001
+  name: Canasta Básica de Alimentos
+  uuid: cba-alimentos-ar-u
   is_public: true
-  created_at: '2026-10-27T00:00:00+00:00'
+  created_at: '2026-12-08T20:16:55.358069+00:00'
   items:
-  - ean: '7790040400010'
+  - ean: '7790742363008'
     quantity: 2
     selected: true
     numerator: 1
     denominator: 1
-    name: Leche Entera 1L
+    name: Leche Larga Vida Entera Clasica 3% La Serenísima 1 L
     brand: La Serenísima
-    category: Lácteos
-  - ean: '7790070411802'
+    category: Leches
+  - ean: '7790272001005'
     quantity: 1
     selected: true
     numerator: 1
     denominator: 1
-    name: Aceite de Girasol 900ml
-    brand: Cocinero
-    category: Almacén
-  - ean: '7790060000014'
-    quantity: 3
-    selected: true
-    numerator: 1
-    denominator: 1
-    name: Fideos Secos Guiseros 500g
-    brand: Matarazzo
-    category: Pastas Secas
-  - ean: '7790580120005'
+    name: Aceite de Girasol Natura 900 ml
+    brand: Natura
+    category: Aceites y Vinagres
+  - ean: '7790070336316'
     quantity: 2
     selected: true
     numerator: 1
     denominator: 1
-    name: Harina de Trigo 000 1kg
+    name: Fideos Tallarines N5 Matarazzo 500 g
+    brand: Matarazzo
+    category: Pastas Secas y Salsas
+  - ean: '7792180139320'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Harina 000 Fortificada con Calcio Cañuelas 1 kg
     brand: Cañuelas
-    category: Harinas y Premezclas
-  - ean: '7790070411819'
+    category: Azúcar, Harinas y Repostería
+  - ean: '7791120031557'
     quantity: 1
     selected: true
     numerator: 1
     denominator: 1
-    name: Arroz Blanco Largo Fino 1kg
-    brand: Gallo
+    name: Arroz Largo Fino 00000 Molinos Ala 1 kg
+    brand: Molinos Ala
     category: Arroz y Legumbres
-  - ean: '7791290000012'
+  - ean: '7798174970016'
     quantity: 1
     selected: true
     numerator: 1
     denominator: 1
-    name: Azúcar Blanco Común 1kg
-    brand: Ledesma
-    category: Azúcar y Edulcorantes
+    name: Azucar Comun Azucel 1 kg
+    brand: Azucel
+    category: Azúcar, Harinas y Repostería

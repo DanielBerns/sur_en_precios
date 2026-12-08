@@ -84,6 +84,11 @@ def load_basket_file(path: Path) -> EvolutionBasketSpec:
             numerator=it.numerator,
             denominator=it.denominator,
             name=it.name,
+            item_kind="slot" if it.item_kind == "slot" else "ean",
+            slot_id=it.slot_id,
+            target_quantity=it.target_quantity,
+            base_unit=it.base_unit,
+            selection_policy=it.selection_policy,
         )
         for it in parsed.items
         if it.selected

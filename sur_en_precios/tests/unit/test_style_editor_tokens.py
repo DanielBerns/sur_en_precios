@@ -104,7 +104,9 @@ def test_validate_palette_values_enforces_strict_hex_and_token_set() -> None:
     # Missing token
     missing_tok = dict(state.values)
     missing_tok.pop("--color-bg")
-    with pytest.raises(PaletteValidationError, match="Missing required base color tokens"):
+    with pytest.raises(
+        PaletteValidationError, match="Missing required base color tokens"
+    ):
         validate_palette_values(missing_tok, expected)
 
 

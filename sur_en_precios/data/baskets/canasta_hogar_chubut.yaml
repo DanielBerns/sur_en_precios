@@ -1,0 +1,156 @@
+# Sur en Precios — Canasta de Compras
+version: '1.1'
+basket:
+  name: Canasta Hogar Chubut (Almacén y Frescos)
+  uuid: canasta-hogar-chubut
+  is_public: true
+  created_at: '2026-12-08T20:16:54.865754+00:00'
+  items:
+  - ean: '7790272001005'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Aceite de Girasol Natura 900 ml
+    brand: Natura
+    category: Aceites y Vinagres
+  - ean: '7792180139320'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Harina 000 Fortificada con Calcio Cañuelas 1 kg
+    brand: Cañuelas
+    category: Azúcar, Harinas y Repostería
+  - ean: '7793940054006'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Manteca L La Serenísima 200 g
+    brand: La Serenísima
+    category: Mantecas y Cremas
+  - ean: '7790742363008'
+    quantity: 2
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Leche Larga Vida Entera Clasica 3% La Serenísima 1 L
+    brand: La Serenísima
+    category: Leches
+  - ean: '7791120031557'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Arroz Largo Fino 00000 Molinos Ala 1 kg
+    brand: Molinos Ala
+    category: Arroz y Legumbres
+  - ean: '7790070336316'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Fideos Tallarines N5 Matarazzo 500 g
+    brand: Matarazzo
+    category: Pastas Secas y Salsas
+  - ean: '7793704000928'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Yerba Suave Playadito 1 kg
+    brand: Playadito
+    category: Infusiones
+  - ean: '7793360000157'
+    quantity: 1
+    selected: true
+    numerator: 1
+    denominator: 1
+    name: Pure de Tomate Tetrabrik Salsati La Campagnola 520 g
+    brand: La Campagnola
+    category: Pastas Secas y Salsas
+  - slot_id: azucar_comun
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Azúcar blanco común (1 kg) (1 kg)
+    category: almacen
+  - slot_id: pan_comun_mesa
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Pan común / flauta / de mesa (1 kg equivalente) (1 kg)
+    category: panaderia
+  - slot_id: queso_crema_untable
+    target_quantity: 0.29
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Queso crema untable clásico (290 g equivalente) (0.29 kg)
+    category: lacteos
+  - slot_id: huevos_frescos
+    target_quantity: 12.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: u
+    name: Huevos frescos (docena equivalente) (12 u)
+    category: lacteos
+  - slot_id: carne_asado_vacuno
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Asado / tapa de asado vacuno (por kg) (1 kg)
+    category: carnes
+  - slot_id: carne_nalga_bola_lomo
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Carne vacuna para milanesa — nalga / bola de lomo (1 kg) (1 kg)
+    category: carnes
+  - slot_id: pollo_entero_fresco
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Pollo entero / trozado fresco o congelado (por kg) (1 kg)
+    category: carnes
+  - slot_id: fruta_manzana
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Manzana fresca (por kg) (1 kg)
+    category: frutas_verduras
+  - slot_id: fruta_banana
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Banana fresca (por kg) (1 kg)
+    category: frutas_verduras
+  - slot_id: verdura_papa
+    target_quantity: 2.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Papa fresca (por kg) (2 kg)
+    category: frutas_verduras
+  - slot_id: verdura_cebolla
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Cebolla fresca (por kg) (1 kg)
+    category: frutas_verduras
+  - slot_id: verdura_zanahoria
+    target_quantity: 1.0
+    selected: true
+    selection_policy: cheapest_unit_price
+    base_unit: kg
+    name: Zanahoria fresca (1 kg) (1 kg)
+    category: verduras

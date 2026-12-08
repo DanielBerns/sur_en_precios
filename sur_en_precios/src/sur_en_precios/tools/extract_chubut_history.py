@@ -103,9 +103,7 @@ def extract_history(
             remote_dates = discover_remote_raw_dates(ssh_host, remote_raw_dir)
             candidate_dates.update(remote_dates)
 
-    pending = sorted(
-        d for d in candidate_dates if force or (d not in already_ingested)
-    )
+    pending = sorted(d for d in candidate_dates if force or (d not in already_ingested))
     logger.info(
         "Found %d candidate dates (%d already ingested, %d pending)",
         len(candidate_dates),

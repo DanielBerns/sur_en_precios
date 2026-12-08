@@ -9,7 +9,7 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from sqlalchemy import and_, case, delete, distinct, func, or_, select, text
+from sqlalchemy import and_, case, delete, distinct, func, literal, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.orm import Session, aliased, joinedload, noload, selectinload
 
@@ -82,6 +82,57 @@ _SEARCH_STOPWORDS = frozenset(
         "y",
     }
 )
+
+_UMBRELLA_CATEGORY_QUERY_SLUGS: Dict[str, Tuple[str, ...]] = {
+    "fruta": ("frutas-frescas",),
+    "verdura": ("verduras-y-hortalizas", "verduleria-general"),
+    "hortaliza": ("verduras-y-hortalizas",),
+    "carne": (
+        "carnes-vacuna",
+        "carnes-cerdo",
+        "carnes-pollo-y-granja",
+        "carnes-general",
+    ),
+    "pescado": ("carnes-pescados-y-mariscos",),
+    "marisco": ("carnes-pescados-y-mariscos",),
+    "lacteo": (
+        "lacteos-leches",
+        "lacteos-yogures",
+        "lacteos-quesos",
+        "lacteos-mantecas-y-cremas",
+    ),
+    "fiambre": ("lacteos-fiambres-y-embutidos",),
+    "embutido": ("lacteos-fiambres-y-embutidos",),
+    "infusion": ("bebidas-infusiones",),
+    "golosina": ("almacen-chocolates-y-golosinas",),
+    "bebida": ("bebidas",),
+    "limpieza": ("limpieza",),
+    "perfumeria": ("perfumeria-y-cuidado-personal",),
+    "mascota": ("mascotas",),
+    "panaderia": ("panaderia-panificados", "panaderia-facturas-budines-y-tortas"),
+    "congelado": (
+        "congelados-comidas-y-rebozados",
+        "congelados-verduras",
+        "congelados-helados-y-postres",
+        "congelados-general",
+    ),
+}
+
+_ES_PLURAL_ES_CONSONANTS = frozenset({"l", "r", "n", "d", "j"})
+
+
+def _spanish_stem(token: str) -> str:
+    """Lightweight Spanish singular stemmer for retail search queries."""
+    t = strip_accents(token.strip().lower())
+    if len(t) < 4:
+        return t
+    if t.endswith("ces") and len(t) >= 5:
+        return t[:-3] + "z"
+    if t.endswith("es") and len(t) >= 5 and t[-3] in _ES_PLURAL_ES_CONSONANTS:
+        return t[:-2]
+    if t.endswith("s") and not t.endswith(("ss", "is", "us")):
+        return t[:-1]
+    return t
 
 
 def _sql_unaccent_lower(col: Any) -> Any:
@@ -232,6 +283,7 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
             b.strip() for a in articles if (b := _get_brand_str(a)) and b.strip()
         }
         brand_map: Dict[str, Optional[int]] = {}
+        brand_canonical_name: Dict[str, str] = {}
         if brand_names:
             existing_brands = self._session.execute(select(Brand)).scalars().all()
             name_to_brand: Dict[str, Brand] = {b.name: b for b in existing_brands}
@@ -262,6 +314,7 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
                     brand_obj = slug_to_brand.get(b_slug)
                 if brand_obj and brand_obj.id:
                     brand_map[b_name] = brand_obj.id
+                    brand_canonical_name[b_name] = brand_obj.name
 
         # 2. Upsert Articles
         rows = []
@@ -271,10 +324,15 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
                 continue
             desc = _get_description_str(a)
             name = getattr(a, "name", None) or desc
-            brand_name = _get_brand_str(a)
+            raw_brand_name = _get_brand_str(a)
+            brand_name = (
+                brand_canonical_name.get(raw_brand_name, raw_brand_name)
+                if raw_brand_name
+                else None
+            )
             b_id = (
-                brand_map.get(brand_name)
-                if brand_name
+                brand_map.get(raw_brand_name)
+                if raw_brand_name
                 else getattr(a, "brand_id", None)
             )
             pkg = getattr(a, "package", None)
@@ -796,34 +854,114 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
                 + " "
                 + func.coalesce(Article.clean_description, "")
             )
+        padded_searchable = literal(" ") + searchable_col + literal(" ")
 
         raw_tokens = [t.lower() for t in q.split() if t]
         norm_tokens = [strip_accents(t) for t in raw_tokens if strip_accents(t)]
         significant_tokens = [
             t for t in norm_tokens if t not in _SEARCH_STOPWORDS and len(t) >= 3
         ]
+        stemmed_sig_tokens = [_spanish_stem(t) for t in significant_tokens]
+
+        def _sql_token_cond(tok: str, stem: str) -> Any:
+            if len(stem) <= 3:
+                return or_(
+                    padded_searchable.like(f"% {stem} %"),
+                    padded_searchable.like(f"% {stem}s %"),
+                    padded_searchable.like(f"% {stem}es %"),
+                )
+            if stem != tok:
+                return or_(
+                    padded_searchable.like(f"% {stem}%"),
+                    padded_searchable.like(f"% {tok}%"),
+                )
+            return padded_searchable.like(f"% {stem}%")
+
+        # Expand umbrella collective-noun queries (e.g. "fruta", "verdura", "carne")
+        # to their corresponding taxonomy categories so fresh items without the umbrella
+        # word in their title still surface.
+        matched_cat_slugs: set[str] = set()
+        if len(significant_tokens) == 1:
+            q_stem_single = stemmed_sig_tokens[0]
+            umbrella_slugs = _UMBRELLA_CATEGORY_QUERY_SLUGS.get(q_stem_single, ())
+            if umbrella_slugs:
+                cat_rows = self._session.execute(
+                    select(Category.id, Category.slug, Category.level).where(
+                        Category.slug.in_(umbrella_slugs)
+                    )
+                ).all()
+                matched_cat_ids: set[int] = set()
+                l1_ids: List[int] = []
+                for cid, cslug, clevel in cat_rows:
+                    matched_cat_ids.add(int(cid))
+                    if cslug:
+                        matched_cat_slugs.add(str(cslug))
+                    if clevel == 1:
+                        l1_ids.append(int(cid))
+                if l1_ids:
+                    child_rows = self._session.execute(
+                        select(Category.id, Category.slug).where(
+                            Category.parent_id.in_(l1_ids)
+                        )
+                    ).all()
+                    for cid, cslug in child_rows:
+                        matched_cat_ids.add(int(cid))
+                        if cslug:
+                            matched_cat_slugs.add(str(cslug))
+                if matched_cat_ids:
+                    _collect_candidates(
+                        Article.category_id.in_(sorted(matched_cat_ids)),
+                        limit_rows=1500,
+                    )
 
         if len(significant_tokens) > 1:
+            # Strict word-boundary / word-start AND match first
             _collect_candidates(
-                and_(*[searchable_col.like(f"%{tok}%") for tok in significant_tokens]),
+                and_(
+                    *[
+                        _sql_token_cond(tok, stem)
+                        for tok, stem in zip(significant_tokens, stemmed_sig_tokens)
+                    ]
+                ),
                 limit_rows=3000,
             )
-            if len(candidates_map) < 50:
+            # Substring AND fallback (handles slash/hyphenated tokens like "c/hueso")
+            if not candidates_map:
                 _collect_candidates(
-                    or_(
-                        *[searchable_col.like(f"%{tok}%") for tok in significant_tokens]
+                    and_(
+                        *[
+                            searchable_col.like(f"%{stem}%")
+                            for stem in stemmed_sig_tokens
+                        ]
                     ),
                     limit_rows=1500,
                 )
+            # Only fall back to OR when strict AND found zero matches
+            if not candidates_map:
+                _collect_candidates(
+                    or_(
+                        *[
+                            _sql_token_cond(tok, stem)
+                            for tok, stem in zip(significant_tokens, stemmed_sig_tokens)
+                        ]
+                    ),
+                    limit_rows=1000,
+                )
         elif len(significant_tokens) == 1:
             _collect_candidates(
-                searchable_col.like(f"%{significant_tokens[0]}%"),
+                _sql_token_cond(significant_tokens[0], stemmed_sig_tokens[0]),
                 limit_rows=3000,
             )
+            if not candidates_map:
+                _collect_candidates(
+                    searchable_col.like(f"%{stemmed_sig_tokens[0]}%"),
+                    limit_rows=1500,
+                )
         elif q_norm:
             short_conds: List[Any] = [
+                padded_searchable.like(f"% {q_norm} %"),
+                padded_searchable.like(f"% {q_norm}s %"),
                 searchable_col.like(f"{q_norm}%"),
-                searchable_col.like(f"% {q_norm}%"),
             ]
             if include_brand_in_text:
                 short_conds.append(
@@ -832,26 +970,32 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
             _collect_candidates(or_(*short_conds), limit_rows=1000)
 
         eval_tokens = significant_tokens if significant_tokens else norm_tokens
+        eval_stems = [_spanish_stem(t) for t in eval_tokens]
 
         # Fallback if few candidates: check brands with accent-normalized similarity
-        # Only when the user has NOT explicitly constrained brands.
-        if include_brand_in_text and len(candidates_map) < 50 and eval_tokens:
+        # Only when the user has NOT explicitly constrained brands and NOT a multi-token AND hit.
+        if (
+            include_brand_in_text
+            and len(candidates_map) < 20
+            and not matched_cat_slugs
+            and eval_tokens
+        ):
             all_brand_names = self._session.execute(select(Brand.name)).scalars().all()
             matched_brand_names: List[str] = []
             for b_name in all_brand_names:
                 b_norm = strip_accents(b_name).lower()
                 if not b_norm:
                     continue
-                if _fast_fuzzy_ratio(q_norm, b_norm, 0.75) >= 0.75:
+                if _fast_fuzzy_ratio(q_norm, b_norm, 0.78) >= 0.78:
                     matched_brand_names.append(b_name)
                     continue
-                b_words = [w for w in b_norm.split() if len(w) >= 3]
-                if any(
-                    _fast_fuzzy_ratio(tok, b_norm, 0.75) >= 0.75
-                    or any(_fast_fuzzy_ratio(tok, bw, 0.75) >= 0.75 for bw in b_words)
-                    for tok in eval_tokens
-                ):
-                    matched_brand_names.append(b_name)
+                if len(eval_tokens) == 1:
+                    b_words = [w for w in b_norm.split() if len(w) >= 3]
+                    tok = eval_tokens[0]
+                    if _fast_fuzzy_ratio(tok, b_norm, 0.80) >= 0.80 or any(
+                        _fast_fuzzy_ratio(tok, bw, 0.80) >= 0.80 for bw in b_words
+                    ):
+                        matched_brand_names.append(b_name)
 
             if matched_brand_names:
                 _collect_candidates(
@@ -891,15 +1035,38 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
                 if short_stem_conds:
                     _collect_candidates(or_(*short_stem_conds), limit_rows=800)
 
-        word_q_re = re.compile(r"\b" + re.escape(q_norm) + r"\b")
+        q_stem_phrase = (
+            " ".join(_spanish_stem(t) for t in norm_tokens) if norm_tokens else q_norm
+        )
+        word_q_re = re.compile(
+            r"\b(?:"
+            + re.escape(q_norm)
+            + r"|"
+            + re.escape(q_stem_phrase)
+            + r"(?:s|es)?)\b"
+        )
+        token_word_res = [
+            re.compile(
+                rf"\b(?:{re.escape(tok)}|{re.escape(stem)}(?:s|es)?)\b"
+                if len(stem) <= 3
+                else rf"\b(?:{re.escape(tok)}|{re.escape(stem)}[a-z]*)\b"
+            )
+            for tok, stem in zip(eval_tokens, eval_stems)
+        ]
         deriv_q_re = re.compile(
-            r"\b(de|con|sabor|a base de)\s+" + re.escape(q_norm) + r"\b"
+            r"\b(de|con|sabor|a base de)\s+(?:"
+            + re.escape(q_norm)
+            + r"|"
+            + re.escape(q_stem_phrase)
+            + r"(?:s|es)?)\b"
         )
         deriv_prefix_re = re.compile(
-            r"^(tostadas?|galletit?as?|alfajor(es)?|oblea|snack|fideos?|harina|cerveza|copos|cereal(es)?|barra|condimento)\b"
+            r"^(tostadas?|galletit?as?|alfajor(es)?|oblea|snack|fideos?|harina|cerveza|copos|cereal(es)?|barra|condimento|alimento\s+para|pouch\s+para|saborizador|aderezo|sopa\s+|caldo\s+)\b"
         )
         vinagre_prefix_re = re.compile(r"^(v\s+|vinagre\s+)")
-        std_pkg_re = re.compile(r"\b(1\s*kg|500\s*g|1000\s*g)\b")
+        std_pkg_re = re.compile(
+            r"\b(1\s*kg|500\s*g|1000\s*g|1\s*l|900\s*ml|1\.5\s*l|200\s*g|6\s*u|12\s*u|30\s*u)\b"
+        )
         dirty_unit_re = re.compile(r"\b(para\s+1\s*u)\b")
 
         scored: List[
@@ -925,8 +1092,9 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
             desc_norm = strip_accents(desc_str)
             b_norm = strip_accents(art_brand.lower())
             cat_norm = strip_accents(art_cat.lower())
+            in_matched_cat = bool(cat_slug and cat_slug in matched_cat_slugs)
 
-            if desc_norm == q_norm:
+            if desc_norm == q_norm or desc_norm == q_stem_phrase:
                 scored.append(
                     (500.0, art_name, art_brand, art_ean, art_id, cat_slug, art_cat)
                 )
@@ -934,32 +1102,76 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
 
             score = 0.0
 
-            if desc_norm.startswith(q_norm + " "):
+            if (
+                desc_norm.startswith(q_norm + " ")
+                or desc_norm.startswith(q_stem_phrase + " ")
+                or desc_norm.startswith(q_stem_phrase + "s ")
+                or desc_norm.startswith(q_stem_phrase + "es ")
+            ):
                 score += 100.0
-            elif q_norm in desc_norm:
-                score += 40.0
+            elif word_q_re.search(desc_norm):
+                score += 45.0
+            elif len(q_norm) >= 4 and (
+                q_norm in desc_norm or q_stem_phrase in desc_norm
+            ):
+                score += 20.0
 
+            # Multi-token alignment: strongly prefer items matching ALL requested tokens
+            if len(eval_tokens) > 1:
+                search_target = (
+                    f"{desc_norm} {b_norm}" if include_brand_in_text else desc_norm
+                )
+                matched_toks = sum(
+                    1 for rx in token_word_res if rx.search(search_target)
+                )
+                if matched_toks == len(eval_tokens):
+                    score += 65.0
+                elif matched_toks > 0:
+                    score += 15.0 * (matched_toks / len(eval_tokens))
+                    score -= 40.0
+
+            # Brand boost (suppressed when query matches a broad taxonomy category like
+            # "leche" -> "La Lechera" or "fruta" -> "Pura Fruta")
             if include_brand_in_text and b_norm:
                 if b_norm == q_norm:
                     score += 45.0
-                elif len(q_norm) >= 3 and q_norm in b_norm:
+                elif (
+                    len(q_norm) >= 3
+                    and q_norm in b_norm
+                    and not matched_cat_slugs
+                    and q_stem_phrase not in cat_norm
+                ):
                     score += 25.0
 
             if word_q_re.search(desc_norm):
                 score += 20.0
 
-            if q_norm in cat_norm:
+            if in_matched_cat:
+                score += 125.0
+                if desc_norm.startswith(q_norm + " ") or desc_norm.startswith(
+                    q_stem_phrase + " "
+                ):
+                    score += 15.0
+            elif q_norm in cat_norm or q_stem_phrase in cat_norm:
                 score += 15.0
                 if desc_norm.startswith(q_norm + " "):
                     score += 15.0
+
+            # Prevent "Pañ" (La Anónima abbreviation for Pañales) from outranking bread on "pan"
+            if q_norm == "pan" and (
+                (cat_slug and "panal" in cat_slug) or "panal" in cat_norm
+            ):
+                score -= 130.0
 
             if deriv_q_re.search(desc_norm):
                 score -= 50.0
             if "con leche" in desc_norm or "con salsa" in desc_norm:
                 score -= 50.0
-            if deriv_prefix_re.match(desc_norm):
+            if deriv_prefix_re.match(desc_norm) and not any(
+                deriv_prefix_re.match(tok) for tok in eval_tokens
+            ):
                 score -= 60.0
-            if vinagre_prefix_re.match(desc_norm):
+            if vinagre_prefix_re.match(desc_norm) and q_stem_phrase != "vinagre":
                 score -= 60.0
 
             if score < 30.0 and eval_tokens:
@@ -969,19 +1181,19 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
                 words = words_source.split()
                 words_set = set(words)
                 tok_scores = []
-                for tok in eval_tokens:
-                    if tok in words_set:
+                for tok, stem in zip(eval_tokens, eval_stems):
+                    if tok in words_set or stem in words_set:
                         tok_scores.append(1.0)
                         continue
                     best_tok = 0.0
                     for word in words:
-                        sim = _fast_fuzzy_ratio(tok, word, max(0.45, best_tok))
+                        sim = _fast_fuzzy_ratio(tok, word, max(0.50, best_tok))
                         if sim > best_tok:
                             best_tok = sim
                     tok_scores.append(best_tok)
                 avg_tok = sum(tok_scores) / len(tok_scores)
                 fuzzy_candidates = [_fast_fuzzy_ratio(q_norm, desc_norm, 0.55), avg_tok]
-                if include_brand_in_text:
+                if include_brand_in_text and not matched_cat_slugs:
                     fuzzy_candidates.append(_fast_fuzzy_ratio(q_norm, b_norm, 0.55))
                 fuzzy_score = max(fuzzy_candidates)
                 if fuzzy_score >= 0.55:
@@ -1415,8 +1627,18 @@ class SqlAlchemyCatalogRepository(CatalogRepositoryPort):
                             item[1].lower(),
                         )
                     )
-            else:  # relevance
-                scored.sort(key=lambda item: (-item[0], item[1]))
+            else:  # relevance — break ties by store availability before alphabetical order
+                cand_eans = [item[3] for item in scored]
+                sort_metrics = self._fetch_sort_metrics_for_eans(
+                    cand_eans, price_window, store_codes
+                )
+                scored.sort(
+                    key=lambda item: (
+                        -round(item[0], 1),
+                        -(sort_metrics[item[3]][2] if item[3] in sort_metrics else 0),
+                        item[1].lower(),
+                    )
+                )
 
             total = len(scored)
             start = (page - 1) * per_page
@@ -1994,6 +2216,7 @@ class SqlAlchemyPriceRepository(PriceRepositoryPort):
                 .where(
                     func.lower(PointOfSale.city) == func.lower(city.strip()),
                     DailyPrice.date <= price_date,
+                    DailyPrice.price > 0,
                     DailyPrice.ean.in_(chunk_eans),
                 )
                 .order_by(DailyPrice.date.desc())
@@ -2079,7 +2302,7 @@ class SqlAlchemyPriceRepository(PriceRepositoryPort):
         price_stmt = (
             select(DailyPrice, PointOfSale)
             .join(PointOfSale, DailyPrice.store_code == PointOfSale.code)
-            .where(DailyPrice.ean == clean_ean)
+            .where(DailyPrice.ean == clean_ean, DailyPrice.price > 0)
         )
         if target_date:
             price_stmt = price_stmt.where(DailyPrice.date <= target_date)
@@ -2134,38 +2357,58 @@ class SqlAlchemyPriceRepository(PriceRepositoryPort):
         ref_p: Optional[int] = None
         dispersion: Optional[float] = None
 
-        if metrics:
-            valid_min = [m.min_price for m in metrics if m.min_price is not None]
-            valid_max = [m.max_price for m in metrics if m.max_price is not None]
-            valid_ref = [m.median_price for m in metrics if m.median_price is not None]
-            valid_disp = [
-                m.price_dispersion for m in metrics if m.price_dispersion is not None
-            ]
-
-            if valid_min:
-                min_p = min(valid_min)
-            if valid_max:
-                max_p = max(valid_max)
-            if valid_ref:
-                ref_p = PriceMetricsCalculator.calculate_reference_price(valid_ref)
-            if valid_disp:
-                dispersion = round(sum(valid_disp) / len(valid_disp), 4)
-
-        if observed_prices:
-            if min_p is None or min_p > min(observed_prices):
-                min_p = min(observed_prices)
-            if max_p is None or max_p < max(observed_prices):
-                max_p = max(observed_prices)
-            if ref_p is None:
-                ref_p = PriceMetricsCalculator.calculate_reference_price(
-                    observed_prices
-                )
-            if dispersion is None and len(observed_prices) > 1:
+        if observed_prices and not city_norm_lower and len(metrics) > 1:
+            # Multi-city regional view: compute store-weighted metrics directly from
+            # deduplicated active store prices so get_article_price_stats matches
+            # search_articles instead of equally weighting 1-store and 19-store cities.
+            min_p = min(observed_prices)
+            max_p = max(observed_prices)
+            ref_p = PriceMetricsCalculator.calculate_reference_price(observed_prices)
+            if len(observed_prices) > 1:
                 mean_val = sum(observed_prices) / len(observed_prices)
                 if mean_val > 0:
                     import statistics
 
                     dispersion = round(statistics.stdev(observed_prices) / mean_val, 4)
+        else:
+            if metrics:
+                valid_min = [m.min_price for m in metrics if m.min_price is not None]
+                valid_max = [m.max_price for m in metrics if m.max_price is not None]
+                valid_ref = [
+                    m.median_price for m in metrics if m.median_price is not None
+                ]
+                valid_disp = [
+                    m.price_dispersion
+                    for m in metrics
+                    if m.price_dispersion is not None
+                ]
+
+                if valid_min:
+                    min_p = min(valid_min)
+                if valid_max:
+                    max_p = max(valid_max)
+                if valid_ref:
+                    ref_p = PriceMetricsCalculator.calculate_reference_price(valid_ref)
+                if valid_disp:
+                    dispersion = round(sum(valid_disp) / len(valid_disp), 4)
+
+            if observed_prices:
+                if min_p is None or min_p > min(observed_prices):
+                    min_p = min(observed_prices)
+                if max_p is None or max_p < max(observed_prices):
+                    max_p = max(observed_prices)
+                if ref_p is None:
+                    ref_p = PriceMetricsCalculator.calculate_reference_price(
+                        observed_prices
+                    )
+                if dispersion is None and len(observed_prices) > 1:
+                    mean_val = sum(observed_prices) / len(observed_prices)
+                    if mean_val > 0:
+                        import statistics
+
+                        dispersion = round(
+                            statistics.stdev(observed_prices) / mean_val, 4
+                        )
 
         cheapest_store = (
             f"{store_details[0].chain_name} ({store_details[0].branch_name})".strip()

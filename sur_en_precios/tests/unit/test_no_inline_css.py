@@ -14,9 +14,7 @@ from sur_en_precios.web.public_app.maintenance import (
     set_maintenance_mode,
 )
 
-WEB_ROOT = (
-    Path(__file__).resolve().parents[2] / "src" / "sur_en_precios" / "web"
-)
+WEB_ROOT = Path(__file__).resolve().parents[2] / "src" / "sur_en_precios" / "web"
 PUBLIC_APP_ROOT = WEB_ROOT / "public_app"
 TEMPLATES_DIR = PUBLIC_APP_ROOT / "templates"
 STYLE_CSS_PATH = PUBLIC_APP_ROOT / "static" / "css" / "style.css"
@@ -132,7 +130,9 @@ def test_rendered_public_pages_link_style_css_with_no_inline_css(
         res = client.get(route)
         assert res.status_code == 200, f"Unexpected status {res.status_code} on {route}"
         html = res.get_data(as_text=True)
-        assert 'href="/static/css/style.css"' in html, f"Missing style.css link on {route}"
+        assert 'href="/static/css/style.css"' in html, (
+            f"Missing style.css link on {route}"
+        )
         assert not STYLE_TAG_RE.search(html), f"Rendered <style> tag on {route}"
         assert not INLINE_STYLE_ATTR_RE.search(html), (
             f"Rendered inline style= attribute on {route}"
@@ -152,9 +152,16 @@ def test_rendered_public_pages_link_style_css_with_no_inline_css(
     )
     assert res_login.status_code == 200
 
-    for admin_route in ["/admin/dashboard", "/admin/users", "/admin/baskets", "/admin/system"]:
+    for admin_route in [
+        "/admin/dashboard",
+        "/admin/users",
+        "/admin/baskets",
+        "/admin/system",
+    ]:
         res = client.get(admin_route)
-        assert res.status_code == 200, f"Unexpected status {res.status_code} on {admin_route}"
+        assert res.status_code == 200, (
+            f"Unexpected status {res.status_code} on {admin_route}"
+        )
         html = res.get_data(as_text=True)
         assert 'href="/static/css/style.css"' in html
         assert not STYLE_TAG_RE.search(html), f"Rendered <style> tag on {admin_route}"

@@ -223,9 +223,7 @@ def detect_bounce_back_outliers(
     return flagged
 
 
-def haversine_km(
-    lat1: float, lon1: float, lat2: float, lon2: float
-) -> float:
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     """Great-circle distance in kilometers between two WGS84 coordinates."""
     r_earth = 6371.0088
     phi1 = math.radians(lat1)

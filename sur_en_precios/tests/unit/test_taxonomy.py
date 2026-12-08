@@ -128,3 +128,54 @@ def test_classifier_personal_care_and_cleaning():
     res_bleach = classifier.classify(art_bleach)
     assert res_bleach.department == "Limpieza"
     assert res_bleach.subcategory == "Limpieza de Baño y Desinfección"
+
+
+def test_classifier_hardened_rules_and_new_subcategories():
+    classifier = TaxonomyClassifier()
+
+    def _classify(name: str, brand: str | None = None):
+        art = CleanedArticleData(
+            ean="7790000000001",
+            name=name,
+            clean_description=name.lower(),
+            raw_description=name.lower(),
+            brand_name=brand,
+            package="1 u",
+            package_amount=1.0,
+            package_unit="u",
+        )
+        return classifier.classify(art)
+
+    # New subcategories
+    eggs = _classify("Huevos Blancos Grandes Maple 12 u")
+    assert eggs.department == "Lácteos y Frescos"
+    assert eggs.subcategory == "Huevos"
+
+    motor_oil = _classify("Aceite Motor Elaion F50 5W40 Sintetico 1 L", brand="YPF")
+    assert motor_oil.department == "Electro, Bazar y Hogar"
+    assert motor_oil.subcategory == "Automotor y Lubricantes"
+
+    # Non-food and prepared food must NOT leak into food staples
+    phone = _classify("Celular Motorola Moto G54 Aceite Negro")
+    assert phone.subcategory != "Aceites y Vinagres"
+
+    shampoo = _classify("Shampoo con Aceite de Argan Pantene 400 ml")
+    assert shampoo.department == "Perfumería y Cuidado Personal"
+
+    dish = _classify("Detergente Magistral Limon y Frutas 500 ml")
+    assert dish.department == "Limpieza"
+
+    chips = _classify("Papas Fritas Clasicas Lays 150 g")
+    assert chips.subcategory != "Verduras y Hortalizas"
+
+    cheetos = _classify("Cheetos Queso Snack 150 g")
+    assert cheetos.subcategory != "Quesos"
+
+    crema = _classify("Crema de Leche La Serenisima 200 ml")
+    assert crema.subcategory != "Leches"
+
+    dulce = _classify("Dulce de Leche Clasico La Serenisima 400 g")
+    assert dulce.subcategory != "Leches"
+
+    batata = _classify("Dulce de Batata con Chocolate Arcor 500 g")
+    assert batata.subcategory != "Carne Vacuna"

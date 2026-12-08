@@ -36,11 +36,7 @@ __all__ = [
 ]
 
 DEFAULT_STYLE_CSS_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "public_app"
-    / "static"
-    / "css"
-    / "style.css"
+    Path(__file__).resolve().parents[1] / "public_app" / "static" / "css" / "style.css"
 )
 
 DERIVED_GROUP_MARKER = "/* @group Colors: Derived Tints & Overlays */"
@@ -674,7 +670,9 @@ def validate_palette_values(
 ) -> tuple[dict[str, str], str]:
     """Validates a candidate dictionary of token values and returns normalized lowercase #rrggbb values and color_scheme."""
     if not isinstance(candidate_values, dict):
-        raise PaletteValidationError("Palette values must be a mapping of token names to #rrggbb strings.")
+        raise PaletteValidationError(
+            "Palette values must be a mapping of token names to #rrggbb strings."
+        )
 
     unknown = sorted(set(candidate_values.keys()) - expected_token_names)
     if unknown:

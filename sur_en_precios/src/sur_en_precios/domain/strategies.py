@@ -215,9 +215,7 @@ def _solve_store_routing(
         round(statistics.median(la_anonima_totals), 2) if la_anonima_totals else None
     )
 
-    multi_opt = round(
-        sum(min(slot_store_costs[sid].values()) for sid in slot_ids), 2
-    )
+    multi_opt = round(sum(min(slot_store_costs[sid].values()) for sid in slot_ids), 2)
 
     if not allow_multi_store or len(active_store_codes) < 2:
         return (
@@ -286,7 +284,9 @@ def _solve_store_routing(
     )
 
 
-def _pct_saving(baseline: Optional[float], candidate: Optional[float]) -> Optional[float]:
+def _pct_saving(
+    baseline: Optional[float], candidate: Optional[float]
+) -> Optional[float]:
     if baseline is None or candidate is None or baseline <= 0:
         return None
     return round(100.0 * (baseline - candidate) / baseline, 2)
@@ -323,7 +323,11 @@ def evaluate_city_day_strategies(
     """Evaluates S1, S2, and slot-level S3 shopping strategies for one city-day."""
     meta = CHUBUT_CITY_METADATA.get(city)
     city_tier = meta.tier if meta else "Tier 2c"
-    is_multi_chain = meta.is_multi_chain if meta else (len({s.chain_name for s in stores.values()}) > 1)
+    is_multi_chain = (
+        meta.is_multi_chain
+        if meta
+        else (len({s.chain_name for s in stores.values()}) > 1)
+    )
     active_store_codes = {
         off.store_code for offers in slot_offers.values() for off in offers
     }
@@ -352,7 +356,11 @@ def evaluate_city_day_strategies(
             target_ean = slot.leader_ean if tier == "leader" else slot.economy_ean
             qty = slot.leader_qty if tier == "leader" else slot.economy_qty
             num = slot.leader_numerator if tier == "leader" else slot.economy_numerator
-            den = slot.leader_denominator if tier == "leader" else slot.economy_denominator
+            den = (
+                slot.leader_denominator
+                if tier == "leader"
+                else slot.economy_denominator
+            )
             factor = qty * (num / max(1, den))
 
             offers = slot_offers.get(slot.slot_id, ())
@@ -379,14 +387,14 @@ def evaluate_city_day_strategies(
                     off.unit_price * slot.target_quantity
                     for off in offers
                     if off.unit_price is not None
-                    and slot.min_unit_price_ars <= off.unit_price <= slot.max_unit_price_ars
+                    and slot.min_unit_price_ars
+                    <= off.unit_price
+                    <= slot.max_unit_price_ars
                 ]
                 if valid_unit_costs:
                     sub_count += 1
                     arr = np.array(valid_unit_costs, dtype=np.float64)
-                    fb_val = float(
-                        np.percentile(arr, 50 if tier == "leader" else 25)
-                    )
+                    fb_val = float(np.percentile(arr, 50 if tier == "leader" else 25))
                     fallback_city_costs[slot.slot_id] = fb_val
                     if slot.is_storable:
                         storable_fb += fb_val
@@ -421,7 +429,8 @@ def evaluate_city_day_strategies(
             if storable_matched == storable_total_slots and storable_total_slots > 0
             else None,
             perishable_fb=round(perishable_fb, 2)
-            if perishable_matched == perishable_total_slots and perishable_total_slots > 0
+            if perishable_matched == perishable_total_slots
+            and perishable_total_slots > 0
             else None,
         )
 
@@ -472,13 +481,18 @@ def evaluate_city_day_strategies(
                     agnostic_perishable += gm
                     ag_perishable_n += 1
 
-        sized = [off for off in offers if off.pkg_base_amount is not None and off.pkg_base_amount > 0]
+        sized = [
+            off
+            for off in offers
+            if off.pkg_base_amount is not None and off.pkg_base_amount > 0
+        ]
         if sized:
             min_pkg = min(off.pkg_base_amount for off in sized if off.pkg_base_amount)
             small_candidates = [
                 float(off.unit_price) * slot.target_quantity  # type: ignore[arg-type]
                 for off in sized
-                if off.pkg_base_amount is not None and off.pkg_base_amount <= min_pkg * 1.15
+                if off.pkg_base_amount is not None
+                and off.pkg_base_amount <= min_pkg * 1.15
             ]
             bulk_candidates = [
                 float(off.unit_price) * slot.target_quantity  # type: ignore[arg-type]
@@ -494,8 +508,16 @@ def evaluate_city_day_strategies(
         agnostic_store_costs, slot_ids, stores, allow_multi_store=allow_multi
     )
 
-    small_tot = round(small_pack_sum, 2) if size_comparable_slots == n_slots and n_slots > 0 else None
-    bulk_tot = round(bulk_opt_sum, 2) if size_comparable_slots == n_slots and n_slots > 0 else None
+    small_tot = (
+        round(small_pack_sum, 2)
+        if size_comparable_slots == n_slots and n_slots > 0
+        else None
+    )
+    bulk_tot = (
+        round(bulk_opt_sum, 2)
+        if size_comparable_slots == n_slots and n_slots > 0
+        else None
+    )
     slot_pp = (
         round(100.0 * (small_tot - bulk_tot) / bulk_tot, 2)
         if (small_tot is not None and bulk_tot is not None and bulk_tot > 0)
@@ -568,7 +590,9 @@ def evaluate_city_day_strategies(
         s2_leader_multi_saving_pct=_pct_saving(lead.best_single, lead.multi_opt)
         if allow_multi
         else None,
-        s2_economy_two_store_saving_pct=_pct_saving(econ.best_single, econ.two_store_opt)
+        s2_economy_two_store_saving_pct=_pct_saving(
+            econ.best_single, econ.two_store_opt
+        )
         if allow_multi
         else None,
         s2_economy_multi_saving_pct=_pct_saving(econ.best_single, econ.multi_opt)
@@ -668,14 +692,18 @@ def evaluate_package_size_pairs(
         candidates = [
             it
             for it in ordered[1:]
-            if min_size_ratio <= (it.pkg_base_amount / small.pkg_base_amount) <= max_size_ratio
+            if min_size_ratio
+            <= (it.pkg_base_amount / small.pkg_base_amount)
+            <= max_size_ratio
         ]
         if not candidates:
             continue
         large = candidates[-1]
         if large.unit_price_geo <= 0 or small.geo_mean_price <= 0:
             continue
-        penalty_ref = 100.0 * (small.unit_price_geo - large.unit_price_geo) / large.unit_price_geo
+        penalty_ref = (
+            100.0 * (small.unit_price_geo - large.unit_price_geo) / large.unit_price_geo
+        )
         penalty_min = (
             100.0 * (small.unit_price_min - large.unit_price_min) / large.unit_price_min
             if large.unit_price_min > 0
@@ -751,7 +779,15 @@ class TimingStrategyResult:
     detrended_weekly_pct: Optional[float]
 
 
-_DOW_NAMES_ES = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
+_DOW_NAMES_ES = (
+    "Lunes",
+    "Martes",
+    "Miércoles",
+    "Jueves",
+    "Viernes",
+    "Sábado",
+    "Domingo",
+)
 
 
 def evaluate_monthly_timing(
@@ -797,7 +833,9 @@ def evaluate_monthly_timing(
         if diffs[idx] <= 3:
             weekly_vals.append(float(vals[idx]))
             weekly_det.append(float(detrended_pct[idx]))
-    weekly_nom = round(float(np.mean(weekly_vals)), 2) if len(weekly_vals) >= 3 else None
+    weekly_nom = (
+        round(float(np.mean(weekly_vals)), 2) if len(weekly_vals) >= 3 else None
+    )
     weekly_det_val = (
         round(float(np.mean(weekly_det)), 3) if len(weekly_det) >= 3 else None
     )
@@ -913,7 +951,9 @@ def evaluate_commuter_day(
         gross_pct = round(100.0 * gross_ars / o_cost, 2)
         if gross_pct > 0.05:
             be_bus = round(corridor.default_bus_roundtrip_ars / (gross_pct / 100.0), 0)
-            be_fuel = round(corridor.default_fuel_roundtrip_ars / (gross_pct / 100.0), 0)
+            be_fuel = round(
+                corridor.default_fuel_roundtrip_ars / (gross_pct / 100.0), 0
+            )
         net_bi_bus = round(gross_ars - corridor.default_bus_roundtrip_ars, 2)
         net_mo_bus = round(2.0 * gross_ars - corridor.default_bus_roundtrip_ars, 2)
         net_mo_fuel = round(2.0 * gross_ars - corridor.default_fuel_roundtrip_ars, 2)

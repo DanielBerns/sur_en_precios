@@ -30,6 +30,7 @@ from sur_en_precios.adapters.database.repositories import (
 from sur_en_precios.adapters.database.repositories_evolution import (
     SqlAlchemyEvolutionRepository,
 )
+from sur_en_precios.adapters.history_reader import LocalHistoryReader
 from sur_en_precios.adapters.logging import setup_application_logging
 from sur_en_precios.adapters.reports.html_evolution_report import (
     HtmlBasketEvolutionReportRenderer,
@@ -39,6 +40,7 @@ from sur_en_precios.use_cases.analyze_basket_evolution import (
     AnalyzeBasketEvolutionUseCase,
 )
 from sur_en_precios.use_cases.evaluate_basket_evolution import (
+    BackfillExecutionResult,
     EvaluateBasketEvolutionUseCase,
     EvolutionExecutionResult,
 )
@@ -48,7 +50,12 @@ from sur_en_precios.use_cases.generate_basket_evolution_report import (
 
 logger = logging.getLogger("sur_en_precios.evolution")
 
-__all__ = ["generate_evolution_html_report", "main", "run_basket_evolution"]
+__all__ = [
+    "backfill_basket_evolution",
+    "generate_evolution_html_report",
+    "main",
+    "run_basket_evolution",
+]
 
 
 def run_basket_evolution(
@@ -92,6 +99,7 @@ def run_basket_evolution(
             catalog_repo=cat_repo,
             price_repo=price_repo,
             evolution_repo=evo_repo,
+            public_session=pub_session,
         )
 
         return use_case.execute(
@@ -100,6 +108,78 @@ def run_basket_evolution(
             cities=cities,
             baskets_dir=baskets_dir,
         )
+
+
+def backfill_basket_evolution(
+    config: Config,
+    region: Optional[str] = None,
+    cities: Optional[List[str]] = None,
+    baskets_dir_override: Optional[Path] = None,
+    basket_key: Optional[str] = None,
+    since: Optional[date] = None,
+    until: Optional[date] = None,
+    only_missing_baskets: bool = False,
+) -> BackfillExecutionResult:
+    """Backfills benchmark baskets in evolution.sqlite from chubut_history.duckdb + public.sqlite."""
+    evolution_db_path = config.get_evolution_db_path()
+    upgrade_evolution_schema(evolution_db_path)
+
+    history_reader = LocalHistoryReader(config.history_dir)
+    public_db_path = config.get_public_db_path()
+    has_public = public_db_path.is_file() and public_db_path.stat().st_size > 0
+    if not history_reader.is_available and not has_public:
+        raise FileNotFoundError(
+            f"Ni el almacén histórico '{history_reader.duckdb_path}' ni '{public_db_path}' "
+            "están disponibles para backfill."
+        )
+
+    evolution_engine = create_evolution_engine(evolution_db_path)
+    target_region = region or config.get_region()
+    baskets_dir = baskets_dir_override or config.baskets_dir
+
+    if has_public:
+        public_engine = create_engine(f"sqlite:///{public_db_path}")
+        with (
+            Session(public_engine) as pub_session,
+            Session(evolution_engine) as evo_session,
+        ):
+            use_case = EvaluateBasketEvolutionUseCase(
+                catalog_repo=SqlAlchemyCatalogRepository(pub_session),
+                price_repo=SqlAlchemyPriceRepository(pub_session),
+                evolution_repo=SqlAlchemyEvolutionRepository(evo_session),
+                public_session=pub_session,
+            )
+            return use_case.backfill_from_history(
+                region=target_region,
+                history_reader=history_reader,
+                cities=cities,
+                baskets_dir=baskets_dir,
+                basket_key_filter=basket_key,
+                since=since,
+                until=until,
+                only_missing_baskets=only_missing_baskets,
+            )
+
+    with Session(evolution_engine) as evo_session:
+        # DuckDB-only backfill fallback when public.sqlite is absent
+        dummy_engine = create_engine("sqlite:///:memory:")
+        with Session(dummy_engine) as empty_pub_session:
+            use_case = EvaluateBasketEvolutionUseCase(
+                catalog_repo=SqlAlchemyCatalogRepository(empty_pub_session),
+                price_repo=SqlAlchemyPriceRepository(empty_pub_session),
+                evolution_repo=SqlAlchemyEvolutionRepository(evo_session),
+                public_session=None,
+            )
+            return use_case.backfill_from_history(
+                region=target_region,
+                history_reader=history_reader,
+                cities=cities,
+                baskets_dir=baskets_dir,
+                basket_key_filter=basket_key,
+                since=since,
+                until=until,
+                only_missing_baskets=only_missing_baskets,
+            )
 
 
 def generate_evolution_html_report(
@@ -200,6 +280,38 @@ def print_evaluation_summary(result: EvolutionExecutionResult) -> None:
                 f"{complete_str:>11}"
             )
     print("=" * 70 + "\n")
+
+
+def print_backfill_summary(result: BackfillExecutionResult) -> None:
+    """Prints a clean CLI summary of a historical backfill run."""
+    print("=" * 72)
+    print("🕰️  Sur en Precios — Backfill Histórico de Evolución de Canastas")
+    print("=" * 72)
+    date_range = (
+        f"{result.earliest_date.isoformat()} -> {result.latest_date.isoformat()}"
+        if (result.earliest_date and result.latest_date)
+        else "N/D"
+    )
+    print(f"Región:              {result.region}")
+    print(f"Rango de fechas:     {date_range} ({result.dates_count} días)")
+    print(
+        f"Canastas procesadas: {result.baskets_evaluated}/{result.baskets_loaded} "
+        f"(omitidas: {result.baskets_skipped})"
+    )
+    print(f"Evaluaciones ciudad: {result.evaluations_count}")
+    if result.per_basket_dates:
+        print("\nDetalle por canasta:")
+        for b_key, d_cnt in sorted(result.per_basket_dates.items()):
+            print(f"  - {b_key}: {d_cnt} días registrados")
+    if result.load_errors:
+        print("\n[!] Advertencias al cargar canastas:")
+        for err in result.load_errors:
+            print(f"  - {err}")
+    if result.evaluation_errors:
+        print("\n[!] Errores durante el backfill:")
+        for err in result.evaluation_errors:
+            print(f"  - {err}")
+    print("=" * 72 + "\n")
 
 
 def print_baskets_list(analyzer: AnalyzeBasketEvolutionUseCase) -> None:
@@ -406,6 +518,11 @@ def main() -> None:
         help="Evalúa las canastas descargadas contra el catálogo más reciente de public.sqlite",
     )
     mode_group.add_argument(
+        "--backfill-history",
+        action="store_true",
+        help="Reconstruye el histórico completo en evolution.sqlite desde chubut_history.duckdb + public.sqlite",
+    )
+    mode_group.add_argument(
         "--report",
         choices=["trend", "compare", "stores"],
         help="Genera un reporte analítico: 'trend' (serie temporal), 'compare' (interurbano), 'stores' (ranking comercios)",
@@ -473,6 +590,7 @@ def main() -> None:
     # Default action: if no specific mode is given, default to --evaluate
     if not (
         args.evaluate
+        or args.backfill_history
         or args.report
         or args.list
         or args.export
@@ -480,7 +598,29 @@ def main() -> None:
     ):
         args.evaluate = True
 
-    if args.html is not None:
+    if args.backfill_history:
+        try:
+            backfill_cities = cities_list or (
+                [args.city.strip()] if args.city else None
+            )
+            bf_result = backfill_basket_evolution(
+                config=config,
+                region=args.region,
+                cities=backfill_cities,
+                baskets_dir_override=baskets_dir_path,
+                basket_key=args.basket,
+                since=parsed_since,
+                until=parsed_until,
+            )
+            print_backfill_summary(bf_result)
+            if not bf_result.is_success:
+                sys.exit(1)
+        except Exception as exc:
+            logger.exception("Fallo en el backfill histórico de canastas: %s", exc)
+            print(f"\n[ERROR] Backfill histórico fallido: {exc}\n", file=sys.stderr)
+            sys.exit(1)
+
+    elif args.html is not None:
         try:
             target_out = (
                 Path(args.html).expanduser().resolve()

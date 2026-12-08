@@ -307,3 +307,264 @@ slots:
     economy_ean: "7798060850095"
     economy_label: "Crema de Leche Pasteurizada Tonadita 200 ml"
     economy_qty: 2
+
+  # -----------------------------------------------------------------------
+  # Additional Household Staple & Fresh Variable-Weight Slots (Chubut AR-U)
+  # Enables cross-chain parity for 2xxx PLUs and regional staple substitutes.
+  # -----------------------------------------------------------------------
+
+  - slot_id: huevos_frescos
+    label_es: "Huevos frescos (docena equivalente)"
+    slot_group: lacteos
+    is_fresh_variable_weight: true
+    target_quantity: 12.0
+    base_unit: u
+    min_pkg_base: 6.0
+    max_pkg_base: 30.0
+    min_unit_price_ars: 150
+    max_unit_price_ars: 1200
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\bhuevos?\\b"
+    exclude_patterns:
+      - "chocolat|pascua|kinder|sorpresa|candy|fideo|\\bfid\\b|pasta|flan|bizcoch|mayones|licor|raviol|gallet|golosin"
+
+  - slot_id: carne_picada_vacuna
+    label_es: "Carne vacuna picada fresca (por kg)"
+    slot_group: carnes
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.45
+    max_pkg_base: 2.0
+    min_unit_price_ars: 5500
+    max_unit_price_ars: 32000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "(?:carne\\s+picada|carne\\s+molida|\\bpicada\\s+(?:especial|comun|de\\s+novillo|de\\s+vaca|de\\b|magra)|^picada\\b)"
+    exclude_patterns:
+      - "pollo|cerdo|soja|vegetal|veggie|picadillo|alimento|gato|perro|pouch|cebolla|canela|nuez|azucar|tomate|aceituna|ajo|pimienta|empanada|tarta|menu\\s+asociados"
+
+  - slot_id: carne_asado_vacuno
+    label_es: "Asado / tapa de asado vacuno (por kg)"
+    slot_group: carnes
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.5
+    max_pkg_base: 3.0
+    min_unit_price_ars: 7000
+    max_unit_price_ars: 35000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\basado\\b"
+    exclude_patterns:
+      - "aderezo|salsa|cuchillo|condim|saboriz|carbon|lechon|cerdo|pollo|mani|alimento|gato|perro|snack|papas|repasador|menu\\s+asociados"
+
+  - slot_id: pollo_entero_fresco
+    label_es: "Pollo entero / trozado fresco o congelado (por kg)"
+    slot_group: carnes
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.5
+    max_pkg_base: 3.5
+    min_unit_price_ars: 2500
+    max_unit_price_ars: 18000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "(?:^pollo\\b|\\bpollo\\s+(?:entero|fresco|congelado|parrillero|pollolin|carrefour|san\\s+sebastian)|\\bpata\\s+muslo\\b|\\bpechuga\\s+de\\s+pollo\\b)"
+    exclude_patterns:
+      - "patita|nugget|reboz|crispy|milanesa|saboriz|sopa|caldo|rostiz|verdeo|arroz|raviol|empanada|pavo|alimento|gato|perro|menu\\s+asociados|hornead|grillad"
+
+  - slot_id: fruta_manzana
+    label_es: "Manzana fresca (por kg)"
+    slot_group: frutas_verduras
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.5
+    max_pkg_base: 3.0
+    min_unit_price_ars: 1200
+    max_unit_price_ars: 10000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "^manzanas?\\b"
+    exclude_patterns:
+      - "jugo|sidra|vinagre|mermelada|compota|pure|gallet|barrita|cereal|te\\b|infusion|yogur|postre|helado|shampoo|detergente|aromat|deshidrat"
+
+  - slot_id: fruta_banana
+    label_es: "Banana fresca (por kg)"
+    slot_group: frutas_verduras
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.5
+    max_pkg_base: 3.0
+    min_unit_price_ars: 1200
+    max_unit_price_ars: 9000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "^bananas?\\b"
+    exclude_patterns:
+      - "choco|dolca|yogur|postre|helado|licuado|leche|gallet|snack|chip|deshidrat|golosin|caramelo"
+
+  - slot_id: verdura_papa
+    label_es: "Papa fresca (por kg)"
+    slot_group: frutas_verduras
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.8
+    max_pkg_base: 5.0
+    min_unit_price_ars: 800
+    max_unit_price_ars: 8000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "^papas?\\b"
+    exclude_patterns:
+      - "frita|lays|pehuamar|gauchit|quento|baston|prefrit|congelad|mc\\s*cain|noisette|pure|noel|inalpa|snack|chip|rallad|lata"
+
+  - slot_id: verdura_cebolla
+    label_es: "Cebolla fresca (por kg)"
+    slot_group: frutas_verduras
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.8
+    max_pkg_base: 5.0
+    min_unit_price_ars: 800
+    max_unit_price_ars: 9000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "^cebollas?\\b"
+    exclude_patterns:
+      - "congelad|\\bcong\\b|cubos|cubeteada|deshidrat|escamas|polvo|picada|frasco|fco|sopa|snack|verdeo|atado"
+
+  - slot_id: verdura_tomate
+    label_es: "Tomate fresco (por kg)"
+    slot_group: frutas_verduras
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.8
+    max_pkg_base: 3.0
+    min_unit_price_ars: 1200
+    max_unit_price_ars: 14000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "^tomates?\\b"
+    exclude_patterns:
+      - "triturad|pure|salsa|ketchup|lata|cubeteado|pelado|canale|campagnola|inca|deshi|seco|frasco|fco|copetin|conserva|ensalada"
+
+  - slot_id: pan_lactal_molde
+    label_es: "Pan lactal / de molde (500 g equivalente)"
+    slot_group: panaderia
+    is_fresh_variable_weight: false
+    target_quantity: 0.5
+    base_unit: kg
+    min_pkg_base: 0.25
+    max_pkg_base: 0.8
+    min_unit_price_ars: 4000
+    max_unit_price_ars: 30000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\bpan\\s+(?:lactal|de\\s+molde|de\\s+mesa|blanco|salvado|integral|molde|masa\\s+madre|artesano|multigranos?)\\b"
+    exclude_patterns:
+      - "rallado|rebozador|dulce|pancho|hamburguesa|panal|pañal|babysec|congelad|sin\\s+tacc|libre\\s+de\\s+gluten|sin\\s+gluten|tostada|jabon"
+
+  - slot_id: azucar_comun
+    label_es: "Azúcar blanco común (1 kg)"
+    slot_group: almacen
+    is_fresh_variable_weight: false
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.8
+    max_pkg_base: 2.0
+    min_unit_price_ars: 900
+    max_unit_price_ars: 4500
+    is_storable: true
+    allowed_departments: []
+    include_patterns:
+      - "^azucar\\b"
+    exclude_patterns:
+      - "light|bajas\\s+calorias|impalpable|organica|mascabo|rubia|morena|edulcorante|sin\\s+azucar|hileret|nestum"
+
+  - slot_id: queso_crema_untable
+    label_es: "Queso crema untable clásico (290 g equivalente)"
+    slot_group: lacteos
+    is_fresh_variable_weight: false
+    target_quantity: 0.29
+    base_unit: kg
+    min_pkg_base: 0.18
+    max_pkg_base: 0.5
+    min_unit_price_ars: 8000
+    max_unit_price_ars: 35000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\bqueso\\b"
+      - "(?:untable|crema|casancrem|finlandia|cremon|mendicrim)"
+    exclude_patterns:
+      - "rallado|cheetos|palito|papa|snack|raviol|capelet|fideo|salsa|gallet|sin\\s+lactosa"
+
+  - slot_id: carne_nalga_bola_lomo
+    label_es: "Carne vacuna para milanesa — nalga / bola de lomo (1 kg)"
+    slot_group: carnes
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.4
+    max_pkg_base: 2.5
+    min_unit_price_ars: 8000
+    max_unit_price_ars: 32000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "(?:\\bnalga\\b|\\bbola\\s+de\\s+lomo\\b)"
+    exclude_patterns:
+      - "cerdo|pollo|soja|vegan|vegetal|rebozad|milanesa\\s+de\\s+pollo|sin\\s+gluten|sin\\s+tacc"
+
+  - slot_id: verdura_zanahoria
+    label_es: "Zanahoria fresca (1 kg)"
+    slot_group: verduras
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.25
+    max_pkg_base: 3.0
+    min_unit_price_ars: 400
+    max_unit_price_ars: 8000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\bzanahoria\\b"
+    exclude_patterns:
+      - "broncead|crema|sapolan|hidrat|protector|cubos|lata|arveja|deshidrat|jugo|ensalada|tarta|sopa|pure|rallad|conserva"
+
+  - slot_id: pan_comun_mesa
+    label_es: "Pan común / flauta / de mesa (1 kg equivalente)"
+    slot_group: panaderia
+    is_fresh_variable_weight: true
+    target_quantity: 1.0
+    base_unit: kg
+    min_pkg_base: 0.2
+    max_pkg_base: 1.5
+    min_unit_price_ars: 2000
+    max_unit_price_ars: 30000
+    is_storable: false
+    allowed_departments: []
+    include_patterns:
+      - "\\bpan\\s+(?:flauta|felipe|frances|mignon|lactal|de\\s+molde|de\\s+mesa|blanco|salvado|integral|molde|masa\\s+madre|artesano|multigranos?)\\b"
+    exclude_patterns:
+      - "rallado|rebozador|dulce|pancho|hamburguesa|panal|pañal|babysec|huggies|pampers|congelad|tostada|jabon|fideo|vino|grisin|rapidita"

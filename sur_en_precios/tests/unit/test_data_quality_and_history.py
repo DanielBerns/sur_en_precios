@@ -116,7 +116,7 @@ def _make_mock_sepa_zip(
             ic, ib, isuc = store_code.split("-")
             lines.append(
                 f"{ic}|{ib}|{isuc}|{ean}|1|ACEITE GIRASOL NATURA 900 ML|900|ML|NATURA|"
-                f"{p_list:.2f}|{p_list/0.9:.2f}|1|L|{p1}|{l1}||\n"
+                f"{p_list:.2f}|{p_list / 0.9:.2f}|1|L|{p1}|{l1}||\n"
             )
         # Non-AR-U store row should be filtered out
         lines.append(
@@ -185,7 +185,9 @@ def test_duckdb_history_store_ingest_and_dq_gate(tmp_path: Path) -> None:
     try:
         reasons = {
             r[0]
-            for r in con.execute("SELECT DISTINCT reason FROM v_dq_anomalies").fetchall()
+            for r in con.execute(
+                "SELECT DISTINCT reason FROM v_dq_anomalies"
+            ).fetchall()
         }
         assert "CROSS_STORE_OUTLIER" in reasons
         assert "BOUNCE_BACK_OUTLIER" in reasons

@@ -22,7 +22,13 @@ from sur_en_precios.adapters.database.catalog_slots import (
     build_readonly_immutable_uri,
     resolve_active_public_db,
 )
+from sur_en_precios.adapters.history_reader import LocalHistoryReader
 from sur_en_precios.config import Config, read_config
+from sur_en_precios.domain.product_slots import (
+    ProductSlotSpec,
+    default_slots_path,
+    load_slots_yaml,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +77,9 @@ class McpDataContext:
         self._evolution_engine: Engine | None = None
         self._evolution_session_factory: sessionmaker[Session] | None = None
 
+        self._slots_cache_key: tuple[Path, int] | None = None
+        self._slots_cache: list[ProductSlotSpec] | None = None
+
     @classmethod
     def from_workdir(cls, workdir: Path | None = None) -> McpDataContext:
         """Loads Config from explicit workdir, WORKING_DIRECTORY, or default path."""
@@ -102,6 +111,56 @@ class McpDataContext:
     def has_evolution_db(self) -> bool:
         db_path = self._config.get_evolution_db_path()
         return db_path.exists() and db_path.stat().st_size > 0
+
+    @property
+    def history_dir(self) -> Path:
+        return (
+            self._config.workdir / self._config.settings.history.history_dir
+        ).resolve()
+
+    @property
+    def raw_dir(self) -> Path:
+        return (
+            self._config.workdir / self._config.settings.scraper.raw_storage_dir
+        ).resolve()
+
+    @property
+    def baskets_dir(self) -> Path:
+        return (
+            self._config.workdir / self._config.settings.evolution.baskets_dir
+        ).resolve()
+
+    @property
+    def has_history_db(self) -> bool:
+        return LocalHistoryReader(self.history_dir).is_available
+
+    def get_history_reader(self) -> LocalHistoryReader:
+        """Returns a strictly read-only LocalHistoryReader for DuckDB/Parquet history."""
+        return LocalHistoryReader(self.history_dir)
+
+    @property
+    def slots_path(self) -> Path:
+        """Resolves the active Product Slots YAML (workdir override or package default)."""
+        workdir_override = (
+            self._config.workdir / "data" / "slots" / "chubut_slots_v1.yaml"
+        )
+        if workdir_override.is_file():
+            return workdir_override.resolve()
+        return default_slots_path()
+
+    def load_slots(self) -> list[ProductSlotSpec]:
+        """Loads and caches ProductSlotSpec definitions, refreshing if file mtime changes."""
+        path = self.slots_path
+        if not path.is_file():
+            return []
+        mtime_ns = path.stat().st_mtime_ns
+        key = (path, mtime_ns)
+        if self._slots_cache_key == key and self._slots_cache is not None:
+            return list(self._slots_cache)
+        loaded = load_slots_yaml(path)
+        self._slots_cache_key = key
+        self._slots_cache = loaded
+        return list(loaded)
 
     def _ensure_public_session_factory(self) -> sessionmaker[Session]:
         active_path, active_slot, is_populated = self.get_public_db_info()

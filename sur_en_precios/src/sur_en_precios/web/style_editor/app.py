@@ -170,7 +170,9 @@ def create_style_editor_app(
             expected_names = set(current_state.values.keys())
             raw_tokens = payload.get("tokens")
             if not isinstance(raw_tokens, dict):
-                raise PaletteValidationError("Request body must include a 'tokens' mapping.")
+                raise PaletteValidationError(
+                    "Request body must include a 'tokens' mapping."
+                )
 
             normalized, resolved_scheme = validate_palette_values(
                 raw_tokens,
@@ -202,7 +204,9 @@ def create_style_editor_app(
             payload: dict[str, Any] = request.get_json(force=True) or {}
             raw_tokens = payload.get("tokens")
             if not isinstance(raw_tokens, dict):
-                raise PaletteValidationError("Request body must include a 'tokens' mapping.")
+                raise PaletteValidationError(
+                    "Request body must include a 'tokens' mapping."
+                )
 
             updated_state = save_palette_to_style_css(
                 values=raw_tokens,
@@ -258,7 +262,11 @@ def create_style_editor_app(
                 if isinstance(k, str) and k.startswith("--color-"):
                     merged_tokens[k] = v
 
-            scheme_hint = parsed.get("color_scheme") if isinstance(parsed.get("color_scheme"), str) else None
+            scheme_hint = (
+                parsed.get("color_scheme")
+                if isinstance(parsed.get("color_scheme"), str)
+                else None
+            )
             normalized, resolved_scheme = validate_palette_values(
                 merged_tokens,
                 expected_names,
@@ -305,7 +313,9 @@ def create_style_editor_app(
             description = str(payload.get("description") or "").strip()
             raw_tokens = payload.get("tokens")
             if not isinstance(raw_tokens, dict):
-                raise PaletteValidationError("Request body must include a 'tokens' mapping.")
+                raise PaletteValidationError(
+                    "Request body must include a 'tokens' mapping."
+                )
 
             current_state = parse_style_css_palette(target_css_path)
             preset = save_user_preset(
@@ -330,7 +340,9 @@ def create_style_editor_app(
         try:
             deleted = delete_user_preset(slug=slug, user_palettes_dir=user_palettes_dir)
             if not deleted:
-                return jsonify({"error": f"Preset personalizado '{slug}' no encontrado."}), 404
+                return jsonify(
+                    {"error": f"Preset personalizado '{slug}' no encontrado."}
+                ), 404
             return jsonify({"status": "deleted", "slug": slug}), 200
         except PaletteValidationError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -347,7 +359,9 @@ def create_style_editor_app(
                 payload: dict[str, Any] = request.get_json(force=True) or {}
                 raw_tokens = payload.get("tokens")
                 if not isinstance(raw_tokens, dict):
-                    raise PaletteValidationError("Request body must include a 'tokens' mapping.")
+                    raise PaletteValidationError(
+                        "Request body must include a 'tokens' mapping."
+                    )
                 output_css = apply_palette_to_css_text(
                     original_css,
                     raw_tokens,
@@ -378,7 +392,9 @@ def create_style_editor_app(
             payload: dict[str, Any] = request.get_json(force=True) or {}
             raw_tokens = payload.get("tokens")
             if not isinstance(raw_tokens, dict):
-                raise PaletteValidationError("Request body must include a 'tokens' mapping.")
+                raise PaletteValidationError(
+                    "Request body must include a 'tokens' mapping."
+                )
 
             current_state = parse_style_css_palette(target_css_path)
             normalized, resolved_scheme = validate_palette_values(

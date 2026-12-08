@@ -7,8 +7,10 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
+from mcp.server.mcpserver.exceptions import ToolError
 
 from sur_en_precios.mcp.server import create_mcp_server
 from tests.unit.test_mcp_service import _populate_full_workdir
@@ -33,20 +35,38 @@ def test_mcp_server_in_memory_registry_tools_resources_prompts(
             "list_baskets",
             "get_basket_details",
             "optimize_basket",
+            "list_product_slots",
+            "preview_slot_matches",
+            "validate_basket",
+            "build_basket_yaml",
+            "save_benchmark_basket",
+            "get_history_coverage_status",
+            "analyze_adhoc_basket_history",
+            "get_article_price_history",
             "list_tracked_baskets",
             "get_basket_trend",
             "compare_cities_basket",
             "rank_basket_stores",
             "get_inflation_drivers",
         }
-        assert expected_tools.issubset(tool_names)
+        assert expected_tools == tool_names
 
-        # Every tool must advertise read-only, non-destructive annotations and output schema
+        # All tools except save_benchmark_basket must advertise read_only_hint=True; none destructive
         for tool in tools:
             assert tool.annotations is not None
-            assert tool.annotations.read_only_hint is True
             assert tool.annotations.destructive_hint is False
             assert tool.output_schema is not None
+            if tool.name == "save_benchmark_basket":
+                assert tool.annotations.read_only_hint is False
+            else:
+                assert tool.annotations.read_only_hint is True
+
+        # Domain/validation errors must raise clean ToolError messages (with actionable text)
+        with pytest.raises(ToolError, match="Comodoro Rivadavia"):
+            await server.call_tool("list_stores", {"city": "Comodoro"})
+
+        with pytest.raises(ToolError, match="0000000000000"):
+            await server.call_tool("get_article_price_stats", {"ean": "0000000000000"})
 
         # Call catalog status and search via MCPServer dispatch
         status_res = await server.call_tool("get_catalog_status", {})
@@ -68,6 +88,8 @@ def test_mcp_server_in_memory_registry_tools_resources_prompts(
         resource_uris = {str(r.uri) for r in resources}
         assert "surenprecios://catalog/status" in resource_uris
         assert "surenprecios://catalog/departments" in resource_uris
+        assert "surenprecios://catalog/slots" in resource_uris
+        assert "surenprecios://history/status" in resource_uris
 
         status_contents = list(
             await server.read_resource("surenprecios://catalog/status")
@@ -118,7 +140,7 @@ def test_mcp_server_stdio_subprocess_roundtrip(tmp_path: Path) -> None:
                 assert init_result.server_info.name == "sur-en-precios"
 
                 tools_resp = await session.list_tools()
-                assert len(tools_resp.tools) == 14
+                assert len(tools_resp.tools) == 22
 
                 status_call = await session.call_tool("get_catalog_status", {})
                 assert status_call.is_error is False
@@ -151,5 +173,15 @@ def test_mcp_server_stdio_subprocess_roundtrip(tmp_path: Path) -> None:
                 assert trend_call.is_error is False
                 assert trend_call.structured_content is not None
                 assert len(trend_call.structured_content["points"]) == 2
+
+                # Over stdio JSON-RPC, ToolError returns is_error=True with the clean message
+                bad_city_call = await session.call_tool(
+                    "list_stores", {"city": "Comodoro"}
+                )
+                assert bad_city_call.is_error is True
+                bad_city_text = " ".join(
+                    getattr(c, "text", "") for c in (bad_city_call.content or [])
+                )
+                assert "Comodoro Rivadavia" in bad_city_text
 
     asyncio.run(_run_stdio())

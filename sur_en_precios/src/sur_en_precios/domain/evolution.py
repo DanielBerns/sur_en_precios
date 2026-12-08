@@ -22,7 +22,7 @@ import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Literal, Optional, Sequence, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -54,15 +54,27 @@ __all__ = [
 
 @dataclass(frozen=True)
 class EvolutionBasketItem:
-    """A single tracked line of a benchmark basket."""
+    """A single tracked line of a benchmark basket (fixed EAN or homogeneous slot)."""
 
     ean: str
     quantity: int = 1
     numerator: int = 1
     denominator: int = 1
     name: Optional[str] = None
+    item_kind: Literal["ean", "slot"] = "ean"
+    slot_id: Optional[str] = None
+    target_quantity: Optional[float] = None
+    base_unit: Optional[str] = None
+    selection_policy: str = "cheapest_unit_price"
 
     def __post_init__(self) -> None:
+        if self.item_kind == "slot":
+            if not self.slot_id:
+                raise ValueError("Slot basket item must declare a non-empty slot_id")
+            if self.target_quantity is not None and self.target_quantity <= 0:
+                raise ValueError(
+                    f"Invalid target_quantity {self.target_quantity} for slot '{self.slot_id}'"
+                )
         if not self.ean:
             raise ValueError("Basket item EAN cannot be empty")
         if self.quantity <= 0:
@@ -71,6 +83,10 @@ class EvolutionBasketItem:
             raise ValueError(
                 f"Invalid factor {self.numerator}/{self.denominator} for EAN {self.ean}"
             )
+
+    @property
+    def is_slot(self) -> bool:
+        return self.item_kind == "slot"
 
     def line_cost(self, unit_price: int) -> int:
         """Cost of this basket line at the given unit price (integer ARS)."""
@@ -96,16 +112,38 @@ class EvolutionBasketSpec:
             raise ValueError(f"Basket '{self.key}' contains duplicated EANs")
 
     @property
+    def has_slots(self) -> bool:
+        return any(it.is_slot for it in self.items)
+
+    @property
+    def ean_items(self) -> Tuple[EvolutionBasketItem, ...]:
+        return tuple(it for it in self.items if not it.is_slot)
+
+    @property
+    def slot_items(self) -> Tuple[EvolutionBasketItem, ...]:
+        return tuple(it for it in self.items if it.is_slot)
+
+    @property
     def composition_hash(self) -> str:
         """Stable fingerprint of the basket composition.
 
         Two evaluations are only directly comparable over time when they share
-        the same composition hash (same EANs, quantities and factors).
+        the same composition hash (same EANs/slots, quantities and factors).
         """
-        canonical = "|".join(
-            f"{it.ean}:{it.quantity}:{it.numerator}:{it.denominator}"
-            for it in sorted(self.items, key=lambda i: i.ean)
-        )
+        parts: List[str] = []
+        for it in sorted(self.items, key=lambda i: i.ean):
+            if it.is_slot:
+                qty_s = (
+                    f"{it.target_quantity:g}"
+                    if it.target_quantity is not None
+                    else "default"
+                )
+                parts.append(
+                    f"slot:{it.slot_id}:{qty_s}:{it.base_unit or ''}:{it.selection_policy}"
+                )
+            else:
+                parts.append(f"{it.ean}:{it.quantity}:{it.numerator}:{it.denominator}")
+        canonical = "|".join(parts)
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
 
 
@@ -133,6 +171,8 @@ class ItemEvaluation:
     reference_price: Optional[int] = None
     max_price: Optional[int] = None
     cheapest_store_code: Optional[str] = None
+    item_kind: Literal["ean", "slot"] = "ean"
+    slot_id: Optional[str] = None
 
     @property
     def is_matched(self) -> bool:
@@ -286,6 +326,8 @@ class BasketEvolutionEvaluator:
                 numerator=item.numerator,
                 denominator=item.denominator,
                 stores_count=len(store_prices),
+                item_kind=item.item_kind,
+                slot_id=item.slot_id,
             )
             if store_prices:
                 matched += 1

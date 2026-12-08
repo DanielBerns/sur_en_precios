@@ -401,7 +401,9 @@ def _seed_fallback_public_data(session: Session) -> tuple[str, str]:
     return PREVIEW_SAMPLE_EAN, cat_almacen.slug
 
 
-def _seed_preview_user_and_basket(user_session: Session, sample_ean: str) -> tuple[int, int, str]:
+def _seed_preview_user_and_basket(
+    user_session: Session, sample_ean: str
+) -> tuple[int, int, str]:
     """Ensures a preview admin user and a populated sample basket exist in user_data.sqlite."""
     admin_user = user_session.scalars(
         select(User).where(User.username == "admin_preview")
@@ -425,10 +427,34 @@ def _seed_preview_user_and_basket(user_session: Session, sample_ean: str) -> tup
             name="Canasta Familiar Patagónica (Vista Previa)",
             is_public=True,
             items=[
-                BasketItem(ean=sample_ean, quantity=2, selected=True, numerator=2, denominator=1),
-                BasketItem(ean="7790272000105", quantity=1, selected=True, numerator=1, denominator=1),
-                BasketItem(ean="7790742000018", quantity=4, selected=True, numerator=4, denominator=1),
-                BasketItem(ean="7790070411713", quantity=3, selected=True, numerator=3, denominator=1),
+                BasketItem(
+                    ean=sample_ean,
+                    quantity=2,
+                    selected=True,
+                    numerator=2,
+                    denominator=1,
+                ),
+                BasketItem(
+                    ean="7790272000105",
+                    quantity=1,
+                    selected=True,
+                    numerator=1,
+                    denominator=1,
+                ),
+                BasketItem(
+                    ean="7790742000018",
+                    quantity=4,
+                    selected=True,
+                    numerator=4,
+                    denominator=1,
+                ),
+                BasketItem(
+                    ean="7790070411713",
+                    quantity=3,
+                    selected=True,
+                    numerator=3,
+                    denominator=1,
+                ),
             ],
         )
         user_session.add(basket)
@@ -471,7 +497,9 @@ def build_preview_public_app(
     @public_app.before_request
     def _configure_preview_request() -> Response | None:
         # Always serve the active target style_css_path with no-store caching
-        if style_css_path is not None and request.path.endswith("/static/css/style.css"):
+        if style_css_path is not None and request.path.endswith(
+            "/static/css/style.css"
+        ):
             css_bytes = style_css_path.read_bytes()
             return Response(
                 css_bytes,

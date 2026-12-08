@@ -21,10 +21,7 @@ __all__ = ["main", "run_periodic_pipeline"]
 
 def _default_slots_path() -> Path:
     return (
-        Path(__file__).resolve().parents[3]
-        / "data"
-        / "slots"
-        / "chubut_slots_v1.yaml"
+        Path(__file__).resolve().parents[3] / "data" / "slots" / "chubut_slots_v1.yaml"
     )
 
 

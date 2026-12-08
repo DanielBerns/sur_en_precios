@@ -11,7 +11,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from sqlalchemy import create_engine, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session
 
 from sur_en_precios.adapters.database.repositories import (
     SqlAlchemyCatalogRepository,
@@ -25,7 +25,6 @@ from sur_en_precios.adapters.sepa_archive import SepaArchiveError, ZipSepaDatase
 from sur_en_precios.domain.cleaner.article_cleaner import ArticleCleaner
 from sur_en_precios.domain.models_public import (
     Article,
-    Category,
     DailyPrice,
     DailyProductMetric,
     PointOfSale,
@@ -39,8 +38,9 @@ from sur_en_precios.domain.normalizers import (
     normalize_city,
 )
 from sur_en_precios.domain.ports import SepaDatasetPort
-from sur_en_precios.domain.services import PriceMetricsCalculator
+from sur_en_precios.domain.services import PriceMetricsCalculator, calculate_unit_price
 from sur_en_precios.domain.taxonomy.classifier import TaxonomyClassifier
+from sur_en_precios.tools.repair_catalog import ensure_taxonomy_categories
 
 
 class ProcessAndPublishRegionUseCase:
@@ -70,21 +70,8 @@ class ProcessAndPublishRegionUseCase:
         self, price: int, pkg_amount: Optional[float], pkg_unit: Optional[str]
     ) -> Optional[float]:
         """Calculates normalized unit price (ARS per kg or liter or unit)."""
-        if not pkg_amount or pkg_amount <= 0 or not pkg_unit:
-            return None
-
-        unit = pkg_unit.lower()
-        if unit in ("ml", "cc"):
-            # Normalize to liters
-            base_amt = pkg_amount / 1000.0
-            return round(price / base_amt, 2)
-        elif unit in ("g", "gr"):
-            # Normalize to kilograms
-            base_amt = pkg_amount / 1000.0
-            return round(price / base_amt, 2)
-        elif unit in ("l", "lt", "kg", "u", "un"):
-            return round(price / pkg_amount, 2)
-        return None
+        unit_price, _ = calculate_unit_price(price, pkg_amount, pkg_unit)
+        return unit_price
 
     def execute(
         self, raw_date_dir: Path, output_db_path: Path, process_date: date
@@ -128,6 +115,7 @@ class ProcessAndPublishRegionUseCase:
             category_map: Dict[Tuple[str, str], int] = {}
 
             with Session(engine) as session:
+                category_map, _ = ensure_taxonomy_categories(session)
                 for a_ean, a_amt, a_unit, a_cat_id in session.execute(
                     select(
                         Article.ean,
@@ -137,14 +125,6 @@ class ProcessAndPublishRegionUseCase:
                     )
                 ).all():
                     known_articles[a_ean] = (a_amt, a_unit, a_cat_id)
-
-                for cat in session.execute(
-                    select(Category)
-                    .where(Category.level == 2)
-                    .options(joinedload(Category.parent))
-                ).scalars():
-                    parent_name = cat.parent.name if cat.parent else "Almacén"
-                    category_map[(parent_name, cat.name)] = cat.id
 
             work_temp_base = (
                 self._temp_dir or (output_db_path.parent / "tmp")
@@ -298,9 +278,9 @@ class ProcessAndPublishRegionUseCase:
                             raw_p = row.get("productos_precio_lista") or ""
                             try:
                                 price_val = float(raw_p)
-                                if price_val <= 0:
-                                    continue
                                 price_int = round(price_val)
+                                if price_int <= 0:
+                                    continue
                             except (ValueError, TypeError):
                                 continue
 

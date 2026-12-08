@@ -134,7 +134,7 @@ class ArticleCleaner:
         ean = str(ean).strip()
         raw_desc = normalize_nfc(raw_description).strip()
         brand_name = clean_brand_name(raw_brand)
-        pkg_info = parse_package(raw_package)
+        pkg_info = parse_package(raw_package, raw_description=raw_desc)
 
         cleaned_tags: List[str] = []
         if raw_tags:

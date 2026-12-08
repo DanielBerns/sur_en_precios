@@ -12,15 +12,20 @@ from sur_en_precios.domain.cleaner.text_utils import (
     title_case_spanish,
 )
 
-# Known generic/unbranded strings in retail databases
+# Known generic/unbranded strings in retail databases (accent-stripped lowercase)
 UNBRANDED_TERMS = {
     "sin marca",
-    "sin marca ",
     "sinn marca",
     "sinmarca",
     "sin",
     "generico",
+    "generica",
     "no informa",
+    "no aplica",
+    "no aplica marca",
+    "sin especificar",
+    "n/a",
+    "na",
     "s/m",
     "s/d",
 }
@@ -33,6 +38,7 @@ def clean_brand_name(raw_brand: str | None) -> Optional[str]:
         'hawaian ' -> 'Hawaian'
         "kellogg's  " -> "Kellogg's"
         'sin marca' -> None
+        'no aplica marca' -> None
         'molino cañuelas ' -> 'Molino Cañuelas'
     """
     if not raw_brand:
@@ -44,7 +50,7 @@ def clean_brand_name(raw_brand: str | None) -> Optional[str]:
     if not cleaned:
         return None
 
-    if cleaned.lower() in UNBRANDED_TERMS:
+    if strip_accents(cleaned.lower()) in UNBRANDED_TERMS:
         return None
 
     return title_case_spanish(cleaned)

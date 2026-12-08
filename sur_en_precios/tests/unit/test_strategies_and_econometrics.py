@@ -47,7 +47,12 @@ def _sample_slots() -> list[ProductSlotSpec]:
             is_storable=True,
             allowed_departments=("almacen",),
             include_patterns=(r"\baceite\b", r"\bgirasol\b"),
-            exclude_patterns=(r"\boliva\b", r"\bvinagre\b", r"\bcanola\b", r"\baerosol\b"),
+            exclude_patterns=(
+                r"\boliva\b",
+                r"\bvinagre\b",
+                r"\bcanola\b",
+                r"\baerosol\b",
+            ),
             leader_ean="7790272001005",
             leader_label="Aceite Girasol Natura 900 ml",
             leader_qty=2,
@@ -154,8 +159,12 @@ slots:
 def test_city_day_strategies_two_store_and_commuter() -> None:
     slots = _sample_slots()
     trelew_stores = {
-        "10-1-162": StoreInfo("10-1-162", "Hipermercado Carrefour", "Trelew", "Trelew", -43.2575, -65.3055),
-        "2-1-12": StoreInfo("2-1-12", "La Anonima", "Centro", "Trelew", -43.2470, -65.3107),
+        "10-1-162": StoreInfo(
+            "10-1-162", "Hipermercado Carrefour", "Trelew", "Trelew", -43.2575, -65.3055
+        ),
+        "2-1-12": StoreInfo(
+            "2-1-12", "La Anonima", "Centro", "Trelew", -43.2470, -65.3107
+        ),
         "9-1-752": StoreInfo("9-1-752", "Vea", "Ruta 7", "Trelew", -43.2648, -65.2797),
     }
     trelew_offers = {
@@ -165,7 +174,9 @@ def test_city_day_strategies_two_store_and_commuter() -> None:
             SlotOffer("9-1-752", "7790272001005", 5200.0, 5777.78, 0.9),
             SlotOffer("10-1-162", "7798316700808", 4000.0, 4444.44, 0.9),
             SlotOffer("2-1-12", "7798316700808", 3800.0, 4222.22, 0.9),
-            SlotOffer("9-1-752", "7790000000099", 3600.0, 4000.0, 0.9),  # agnostic cheapest
+            SlotOffer(
+                "9-1-752", "7790000000099", 3600.0, 4000.0, 0.9
+            ),  # agnostic cheapest
         ],
         "manteca": [
             SlotOffer("10-1-162", "7793940054006", 4600.0, 23000.0, 0.2),
@@ -189,7 +200,10 @@ def test_city_day_strategies_two_store_and_commuter() -> None:
     # 2-store split (Carrefour oil 9000 + La Anonima butter 8400 = 17400)
     assert res_tw.leader_two_store_opt == 17400.0
     assert res_tw.leader_multi_opt_strict == 17400.0
-    assert res_tw.s2_leader_two_store_saving_pct is not None and res_tw.s2_leader_two_store_saving_pct > 4.0
+    assert (
+        res_tw.s2_leader_two_store_saving_pct is not None
+        and res_tw.s2_leader_two_store_saving_pct > 4.0
+    )
     assert res_tw.leader_storable_fallback is not None
     assert res_tw.leader_perishable_fallback is not None
 
@@ -225,26 +239,73 @@ def test_city_day_strategies_two_store_and_commuter() -> None:
     )
     assert comm.gross_saving_single_ars == 1800.0
     assert comm.gross_saving_single_pct == 9.0
-    assert comm.breakeven_spend_bus_ars is not None and comm.breakeven_spend_bus_ars > 30000.0
+    assert (
+        comm.breakeven_spend_bus_ars is not None
+        and comm.breakeven_spend_bus_ars > 30000.0
+    )
 
 
 def test_package_size_pairs_and_timing() -> None:
     arts = [
         ArticleSizePrice(
-            "1", "Arroz Largo Fino Molinos Ala 500 g", "Arroz Largo Fino 500 g",
-            "Molinos Ala", "Almacén", "Arroz y Legumbres", 0.5, "kg", 1400.0, 1300.0, 2800.0, 2600.0, 4
+            "1",
+            "Arroz Largo Fino Molinos Ala 500 g",
+            "Arroz Largo Fino 500 g",
+            "Molinos Ala",
+            "Almacén",
+            "Arroz y Legumbres",
+            0.5,
+            "kg",
+            1400.0,
+            1300.0,
+            2800.0,
+            2600.0,
+            4,
         ),
         ArticleSizePrice(
-            "2", "Arroz Largo Fino Molinos Ala 1 kg", "Arroz Largo Fino 1 kg",
-            "Molinos Ala", "Almacén", "Arroz y Legumbres", 1.0, "kg", 1600.0, 1500.0, 1600.0, 1500.0, 4
+            "2",
+            "Arroz Largo Fino Molinos Ala 1 kg",
+            "Arroz Largo Fino 1 kg",
+            "Molinos Ala",
+            "Almacén",
+            "Arroz y Legumbres",
+            1.0,
+            "kg",
+            1600.0,
+            1500.0,
+            1600.0,
+            1500.0,
+            4,
         ),
         ArticleSizePrice(
-            "3", "Aceite Girasol Cocinero 900 ml", "Aceite Girasol 900 ml",
-            "Cocinero", "Almacén", "Aceites y Vinagres", 0.9, "L", 4050.0, 3960.0, 4500.0, 4400.0, 4
+            "3",
+            "Aceite Girasol Cocinero 900 ml",
+            "Aceite Girasol 900 ml",
+            "Cocinero",
+            "Almacén",
+            "Aceites y Vinagres",
+            0.9,
+            "L",
+            4050.0,
+            3960.0,
+            4500.0,
+            4400.0,
+            4,
         ),
         ArticleSizePrice(
-            "4", "Aceite Girasol Cocinero 1.5 L", "Aceite Girasol 1.5 L",
-            "Cocinero", "Almacén", "Aceites y Vinagres", 1.5, "L", 7500.0, 7350.0, 5000.0, 4900.0, 4
+            "4",
+            "Aceite Girasol Cocinero 1.5 L",
+            "Aceite Girasol 1.5 L",
+            "Cocinero",
+            "Almacén",
+            "Aceites y Vinagres",
+            1.5,
+            "L",
+            7500.0,
+            7350.0,
+            5000.0,
+            4900.0,
+            4,
         ),
     ]
     pairs = evaluate_package_size_pairs(arts)
@@ -260,11 +321,21 @@ def test_package_size_pairs_and_timing() -> None:
         for d in range(1, 29)
     ]
     timing = evaluate_monthly_timing(
-        city="Trelew", year_month="2026-11", basket_label="A", sub_basket="storable", series=pts
+        city="Trelew",
+        year_month="2026-11",
+        basket_label="A",
+        sub_basket="storable",
+        series=pts,
     )
     assert timing is not None
-    assert timing.nominal_end_vs_payday_pct is not None and timing.nominal_end_vs_payday_pct > 2.0
-    assert timing.detrended_payday_pct is not None and abs(timing.detrended_payday_pct) < 0.05
+    assert (
+        timing.nominal_end_vs_payday_pct is not None
+        and timing.nominal_end_vs_payday_pct > 2.0
+    )
+    assert (
+        timing.detrended_payday_pct is not None
+        and abs(timing.detrended_payday_pct) < 0.05
+    )
 
 
 def test_econometrics_fe_recovery_and_power_gate() -> None:
@@ -277,9 +348,11 @@ def test_econometrics_fe_recovery_and_power_gate() -> None:
     assert pa.distinct_months == 2
 
     # 3 complete months -> CONFIRMATORY
-    dates_3m = [date(2026, 9, d) for d in range(1, 30)] + [
-        date(2026, 10, d) for d in range(1, 31)
-    ] + [date(2026, 11, d) for d in range(1, 30)]
+    dates_3m = (
+        [date(2026, 9, d) for d in range(1, 30)]
+        + [date(2026, 10, d) for d in range(1, 31)]
+        + [date(2026, 11, d) for d in range(1, 30)]
+    )
     assert assess_temporal_power(dates_3m).power_status == "CONFIRMATORY"
 
     # Synthetic panel recovery: true +2% markup in days 1–5 (so days 6–15, 16–25, 26–31 are -0.02)

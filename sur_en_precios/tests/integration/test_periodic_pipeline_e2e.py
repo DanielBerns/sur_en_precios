@@ -47,11 +47,56 @@ def _write_synthetic_day_zip(zip_path: Path, day_idx: int) -> None:
         promo_l = "15% con cualquier medio de pago" if promo_p else ""
 
         catalog = [
-            ("7790272001005", "ACEITE GIRASOL NATURA 900 ML", "900", "ML", "NATURA", 4800.0, 4600.0, 5100.0),
-            ("7798316700808", "ACEITE GIRASOL LEGITIMO 900 ML", "900", "ML", "LEGITIMO", 4000.0, 3850.0, 4200.0),
-            ("7790272001029", "ACEITE GIRASOL NATURA 1.5 L", "1.5", "L", "NATURA", 6900.0, 6700.0, 7200.0),
-            ("7793940054006", "MANTECA LA SERENISIMA 200 G", "200", "G", "LA SERENISIMA", 4600.0, 4400.0, 4800.0),
-            ("7798085370080", "MANTECA PRIMER PREMIO 200 G", "200", "G", "PRIMER PREMIO", 3500.0, 3600.0, 3700.0),
+            (
+                "7790272001005",
+                "ACEITE GIRASOL NATURA 900 ML",
+                "900",
+                "ML",
+                "NATURA",
+                4800.0,
+                4600.0,
+                5100.0,
+            ),
+            (
+                "7798316700808",
+                "ACEITE GIRASOL LEGITIMO 900 ML",
+                "900",
+                "ML",
+                "LEGITIMO",
+                4000.0,
+                3850.0,
+                4200.0,
+            ),
+            (
+                "7790272001029",
+                "ACEITE GIRASOL NATURA 1.5 L",
+                "1.5",
+                "L",
+                "NATURA",
+                6900.0,
+                6700.0,
+                7200.0,
+            ),
+            (
+                "7793940054006",
+                "MANTECA LA SERENISIMA 200 G",
+                "200",
+                "G",
+                "LA SERENISIMA",
+                4600.0,
+                4400.0,
+                4800.0,
+            ),
+            (
+                "7798085370080",
+                "MANTECA PRIMER PREMIO 200 G",
+                "200",
+                "G",
+                "PRIMER PREMIO",
+                3500.0,
+                3600.0,
+                3700.0,
+            ),
         ]
         for ean, desc, qty, unit, brand, p_la_tw, p_car_tw, p_la_rw in catalog:
             rows.append(

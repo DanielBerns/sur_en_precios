@@ -155,6 +155,11 @@ DEFAULT_TAXONOMY: List[DepartmentDef] = [
                 "Mantecas, margarinas y cremas de leche",
             ),
             SubcategoryDef(
+                "Huevos",
+                "lacteos-huevos",
+                "Huevos frescos blancos, de color, de campo y maples",
+            ),
+            SubcategoryDef(
                 "Fiambres y Embutidos",
                 "lacteos-fiambres-y-embutidos",
                 "Jamón, paleta, salchichas, salame y fiambres",
@@ -424,6 +429,11 @@ DEFAULT_TAXONOMY: List[DepartmentDef] = [
                 "Bazar, Iluminación y Ferretería",
                 "electro-bazar-e-iluminacion",
                 "Lámparas LED, pilas, vajilla, sartenes y bazar",
+            ),
+            SubcategoryDef(
+                "Automotor y Lubricantes",
+                "electro-automotor-y-lubricantes",
+                "Aceites de motor, lubricantes, aditivos y accesorios automotor",
             ),
             SubcategoryDef(
                 "Hogar General", "electro-general", "Otros artículos para el hogar"

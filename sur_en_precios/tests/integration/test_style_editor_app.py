@@ -66,7 +66,9 @@ def test_embedded_same_origin_public_app_preview_routes(tmp_path: Path) -> None:
     for route_info in preview_env.get_preview_routes():
         url = route_info["url"]
         res = client.get(url)
-        assert res.status_code == 200, f"Preview route {url} failed with {res.status_code}"
+        assert res.status_code == 200, (
+            f"Preview route {url} failed with {res.status_code}"
+        )
         body = res.get_data(as_text=True)
         assert "style.css" in body
 

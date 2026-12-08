@@ -10,6 +10,8 @@ from typing import List, Optional
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from sur_en_precios.adapters.database.repositories import _sql_unaccent_lower
+from sur_en_precios.domain.cleaner.text_utils import strip_accents
 from sur_en_precios.domain.evolution import (
     CityBasketEvaluation,
     EvolutionBasketSpec,
@@ -156,6 +158,8 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
             items=[
                 BasketCityItemModel(
                     ean=it.ean,
+                    item_kind=it.item_kind,
+                    slot_id=it.slot_id,
                     product_name=(it.name or None),
                     quantity=it.quantity,
                     numerator=it.numerator,
@@ -232,7 +236,8 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
             stmt = stmt.where(TrackedBasketModel.basket_key == basket_key)
         if city:
             stmt = stmt.where(
-                func.lower(BasketCitySummaryModel.city) == city.strip().lower()
+                _sql_unaccent_lower(BasketCitySummaryModel.city)
+                == strip_accents(city.strip().lower())
             )
         if since:
             stmt = stmt.where(BasketCitySummaryModel.price_date >= since)
@@ -303,7 +308,8 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
             stmt = stmt.where(TrackedBasketModel.basket_key == basket_key)
         if city:
             stmt = stmt.where(
-                func.lower(BasketCitySummaryModel.city) == city.strip().lower()
+                _sql_unaccent_lower(BasketCitySummaryModel.city)
+                == strip_accents(city.strip().lower())
             )
         if since:
             stmt = stmt.where(BasketCitySummaryModel.price_date >= since)
@@ -323,6 +329,10 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
                 "region": s.region,
                 "city": s.city,
                 "ean": i.ean,
+                "item_kind": i.item_kind
+                or ("slot" if i.ean.startswith("slot:") else "ean"),
+                "slot_id": i.slot_id
+                or (i.ean[5:] if i.ean.startswith("slot:") else None),
                 "product_name": i.product_name,
                 "quantity": i.quantity,
                 "numerator": i.numerator,

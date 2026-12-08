@@ -120,7 +120,9 @@ def validate_conclusions_parity(
     kpi_registry: Dict[str, Any] = manifest.get("kpi_registry", {})
     matches = _EVIDENCE_ANCHOR_RE.findall(md_text)
     if not matches:
-        errors.append("No <!-- DP:key=val --> evidence anchors found in Conclusions report.")
+        errors.append(
+            "No <!-- DP:key=val --> evidence anchors found in Conclusions report."
+        )
 
     for key, rendered_val in matches:
         if key not in kpi_registry:

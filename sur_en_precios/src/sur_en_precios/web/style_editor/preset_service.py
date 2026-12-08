@@ -28,9 +28,7 @@ __all__ = [
     "delete_user_preset",
 ]
 
-DEFAULT_BUILTIN_PALETTES_DIR = (
-    Path(__file__).resolve().parents[4] / "data" / "palettes"
-)
+DEFAULT_BUILTIN_PALETTES_DIR = Path(__file__).resolve().parents[4] / "data" / "palettes"
 
 SLUG_CLEAN_RE = re.compile(r"[^a-z0-9_]+")
 
@@ -87,7 +85,9 @@ def _load_preset_file(
     description = str(raw.get("description") or "").strip()
     raw_tokens = raw.get("tokens")
     if not isinstance(raw_tokens, dict):
-        raise PaletteValidationError(f"Preset {file_path} is missing 'tokens' dictionary.")
+        raise PaletteValidationError(
+            f"Preset {file_path} is missing 'tokens' dictionary."
+        )
 
     normalized_tokens, resolved_scheme = validate_palette_values(
         raw_tokens,
@@ -112,7 +112,9 @@ def list_presets(
     builtin_palettes_dir: Path | None = None,
 ) -> list[PalettePreset]:
     """Lists all built-in starter presets and user-defined presets."""
-    b_dir = (builtin_palettes_dir or DEFAULT_BUILTIN_PALETTES_DIR).expanduser().resolve()
+    b_dir = (
+        (builtin_palettes_dir or DEFAULT_BUILTIN_PALETTES_DIR).expanduser().resolve()
+    )
     presets_by_slug: dict[str, PalettePreset] = {}
 
     if b_dir.is_dir():
@@ -125,7 +127,9 @@ def list_presets(
                 )
                 presets_by_slug[preset.slug] = preset
             except Exception as exc:
-                logger.warning("Skipping invalid built-in preset %s: %s", yaml_path, exc)
+                logger.warning(
+                    "Skipping invalid built-in preset %s: %s", yaml_path, exc
+                )
 
     if user_palettes_dir is not None:
         u_dir = Path(user_palettes_dir).expanduser().resolve()
@@ -138,7 +142,10 @@ def list_presets(
                         default_builtin=False,
                     )
                     # Do not let user files overwrite built-in slugs
-                    if preset.slug in presets_by_slug and presets_by_slug[preset.slug].builtin:
+                    if (
+                        preset.slug in presets_by_slug
+                        and presets_by_slug[preset.slug].builtin
+                    ):
                         custom_slug = f"user_{preset.slug}"
                         preset = PalettePreset(
                             slug=custom_slug,
@@ -151,7 +158,9 @@ def list_presets(
                         )
                     presets_by_slug[preset.slug] = preset
                 except Exception as exc:
-                    logger.warning("Skipping invalid user preset %s: %s", yaml_path, exc)
+                    logger.warning(
+                        "Skipping invalid user preset %s: %s", yaml_path, exc
+                    )
 
     # Order: patagonia_nocturna first, then other built-ins, then user presets
     def _sort_key(p: PalettePreset) -> tuple[int, str]:
@@ -197,7 +206,9 @@ def save_user_preset(
 
     slug = slugify_preset_name(cleaned_name)
 
-    b_dir = (builtin_palettes_dir or DEFAULT_BUILTIN_PALETTES_DIR).expanduser().resolve()
+    b_dir = (
+        (builtin_palettes_dir or DEFAULT_BUILTIN_PALETTES_DIR).expanduser().resolve()
+    )
     if (b_dir / f"{slug}.yaml").exists():
         slug = f"custom_{slug}"
 

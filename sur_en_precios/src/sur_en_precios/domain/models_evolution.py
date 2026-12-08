@@ -159,7 +159,11 @@ class BasketCityItemModel(EvolutionBase):
         nullable=False,
         index=True,
     )
-    ean: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    ean: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
+    item_kind: Mapped[Optional[str]] = mapped_column(
+        String(16), nullable=True, default="ean"
+    )
+    slot_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     product_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     numerator: Mapped[int] = mapped_column(Integer, nullable=False)

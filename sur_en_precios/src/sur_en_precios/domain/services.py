@@ -35,21 +35,34 @@ def calculate_unit_price(
     price: int, pkg_amount: Optional[float], pkg_unit: Optional[str]
 ) -> Tuple[Optional[float], Optional[str]]:
     """Calculates normalized unit price (ARS per kg, liter or unit) and returns (unit_price, base_unit)."""
-    if not pkg_amount or pkg_amount <= 0 or not pkg_unit:
+    if price <= 0 or not pkg_amount or pkg_amount <= 0 or not pkg_unit:
         return None, None
 
-    unit = str(pkg_unit).lower().strip()
-    if unit in ("ml", "cc"):
+    unit = str(pkg_unit).lower().strip().rstrip(".")
+    if unit in ("ml", "cc", "cm3", "mlt", "mi"):
         base_amt = pkg_amount / 1000.0
         return round(price / base_amt, 2), "L"
-    elif unit in ("g", "gr"):
+    elif unit in ("g", "gr", "grs", "grm", "gramo", "gramos"):
         base_amt = pkg_amount / 1000.0
         return round(price / base_amt, 2), "kg"
-    elif unit in ("l", "lt"):
+    elif unit in ("l", "lt", "ltr", "lts", "litro", "litros"):
         return round(price / pkg_amount, 2), "L"
-    elif unit in ("kg",):
+    elif unit in ("kg", "k", "kgs", "kgr", "kgm", "kilo", "kilos"):
         return round(price / pkg_amount, 2), "kg"
-    elif unit in ("u", "un"):
+    elif unit in (
+        "u",
+        "un",
+        "uni",
+        "und",
+        "unid",
+        "unidad",
+        "unidades",
+        "ea",
+        "cu",
+        "c/u",
+        "pck",
+        "cj",
+    ):
         return round(price / pkg_amount, 2), "u"
     return None, None
 
@@ -152,6 +165,8 @@ class BasketOptimizerService:
             if amt_val is None:
                 amt_val = getattr(p, "amount", 0)
             amt: int = int(amt_val) if amt_val is not None else 0
+            if amt <= 0:
+                continue
 
             # Determine unit price and unit
             u_price = getattr(p, "unit_price", None)
@@ -405,6 +420,16 @@ class ParsedBasketItem:
     name: Optional[str] = None
     brand: Optional[str] = None
     category: Optional[str] = None
+    item_kind: str = "ean"
+    slot_id: Optional[str] = None
+    target_quantity: Optional[float] = None
+    base_unit: Optional[str] = None
+    selection_policy: str = "cheapest_unit_price"
+
+
+_VALID_SLOT_POLICIES = frozenset(
+    {"cheapest_unit_price", "median_unit_price", "leader_fallback"}
+)
 
 
 @dataclass
@@ -455,6 +480,70 @@ class BasketYamlService:
                     if getattr(basket, "created_at", None)
                     else ""
                 ),
+                "items": items_payload,
+            },
+        }
+        header = "# Sur en Precios — Canasta de Compras\n"
+        return header + yaml.dump(payload, allow_unicode=True, sort_keys=False)
+
+    @staticmethod
+    def export_hybrid_to_yaml(
+        name: str,
+        items: List[ParsedBasketItem],
+        *,
+        basket_uuid: str = "",
+        is_public: bool = True,
+        created_at: Optional[str] = None,
+        version: Optional[str] = None,
+    ) -> str:
+        """Serializes a fixed-EAN (v1.0) or hybrid EAN+slot (v1.1) basket to YAML."""
+        has_slots = any(it.item_kind == "slot" or bool(it.slot_id) for it in items)
+        resolved_version = version or ("1.1" if has_slots else "1.0")
+        created_str = created_at or datetime.now(timezone.utc).isoformat()
+
+        items_payload: List[Dict[str, Any]] = []
+        for it in items:
+            if it.item_kind == "slot" or it.slot_id:
+                entry: Dict[str, Any] = {
+                    "slot_id": str(it.slot_id),
+                    "target_quantity": float(
+                        it.target_quantity if it.target_quantity is not None else 1.0
+                    ),
+                    "selected": bool(it.selected),
+                    "selection_policy": str(
+                        it.selection_policy or "cheapest_unit_price"
+                    ),
+                }
+                if it.base_unit:
+                    entry["base_unit"] = str(it.base_unit)
+                if it.name:
+                    entry["name"] = it.name
+                if it.category:
+                    entry["category"] = it.category
+                items_payload.append(entry)
+            else:
+                entry = {
+                    "ean": str(it.ean),
+                    "quantity": int(it.quantity),
+                    "selected": bool(it.selected),
+                    "numerator": int(it.numerator),
+                    "denominator": int(it.denominator),
+                }
+                if it.name:
+                    entry["name"] = it.name
+                if it.brand:
+                    entry["brand"] = it.brand
+                if it.category:
+                    entry["category"] = it.category
+                items_payload.append(entry)
+
+        payload = {
+            "version": resolved_version,
+            "basket": {
+                "name": str(name).strip(),
+                "uuid": str(basket_uuid or "").strip(),
+                "is_public": bool(is_public),
+                "created_at": created_str,
                 "items": items_payload,
             },
         }
@@ -532,11 +621,82 @@ class BasketYamlService:
                     f"El artículo #{idx} no tiene un formato válido (debe ser un objeto)."
                 )
 
+            slot_id_raw = item.get("slot_id")
             ean_raw = item.get("ean")
+
+            if slot_id_raw is not None and ean_raw is not None:
+                raise YamlValidationError(
+                    f"El artículo #{idx} no puede declarar 'ean' y 'slot_id' simultáneamente."
+                )
+
+            if slot_id_raw is not None:
+                slot_id = str(slot_id_raw).strip()
+                if not slot_id or not re.match(r"^[a-zA-Z0-9_-]{2,60}$", slot_id):
+                    raise YamlValidationError(
+                        f"El artículo #{idx} tiene un 'slot_id' inválido ('{slot_id}')."
+                    )
+                synthetic_ean = f"slot:{slot_id}"
+                if synthetic_ean in seen_eans:
+                    warnings.append(
+                        f"El rubro '{slot_id}' apareció duplicado en el archivo y se omitió la repetición."
+                    )
+                    continue
+                seen_eans.add(synthetic_ean)
+
+                target_qty_raw = item.get("target_quantity", 1.0)
+                try:
+                    target_qty = float(target_qty_raw)
+                    if target_qty <= 0:
+                        raise ValueError()
+                except (ValueError, TypeError):
+                    raise YamlValidationError(
+                        f"El artículo #{idx} (slot '{slot_id}') tiene un 'target_quantity' inválido. Debe ser mayor que 0."
+                    )
+
+                base_unit_raw = item.get("base_unit")
+                base_unit = str(base_unit_raw).strip() if base_unit_raw else None
+                if base_unit is not None and base_unit not in ("kg", "L", "u"):
+                    raise YamlValidationError(
+                        f"El artículo #{idx} (slot '{slot_id}') tiene un 'base_unit' inválido ('{base_unit}'). Use 'kg', 'L' o 'u'."
+                    )
+
+                policy = (
+                    str(item.get("selection_policy") or "cheapest_unit_price")
+                    .strip()
+                    .lower()
+                )
+                if policy not in _VALID_SLOT_POLICIES:
+                    raise YamlValidationError(
+                        f"El artículo #{idx} (slot '{slot_id}') tiene una 'selection_policy' inválida ('{policy}')."
+                    )
+
+                selected = bool(item.get("selected", True))
+                item_name = str(item.get("name", "")).strip() or slot_id
+                item_cat = str(item.get("category", "")).strip() or None
+
+                parsed_items.append(
+                    ParsedBasketItem(
+                        ean=synthetic_ean,
+                        quantity=1,
+                        selected=selected,
+                        numerator=1,
+                        denominator=1,
+                        name=item_name,
+                        brand=None,
+                        category=item_cat,
+                        item_kind="slot",
+                        slot_id=slot_id,
+                        target_quantity=target_qty,
+                        base_unit=base_unit,
+                        selection_policy=policy,
+                    )
+                )
+                continue
+
             if ean_raw is None:
                 logger.error("YAML item %d missing ean", idx)
                 raise YamlValidationError(
-                    f"El artículo #{idx} no tiene el código 'ean'."
+                    f"El artículo #{idx} no tiene el código 'ean' ni 'slot_id'."
                 )
 
             ean = str(ean_raw).strip()
@@ -594,13 +754,13 @@ class BasketYamlService:
                     f"El artículo #{idx} (EAN {ean}) tiene un 'denominator' inválido. No puede ser cero ni negativo."
                 )
 
-            item_name = str(item.get("name", "")).strip() or None
+            ean_item_name = str(item.get("name", "")).strip() or None
             item_brand = str(item.get("brand", "")).strip() or None
             item_cat = str(item.get("category", "")).strip() or None
 
             if catalog_eans is not None and ean not in catalog_eans:
                 warnings.append(
-                    f"El artículo con EAN {ean} ({item_name or 'Sin descripción'}) no se encuentra en el catálogo regional actual."
+                    f"El artículo con EAN {ean} ({ean_item_name or 'Sin descripción'}) no se encuentra en el catálogo regional actual."
                 )
 
             parsed_items.append(
@@ -610,7 +770,7 @@ class BasketYamlService:
                     selected=selected,
                     numerator=numerator,
                     denominator=denominator,
-                    name=item_name,
+                    name=ean_item_name,
                     brand=item_brand,
                     category=item_cat,
                 )

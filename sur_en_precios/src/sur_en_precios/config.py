@@ -65,13 +65,14 @@ class EvolutionSettings(BaseModel):
     baskets_dir: str = "data/baskets"
     reports_dir: str = "reports"
     auto_evaluate_daily: bool = True
+    auto_backfill_new_baskets: bool = True
     auto_generate_html_report: bool = True
 
 
 class HistorySettings(BaseModel):
     history_dir: str = "data/history"
     periodic_reports_dir: str = "reports/periodic"
-    auto_extract_daily: bool = False
+    auto_extract_daily: bool = True
     auto_update_data_package: bool = False
 
 

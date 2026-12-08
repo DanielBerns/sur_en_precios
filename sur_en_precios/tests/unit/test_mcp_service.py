@@ -561,3 +561,117 @@ def test_graceful_missing_optional_databases_and_validation_errors(
             )
     finally:
         ctx.close()
+
+
+def test_mcp_new_tools_slots_validation_authoring_and_history(
+    tmp_path: Path,
+) -> None:
+    from sur_en_precios.mcp.schemas import BasketSlotInput
+    from tests.unit.test_hybrid_slots_and_history import _make_mini_duckdb_history
+
+    config, meta = _populate_full_workdir(tmp_path)
+    # Seed a temporary DuckDB history inside workdir/data/history
+    _make_mini_duckdb_history(config.history_dir)
+
+    ctx = McpDataContext(config)
+    svc = SurEnPreciosMcpService(ctx)
+    try:
+        # Strict unknown city raises ValueError with helpful suggestions
+        with pytest.raises(ValueError, match="Comodoro Rivadavia"):
+            svc.list_stores(city="Comodoro")
+
+        # Accent-insensitive chain filter in list_stores
+        la_stores = svc.list_stores(city="Comodoro Rivadavia", chain="La Anonima")
+        assert la_stores.total == 1
+        assert la_stores.stores[0].code == "CR_02"
+
+        # History coverage status
+        h_cov = svc.get_history_coverage_status()
+        assert h_cov.duckdb_available is True
+        assert h_cov.days_count == 2
+        assert h_cov.evolution_db_available is True
+        assert meta["benchmark_key"] in h_cov.evolution_tracked_baskets
+
+        # Product slots listing and preview
+        slots_list = svc.list_product_slots()
+        assert slots_list.total >= 20
+        assert any(s.slot_id == "yerba_mate_con_palo" for s in slots_list.slots)
+
+        preview = svc.preview_slot_matches(
+            slot_id="yerba_mate_con_palo", city="Comodoro Rivadavia"
+        )
+        assert preview.slot_id == "yerba_mate_con_palo"
+        assert preview.priced_stores_count >= 1
+
+        # Hybrid optimize_basket combining fixed EAN + slot
+        hybrid_opt = svc.optimize_basket(
+            city="Comodoro Rivadavia",
+            items=[BasketItemInput(ean="7790001000001", quantity=2)],
+            slots=[BasketSlotInput(slot_id="yerba_mate_con_palo", target_quantity=1.0)],
+            price_date=meta["day2"],
+        )
+        assert hybrid_opt.version == "1.1"
+        assert hybrid_opt.summary.best_single_store is not None
+        assert any(a.item_kind == "slot" for a in hybrid_opt.articles)
+
+        # Validate basket with hybrid slot + fixed EAN
+        val = svc.validate_basket(
+            items=[BasketItemInput(ean="7790001000001", quantity=2)],
+            slots=[BasketSlotInput(slot_id="yerba_mate_con_palo", target_quantity=1.0)],
+            cities=["Comodoro Rivadavia"],
+            check_history=True,
+        )
+        assert val.is_valid is True
+        assert val.has_slots is True
+        assert val.history_checked is True
+
+        # Build & save benchmark YAML + path traversal / overwrite guards
+        built = svc.build_basket_yaml(
+            name="Canasta MCP Test",
+            items=[BasketItemInput(ean="7790001000001", quantity=2)],
+            slots=[BasketSlotInput(slot_id="yerba_mate_con_palo", target_quantity=1.0)],
+            basket_uuid="mcp-test-basket",
+        )
+        assert built.version == "1.1"
+        assert "slot_id: yerba_mate_con_palo" in built.yaml_content
+
+        with pytest.raises(ValueError, match="Invalid basket filename"):
+            svc.save_benchmark_basket(
+                filename="../escape.yaml",
+                name="Bad",
+                items=[BasketItemInput(ean="7790001000001", quantity=1)],
+            )
+
+        saved = svc.save_benchmark_basket(
+            filename="mcp_test.yaml",
+            name="Canasta MCP Test",
+            items=[BasketItemInput(ean="7790001000001", quantity=2)],
+            slots=[BasketSlotInput(slot_id="yerba_mate_con_palo", target_quantity=1.0)],
+            basket_uuid="mcp-test-basket",
+        )
+        assert Path(saved.saved_path).is_file()
+        assert saved.overwritten is False
+
+        with pytest.raises(ValueError, match="already exists"):
+            svc.save_benchmark_basket(
+                filename="mcp_test.yaml",
+                name="Canasta MCP Test",
+                items=[BasketItemInput(ean="7790001000001", quantity=1)],
+            )
+
+        # Ad-hoc DuckDB history analysis + article history
+        adhoc_hist = svc.analyze_adhoc_basket_history(
+            items=[BasketItemInput(ean="7790272001005", quantity=1)],
+            slots=[BasketSlotInput(slot_id="carne_asado_vacuno", target_quantity=1.0)],
+            city="Trelew",
+        )
+        assert adhoc_hist.dates_count == 2
+        assert len(adhoc_hist.city_series) == 1
+        assert adhoc_hist.city_series[0].partial_feed_days_count == 1
+
+        art_hist = svc.get_article_price_history(ean="7790272001005", city="Trelew")
+        assert art_hist.days_count == 2
+        assert art_hist.cumulative_change_pct is not None
+        assert art_hist.cumulative_change_pct > 0
+    finally:
+        ctx.close()

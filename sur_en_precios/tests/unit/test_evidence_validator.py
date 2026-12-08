@@ -14,7 +14,9 @@ from sur_en_precios.adapters.reports.evidence_validator import (
 )
 
 
-def _setup_mock_package(tmp_path: Path, power_status: str = "EXPLORATORY") -> tuple[Path, Path]:
+def _setup_mock_package(
+    tmp_path: Path, power_status: str = "EXPLORATORY"
+) -> tuple[Path, Path]:
     dp = tmp_path / "data_package"
     tables = dp / "tables"
     tables.mkdir(parents=True)

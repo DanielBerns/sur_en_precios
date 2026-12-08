@@ -56,9 +56,7 @@ def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    workdir_path = (
-        Path(args.workdir).expanduser().resolve() if args.workdir else None
-    )
+    workdir_path = Path(args.workdir).expanduser().resolve() if args.workdir else None
     style_css_path = (
         Path(args.style_css).expanduser().resolve()
         if args.style_css

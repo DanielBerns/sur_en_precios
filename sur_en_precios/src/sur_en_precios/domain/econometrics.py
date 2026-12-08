@@ -38,7 +38,12 @@ __all__ = [
     "kruskal_wallis_buckets",
 ]
 
-PAYDAY_BUCKETS: Tuple[str, ...] = ("days_01_05", "days_06_15", "days_16_25", "days_26_31")
+PAYDAY_BUCKETS: Tuple[str, ...] = (
+    "days_01_05",
+    "days_06_15",
+    "days_16_25",
+    "days_26_31",
+)
 
 PAYDAY_BUCKET_LABELS_ES: Dict[str, str] = {
     "days_01_05": "Días 1–5 (cobro salarial / haberes)",
@@ -88,7 +93,9 @@ def assess_temporal_power(
     if not unique_dates:
         raise ValueError("Cannot assess temporal power on an empty date sequence.")
 
-    by_month: Dict[str, int] = Counter(f"{d.year:04d}-{d.month:02d}" for d in unique_dates)
+    by_month: Dict[str, int] = Counter(
+        f"{d.year:04d}-{d.month:02d}" for d in unique_dates
+    )
     complete = sum(1 for cnt in by_month.values() if cnt >= min_days_complete_month)
     partial = len(by_month) - complete
     dom_reps = {k: sum(1 for d in unique_dates if d.day == k) for k in range(1, 32)}

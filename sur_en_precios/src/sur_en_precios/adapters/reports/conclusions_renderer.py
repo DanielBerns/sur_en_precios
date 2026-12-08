@@ -170,7 +170,11 @@ def _html_template(title: str, body_html: str) -> str:
 
 
 def _render_pdf_from_html(html_path: Path, pdf_path: Path) -> Optional[Path]:
-    browser = shutil.which("google-chrome") or shutil.which("chromium-browser") or shutil.which("chromium")
+    browser = (
+        shutil.which("google-chrome")
+        or shutil.which("chromium-browser")
+        or shutil.which("chromium")
+    )
     if not browser:
         logger.warning("No Chromium/Chrome binary found; skipping PDF rendering.")
         return None
@@ -186,7 +190,9 @@ def _render_pdf_from_html(html_path: Path, pdf_path: Path) -> Optional[Path]:
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=60, check=False)
     if proc.returncode == 0 and pdf_path.is_file() and pdf_path.stat().st_size > 0:
         return pdf_path
-    logger.warning("PDF rendering failed (exit=%d): %s", proc.returncode, proc.stderr[:300])
+    logger.warning(
+        "PDF rendering failed (exit=%d): %s", proc.returncode, proc.stderr[:300]
+    )
     return None
 
 
@@ -216,7 +222,9 @@ def render_conclusions_report(
     hazard_rows = _read_csv(tables_dir / "price_reset_hazard.csv")
     promo_rows = _read_csv(tables_dir / "promo_cycles.csv")
     dq_rows = _read_csv(tables_dir / "data_quality_summary.csv")
-    econ = json.loads((tables_dir / "dom_econometrics.json").read_text(encoding="utf-8"))
+    econ = json.loads(
+        (tables_dir / "dom_econometrics.json").read_text(encoding="utf-8")
+    )
 
     # Copy charts alongside HTML so relative links work standalone in both MD/HTML/PDF
     rel_charts_prefix = "../data_package/charts"
@@ -234,15 +242,19 @@ def render_conclusions_report(
     promo_nonrep_chains: Sequence[str] = econ.get("promo_non_reporting_chains", [])
 
     # Compute timing summary across storable vs perishable (latest month)
-    latest_ym = sorted({r["year_month"] for r in timing_rows})[-1] if timing_rows else ""
+    latest_ym = (
+        sorted({r["year_month"] for r in timing_rows})[-1] if timing_rows else ""
+    )
     storable_t = [
-        r for r in timing_rows
+        r
+        for r in timing_rows
         if r["year_month"] == latest_ym
         and r["basket_label"] == "leader_fallback"
         and r["sub_basket"] == "storable"
     ]
     perishable_t = [
-        r for r in timing_rows
+        r
+        for r in timing_rows
         if r["year_month"] == latest_ym
         and r["basket_label"] == "leader_fallback"
         and r["sub_basket"] == "perishable"
@@ -263,9 +275,15 @@ def render_conclusions_report(
     lines.append("")
     lines.append("| Campo | Detalle |")
     lines.append("| :--- | :--- |")
-    lines.append("| **Proyecto de referencia** | *«Estrategias de consumo y posición social de hogares en Trelew»* (generalizado a la provincia del Chubut, `AR-U`) |")
-    lines.append("| **Dirección académica referenciada** | Mag. Marina Yolanda Mansilla (FCE — UNPSJB, Sede Trelew) |")
-    lines.append("| **Plataforma empírica** | **Sur en Precios** (OERNP, FCE-UNPSJB) — Almacén histórico inmutable DuckDB/Parquet sin arrastre (*carry-forward* = 0 días) |")
+    lines.append(
+        "| **Proyecto de referencia** | *«Estrategias de consumo y posición social de hogares en Trelew»* (generalizado a la provincia del Chubut, `AR-U`) |"
+    )
+    lines.append(
+        "| **Dirección académica referenciada** | Mag. Marina Yolanda Mansilla (FCE — UNPSJB, Sede Trelew) |"
+    )
+    lines.append(
+        "| **Plataforma empírica** | **Sur en Precios** (OERNP, FCE-UNPSJB) — Almacén histórico inmutable DuckDB/Parquet sin arrastre (*carry-forward* = 0 días) |"
+    )
     lines.append(
         f"| **Período y cobertura** | {_anchor(kpi, 'power.first_date', str(power['first_date']))} a "
         f"{_anchor(kpi, 'power.last_date', str(power['last_date']))} "
@@ -299,14 +317,18 @@ def render_conclusions_report(
         lines.append("")
 
     # Section 1: Hypothesis Verdict Table
-    lines.append("## 1. Matriz de Veredictos Empíricos (Separación Estricta de Evidencia)")
+    lines.append(
+        "## 1. Matriz de Veredictos Empíricos (Separación Estricta de Evidencia)"
+    )
     lines.append("")
     lines.append(
         "Cada hipótesis operacionalizada en la Capa A recibe un veredicto regido automáticamente "
         "por el tamaño de efecto, su significación estadística y la compuerta de potencia temporal:"
     )
     lines.append("")
-    lines.append("| Dimensión / Hipótesis | Veredicto | Evidencia principal (Capa A) | Alcance / Resguardo |")
+    lines.append(
+        "| Dimensión / Hipótesis | Veredicto | Evidencia principal (Capa A) | Alcance / Resguardo |"
+    )
     lines.append("| :--- | :--- | :--- | :--- |")
 
     s1_b = kpi.get("prov.mean_s1_brand_saving_pct")
@@ -379,7 +401,9 @@ def render_conclusions_report(
     lines.append("")
 
     # Section 2: Generalization across the 11 Cities (Two-Tier Structure)
-    lines.append("## 2. Generalización Provincial: Estructura en Dos Niveles de las 11 Localidades")
+    lines.append(
+        "## 2. Generalización Provincial: Estructura en Dos Niveles de las 11 Localidades"
+    )
     lines.append("")
     lines.append(
         "La extensión día a día desde Trelew hacia toda la provincia del Chubut confirma una "
@@ -394,7 +418,9 @@ def render_conclusions_report(
     lines.append(
         "| Ciudad | Nivel | Zona | Índice Censal (Chubut=100) | Canasta A Líder (ARS) | Canasta B Econ. (ARS) | Mín. Agnóstico (ARS/kg–L) | Ahorro S1 Marca | Ahorro S2 (2 locales, B) | Tasa Sust. A |"
     )
-    lines.append("| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |")
+    lines.append(
+        "| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |"
+    )
     for r in sorted(city_rows, key=lambda x: float(x["census_index_chubut100"] or 999)):
         slug = r["city"].lower().replace(" ", "_").replace("ó", "o").replace("í", "i")
         lines.append(
@@ -408,14 +434,20 @@ def render_conclusions_report(
             f"{_fmt_pct(r['mean_leader_sub_rate_pct'])} |"
         )
     lines.append("")
-    lines.append(f"![Estrategias de marca en Chubut]({rel_charts_prefix}/01_city_strategy_comparison.png)")
+    lines.append(
+        f"![Estrategias de marca en Chubut]({rel_charts_prefix}/01_city_strategy_comparison.png)"
+    )
     lines.append("")
-    lines.append(f"![Evolución diaria Canasta A]({rel_charts_prefix}/02_daily_basket_evolution.png)")
+    lines.append(
+        f"![Evolución diaria Canasta A]({rel_charts_prefix}/02_daily_basket_evolution.png)"
+    )
     lines.append("")
 
     # Intra-chain uniform pricing check
     if uniform_rows:
-        lines.append("### 2.1. Verificación longitudinal de fijación uniforme intrarred (*Uniform Pricing*)")
+        lines.append(
+            "### 2.1. Verificación longitudinal de fijación uniforme intrarred (*Uniform Pricing*)"
+        )
         lines.append("")
         lines.append(
             "A lo largo de la serie diaria completa se verifica la hipótesis de **DellaVigna y Gentzkow (2019)** "
@@ -423,7 +455,9 @@ def render_conclusions_report(
             "La Anónima en Esquel, 4 en Trelew, 3 en Puerto Madryn y 7 en Comodoro Rivadavia):"
         )
         lines.append("")
-        lines.append("| Ciudad | Cadena | Sucursales máx. | Obs. EAN-día | Igualdad exacta al centavo (%) | Brecha media intrarred (%) |")
+        lines.append(
+            "| Ciudad | Cadena | Sucursales máx. | Obs. EAN-día | Igualdad exacta al centavo (%) | Brecha media intrarred (%) |"
+        )
         lines.append("| :--- | :--- | :---: | :---: | :---: | :---: |")
         for ur in uniform_rows:
             lines.append(
@@ -434,7 +468,9 @@ def render_conclusions_report(
         lines.append("")
 
     # Section 3: Evaluation of the 5 Shopping Strategies
-    lines.append("## 3. Conclusiones sobre Estrategias de Compra (S1–S5, Precios de Lista)")
+    lines.append(
+        "## 3. Conclusiones sobre Estrategias de Compra (S1–S5, Precios de Lista)"
+    )
     lines.append("")
     lines.append(
         "Para garantizar comparabilidad imparcial entre banderas —dado que solo "
@@ -473,18 +509,26 @@ def render_conclusions_report(
             "| Ciudad | Pares válidos | Mediana *poverty penalty* (%) | P75 (%) | Incidencia *penalty* (%) | Incidencia *quantity surcharge* (%) |"
         )
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
-        for pr in sorted(pp_city_rows, key=lambda x: float(x["median_penalty_pct"] or 0), reverse=True):
+        for pr in sorted(
+            pp_city_rows,
+            key=lambda x: float(x["median_penalty_pct"] or 0),
+            reverse=True,
+        ):
             lines.append(
                 f"| {pr['city']} | {pr['pairs_count']} | {_fmt_pct(pr['median_penalty_pct'], signed=True)} | "
                 f"{_fmt_pct(pr['p75_penalty_pct'], signed=True)} | {_fmt_pct(pr['poverty_penalty_share_pct'])} | "
                 f"{_fmt_pct(pr['quantity_surcharge_share_pct'])} |"
             )
         lines.append("")
-    lines.append(f"![Poverty penalty por ciudad]({rel_charts_prefix}/06_poverty_penalty_distribution.png)")
+    lines.append(
+        f"![Poverty penalty por ciudad]({rel_charts_prefix}/06_poverty_penalty_distribution.png)"
+    )
     lines.append("")
 
     # S4 Timing summary table
-    lines.append("### 3.1. Estrategias de Temporalidad y Flujo de Caja (S4): Almacenables vs. Perecederos")
+    lines.append(
+        "### 3.1. Estrategias de Temporalidad y Flujo de Caja (S4): Almacenables vs. Perecederos"
+    )
     lines.append("")
     lines.append(
         f"Para el último mes analizado (`{latest_ym}`), separar los 11 bienes **almacenables** de los 3 "
@@ -534,14 +578,26 @@ def render_conclusions_report(
         lbl_tier = "Líder (A)" if cr["basket_tier"] == "leader" else "Económica (B)"
         ctype_es = corridor_type_es.get(cr["corridor_type"], cr["corridor_type"])
         km_str = f"{float(cr['one_way_km']):.0f} km"
-        slug = f"{cr['origin_city']}_to_{cr['hub_city']}".lower().replace(" ", "_").replace("ó", "o")
+        slug = (
+            f"{cr['origin_city']}_to_{cr['hub_city']}".lower()
+            .replace(" ", "_")
+            .replace("ó", "o")
+        )
         pct_cell = (
-            _anchor(kpi, f"commuter.{slug}.gross_pct", _fmt_pct(cr["mean_gross_saving_single_pct"], signed=True))
+            _anchor(
+                kpi,
+                f"commuter.{slug}.gross_pct",
+                _fmt_pct(cr["mean_gross_saving_single_pct"], signed=True),
+            )
             if cr["basket_tier"] == "leader"
             else _fmt_pct(cr["mean_gross_saving_single_pct"], signed=True)
         )
         net_cell = (
-            _anchor(kpi, f"commuter.{slug}.net_monthly_bus_ars", _fmt_ars(cr["mean_net_saving_monthly_bus_ars"]))
+            _anchor(
+                kpi,
+                f"commuter.{slug}.net_monthly_bus_ars",
+                _fmt_ars(cr["mean_net_saving_monthly_bus_ars"]),
+            )
             if cr["basket_tier"] == "leader"
             else _fmt_ars(cr["mean_net_saving_monthly_bus_ars"])
         )
@@ -552,11 +608,15 @@ def render_conclusions_report(
             f"{_fmt_ars(cr['mean_net_saving_monthly_fuel_ars'])} |"
         )
     lines.append("")
-    lines.append(f"![Arbitraje interurbano]({rel_charts_prefix}/07_commuter_arbitrage.png)")
+    lines.append(
+        f"![Arbitraje interurbano]({rel_charts_prefix}/07_commuter_arbitrage.png)"
+    )
     lines.append("")
 
     # Section 4: Intra-month ("Days of the Month") Econometrics
-    lines.append("## 4. Análisis Econométrico: ¿Existen Diferencias de Precios Según el Día del Mes?")
+    lines.append(
+        "## 4. Análisis Econométrico: ¿Existen Diferencias de Precios Según el Día del Mes?"
+    )
     lines.append("")
     lines.append(
         "En diálogo con la literatura internacional sobre ciclos de cobro y respuesta comercial "
@@ -567,7 +627,9 @@ def render_conclusions_report(
     lines.append("")
 
     # Model 1 table
-    lines.append("### 4.1. Modelo 1 — Regresión de Efectos Fijos sobre Log-Precios de Lista (Detrended + Control Día de Semana)")
+    lines.append(
+        "### 4.1. Modelo 1 — Regresión de Efectos Fijos sobre Log-Precios de Lista (Detrended + Control Día de Semana)"
+    )
     lines.append("")
     if m1 and m1.get("coefficients"):
         lines.append(
@@ -577,7 +639,9 @@ def render_conclusions_report(
             "aproximados (100 × β̂):"
         )
         lines.append("")
-        lines.append("| Bloque del mes (ref.: Días 1–5) | Efecto estimado (p.p.) | Error Estándar (2-way) | Estadístico *t* | Valor *p* | IC 95% (p.p.) |")
+        lines.append(
+            "| Bloque del mes (ref.: Días 1–5) | Efecto estimado (p.p.) | Error Estándar (2-way) | Estadístico *t* | Valor *p* | IC 95% (p.p.) |"
+        )
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
         lbls_b = {
             "days_06_15": "Días 6–15",
@@ -607,14 +671,20 @@ def render_conclusions_report(
         lines.append("")
 
     if m1_by_city:
-        lines.append("**Heterogeneidad por ciudad (ajuste Holm-Bonferroni por comparaciones múltiples):**")
+        lines.append(
+            "**Heterogeneidad por ciudad (ajuste Holm-Bonferroni por comparaciones múltiples):**"
+        )
         lines.append("")
-        lines.append("| Ciudad | *N* obs. | Días 6–15 (p.p.) | Días 16–25 (p.p.) | Días 26–31 (p.p.) | Wald *p* bruto | Wald *p* Holm |")
+        lines.append(
+            "| Ciudad | *N* obs. | Días 6–15 (p.p.) | Días 16–25 (p.p.) | Días 26–31 (p.p.) | Wald *p* bruto | Wald *p* Holm |"
+        )
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: | :---: |")
         for city_k, cres in sorted(m1_by_city.items()):
             cc = cres.get("coefficients", {})
+
             def _b(k: str) -> str:
                 return _fmt_pp(100.0 * cc[k]["coef"]) if k in cc else "N/D"
+
             lines.append(
                 f"| {city_k} | {_fmt_int(cres['n_obs'])}"
                 f" | {_b('days_06_15')} | {_b('days_16_25')} | {_b('days_26_31')} | "
@@ -622,11 +692,15 @@ def render_conclusions_report(
             )
         lines.append("")
 
-    lines.append(f"![Perfil intramensual 1 a 31]({rel_charts_prefix}/03_dom_list_price_profile.png)")
+    lines.append(
+        f"![Perfil intramensual 1 a 31]({rel_charts_prefix}/03_dom_list_price_profile.png)"
+    )
     lines.append("")
 
     # Model 2: Price-Reset Hazard
-    lines.append("### 4.2. Modelo 2 — Frecuencia y Magnitud de Remarcaciones Diarias (Catálogo Completo)")
+    lines.append(
+        "### 4.2. Modelo 2 — Frecuencia y Magnitud de Remarcaciones Diarias (Catálogo Completo)"
+    )
     lines.append("")
     bucket_es_map = {
         "days_01_05": "Días 1–5",
@@ -664,11 +738,15 @@ def render_conclusions_report(
                 "días calendario y confirma la necesidad metodológica de controlar el día de la semana en los modelos 1–3."
             )
         lines.append("")
-    lines.append(f"![Frecuencia de remarcación DOM y DOW]({rel_charts_prefix}/04_price_reset_hazard_dom_dow.png)")
+    lines.append(
+        f"![Frecuencia de remarcación DOM y DOW]({rel_charts_prefix}/04_price_reset_hazard_dom_dow.png)"
+    )
     lines.append("")
 
     # Model 3: SEPA Promo1 Cycles (Reporting Chains Only)
-    lines.append("### 4.3. Modelo 3 — Ciclos de Promociones SEPA (`promo1`, Restringido a Cadenas Informantes)")
+    lines.append(
+        "### 4.3. Modelo 3 — Ciclos de Promociones SEPA (`promo1`, Restringido a Cadenas Informantes)"
+    )
     lines.append("")
     lines.append(
         f"- **Cadenas incluidas (con reportes `promo1` > 0):** {', '.join(promo_rep_chains) if promo_rep_chains else 'Ninguna'}."
@@ -697,14 +775,18 @@ def render_conclusions_report(
             f"Sobre profundidad del descuento: *F* = {_fmt_num(m3_dep.get('joint_wald_f'), 2)}, *p* = {_fmt_p(m3_dep.get('joint_wald_p'))}."
         )
         lines.append("")
-    lines.append(f"![Ciclos promocionales SEPA]({rel_charts_prefix}/05_promo_cycles_reporting_chains.png)")
+    lines.append(
+        f"![Ciclos promocionales SEPA]({rel_charts_prefix}/05_promo_cycles_reporting_chains.png)"
+    )
     lines.append("")
 
     # Section 5: Data Quality, Limitations & Operational Safeguards
     lines.append("## 5. Auditoría de Calidad de Datos, Limitaciones y Resguardos")
     lines.append("")
     if dq_rows:
-        lines.append("| Motivo de exclusión / alerta (DQ Gate) | Filas marcadas | Fechas afectadas | Ciudades afectadas | Ratio mín. | Ratio máx. |")
+        lines.append(
+            "| Motivo de exclusión / alerta (DQ Gate) | Filas marcadas | Fechas afectadas | Ciudades afectadas | Ratio mín. | Ratio máx. |"
+        )
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
         for dr in dq_rows:
             lines.append(
@@ -731,27 +813,35 @@ def render_conclusions_report(
     # Section 6: Verified Bibliography (4 Transparent Groups)
     lines.append("## 6. Bibliografía Verificada y Trazabilidad Documental")
     lines.append("")
-    lines.append("### 6.1. Publicaciones de la Mag. Marina Yolanda Mansilla y fuentes verificadas directamente en ellas")
+    lines.append(
+        "### 6.1. Publicaciones de la Mag. Marina Yolanda Mansilla y fuentes verificadas directamente en ellas"
+    )
     lines.append("")
     for entry in GROUP1_MANSILLA_PRIMARY_VERIFIED:
         lines.append(f"- {entry.apa_reference}  ")
         lines.append(f"  *Trazabilidad:* {entry.provenance_note_es}")
     lines.append("")
 
-    lines.append("### 6.2. Publicaciones indexadas de la Mag. Marina Yolanda Mansilla pendientes de verificación de PDF completo")
+    lines.append(
+        "### 6.2. Publicaciones indexadas de la Mag. Marina Yolanda Mansilla pendientes de verificación de PDF completo"
+    )
     lines.append("")
     for entry in GROUP2_MANSILLA_INDEXED_PENDING_PDF:
         lines.append(f"- {entry.apa_reference}  ")
         lines.append(f"  *Trazabilidad:* {entry.provenance_note_es}")
     lines.append("")
 
-    lines.append("### 6.3. Marco teórico-metodológico de microeconomía del consumo, índices y precios intramensuales")
+    lines.append(
+        "### 6.3. Marco teórico-metodológico de microeconomía del consumo, índices y precios intramensuales"
+    )
     lines.append("")
     for entry in GROUP3_MICROECONOMICS_AND_INTRA_MONTH_CANON:
         lines.append(f"- {entry.apa_reference}")
     lines.append("")
 
-    lines.append("### 6.4. Registro explícito de brechas bibliográficas pendientes de provisión local")
+    lines.append(
+        "### 6.4. Registro explícito de brechas bibliográficas pendientes de provisión local"
+    )
     lines.append("")
     for gap in GROUP4_UNVERIFIED_LOCAL_GAPS_ES:
         lines.append(f"- {gap}")

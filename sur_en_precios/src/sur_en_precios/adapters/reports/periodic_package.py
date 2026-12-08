@@ -114,8 +114,7 @@ def _write_csv(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
         writer.writeheader()
         for r in rows:
             clean = {
-                k: (v.isoformat() if isinstance(v, date) else v)
-                for k, v in r.items()
+                k: (v.isoformat() if isinstance(v, date) else v) for k, v in r.items()
             }
             writer.writerow(clean)
 
@@ -132,9 +131,7 @@ def _fe_to_dict(res: FeRegressionResult) -> Dict[str, Any]:
         "joint_test_params": list(res.joint_test_params),
         "joint_wald_f": res.joint_wald_f,
         "joint_wald_p": res.joint_wald_p,
-        "coefficients": {
-            k: dataclasses.asdict(v) for k, v in res.coefficients.items()
-        },
+        "coefficients": {k: dataclasses.asdict(v) for k, v in res.coefficients.items()},
     }
 
 
@@ -301,19 +298,51 @@ def _render_charts(
         cities = [str(r["city"]) for r in ordered]
         y_pos = np.arange(len(cities))
         h = 0.26
-        lead_v = [float(r.get("mean_leader_fallback_ars") or 0) / 1000.0 for r in ordered]
-        econ_v = [float(r.get("mean_economy_fallback_ars") or 0) / 1000.0 for r in ordered]
+        lead_v = [
+            float(r.get("mean_leader_fallback_ars") or 0) / 1000.0 for r in ordered
+        ]
+        econ_v = [
+            float(r.get("mean_economy_fallback_ars") or 0) / 1000.0 for r in ordered
+        ]
         ag_v = [float(r.get("mean_agnostic_ref_ars") or 0) / 1000.0 for r in ordered]
 
         fig, ax = plt.subplots(figsize=(10.5, 6.4))
-        ax.barh(y_pos + h, lead_v, height=h, label="Canasta A — Marcas Líderes", color="#1E3A5F")
-        ax.barh(y_pos, econ_v, height=h, label="Canasta B — Alternativas Económicas", color="#2A9D8F")
-        ax.barh(y_pos - h, ag_v, height=h, label="Mínimo Agnóstico ($/kg-L)", color="#E9C46A")
+        ax.barh(
+            y_pos + h,
+            lead_v,
+            height=h,
+            label="Canasta A — Marcas Líderes",
+            color="#1E3A5F",
+        )
+        ax.barh(
+            y_pos,
+            econ_v,
+            height=h,
+            label="Canasta B — Alternativas Económicas",
+            color="#2A9D8F",
+        )
+        ax.barh(
+            y_pos - h,
+            ag_v,
+            height=h,
+            label="Mínimo Agnóstico ($/kg-L)",
+            color="#E9C46A",
+        )
         ax.set_yticks(y_pos)
         ax.set_yticklabels(cities)
-        ax.set_xlabel("Costo promedio diario de canasta (miles de ARS, precios de lista)")
-        ax.set_title("Estrategias de Marca (S1) en las 11 localidades de Chubut", pad=26)
-        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3, frameon=False, fontsize=9.5)
+        ax.set_xlabel(
+            "Costo promedio diario de canasta (miles de ARS, precios de lista)"
+        )
+        ax.set_title(
+            "Estrategias de Marca (S1) en las 11 localidades de Chubut", pad=26
+        )
+        ax.legend(
+            loc="lower center",
+            bbox_to_anchor=(0.5, 1.01),
+            ncol=3,
+            frameon=False,
+            fontsize=9.5,
+        )
         fig.tight_layout()
         p = charts_dir / "01_city_strategy_comparison.png"
         fig.savefig(p, dpi=180)
@@ -321,13 +350,23 @@ def _render_charts(
         created.append(p)
 
     # 2. Daily Basket Evolution (4 Tier 1 hubs + Esquel)
-    focus_cities = ["Trelew", "Puerto Madryn", "Comodoro Rivadavia", "Rada Tilly", "Esquel"]
+    focus_cities = [
+        "Trelew",
+        "Puerto Madryn",
+        "Comodoro Rivadavia",
+        "Rada Tilly",
+        "Esquel",
+    ]
     by_city: Dict[str, List[Tuple[date, float]]] = defaultdict(list)
     for r in daily_strategy_rows:
         c = str(r["city"])
         val = r.get("leader_fallback_total")
         if c in focus_cities and val is not None:
-            d = r["price_date"] if isinstance(r["price_date"], date) else date.fromisoformat(str(r["price_date"]))
+            d = (
+                r["price_date"]
+                if isinstance(r["price_date"], date)
+                else date.fromisoformat(str(r["price_date"]))
+            )
             by_city[c].append((d, float(val) / 1000.0))
     if by_city:
         fig, ax = plt.subplots(figsize=(11, 5.2))
@@ -345,7 +384,9 @@ def _render_charts(
                     color=col,
                 )
         ax.set_ylabel("Canasta A — Marcas Líderes (miles de ARS)")
-        ax.set_title("Evolución diaria de la Canasta A en ciudades clave de Chubut (precios frescos)")
+        ax.set_title(
+            "Evolución diaria de la Canasta A en ciudades clave de Chubut (precios frescos)"
+        )
         ax.legend(loc="best", frameon=True)
         fig.autofmt_xdate()
         fig.tight_layout()
@@ -362,14 +403,26 @@ def _render_charts(
         ci_hi = [float(r["ci_high_95_pct"]) for r in dom_profile_rows]
 
         fig, ax = plt.subplots(figsize=(11, 4.8))
-        ax.axvspan(1, 5.5, color="#FEE2E2", alpha=0.45, label="Ventana de cobro (días 1–5)")
+        ax.axvspan(
+            1, 5.5, color="#FEE2E2", alpha=0.45, label="Ventana de cobro (días 1–5)"
+        )
         ax.axhline(0.0, color="#334155", linewidth=1.0, linestyle="--")
         ax.fill_between(doms, ci_lo, ci_hi, color="#93C5FD", alpha=0.35, label="IC 95%")
-        ax.plot(doms, means, color="#1D4ED8", marker="o", linewidth=2.0, markersize=4.5, label="Residuo log-precio detrended (%)")
+        ax.plot(
+            doms,
+            means,
+            color="#1D4ED8",
+            marker="o",
+            linewidth=2.0,
+            markersize=4.5,
+            label="Residuo log-precio detrended (%)",
+        )
         ax.set_xticks(range(1, 32, 2))
         ax.set_xlabel("Día del mes")
         ax.set_ylabel("Desvío respecto a la tendencia mensual (%)")
-        ax.set_title("Perfil intramensual de precios de lista (días 1–31, detrended y ajustado por día de semana)")
+        ax.set_title(
+            "Perfil intramensual de precios de lista (días 1–31, detrended y ajustado por día de semana)"
+        )
         ax.legend(loc="best", frameon=True)
         fig.tight_layout()
         p = charts_dir / "03_dom_list_price_profile.png"
@@ -384,7 +437,13 @@ def _render_charts(
         d_up = [float(r["hike_prob_pct"]) for r in hazard_dom_rows]
         d_dn = [float(r["cut_prob_pct"]) for r in hazard_dom_rows]
         ax1.bar(d_x, d_up, color="#DC2626", alpha=0.8, label="Subas de precio (%)")
-        ax1.bar(d_x, [-v for v in d_dn], color="#059669", alpha=0.75, label="Bajas de precio (%)")
+        ax1.bar(
+            d_x,
+            [-v for v in d_dn],
+            color="#059669",
+            alpha=0.75,
+            label="Bajas de precio (%)",
+        )
         ax1.axhline(0, color="#1E293B", linewidth=0.8)
         ax1.set_xlabel("Día del mes")
         ax1.set_ylabel("Tasa diaria de cambio de precio (%)")
@@ -395,8 +454,22 @@ def _render_charts(
         w_pos = np.arange(len(w_labels))
         w_up = [float(r["hike_prob_pct"]) for r in hazard_dow_rows]
         w_dn = [float(r["cut_prob_pct"]) for r in hazard_dow_rows]
-        ax2.bar(w_pos - 0.18, w_up, width=0.35, color="#DC2626", alpha=0.8, label="Subas (%)")
-        ax2.bar(w_pos + 0.18, w_dn, width=0.35, color="#059669", alpha=0.75, label="Bajas (%)")
+        ax2.bar(
+            w_pos - 0.18,
+            w_up,
+            width=0.35,
+            color="#DC2626",
+            alpha=0.8,
+            label="Subas (%)",
+        )
+        ax2.bar(
+            w_pos + 0.18,
+            w_dn,
+            width=0.35,
+            color="#059669",
+            alpha=0.75,
+            label="Bajas (%)",
+        )
         ax2.set_xticks(w_pos)
         ax2.set_xticklabels(w_labels)
         ax2.set_ylabel("Tasa diaria de cambio de precio (%)")
@@ -415,14 +488,25 @@ def _render_charts(
         b_inc = [float(r["promo_incidence_pct"]) for r in promo_bucket_rows]
         b_dep = [float(r["mean_discount_pct"] or 0) for r in promo_bucket_rows]
         x1 = np.arange(len(b_lbls))
-        bar_h = ax1.bar(x1, b_inc, color="#2563EB", alpha=0.82, label="Incidencia promo1 (%)")
+        bar_h = ax1.bar(
+            x1, b_inc, color="#2563EB", alpha=0.82, label="Incidencia promo1 (%)"
+        )
         ax1.set_xticks(x1)
         ax1.set_xticklabels(b_lbls)
         ax1.set_ylabel("Incidencia promo1 (% de observaciones)")
         ax1.set_ylim(0, max(b_inc) * 1.18 if b_inc else 5.0)
-        ax1.set_title("Incidencia y profundidad promocional por bloque del mes\n(solo cadenas informantes en SEPA)")
+        ax1.set_title(
+            "Incidencia y profundidad promocional por bloque del mes\n(solo cadenas informantes en SEPA)"
+        )
         ax1_t = ax1.twinx()
-        line_h = ax1_t.plot(x1, b_dep, color="#D97706", marker="s", linewidth=2.0, label="Descuento medio (%)")
+        line_h = ax1_t.plot(
+            x1,
+            b_dep,
+            color="#D97706",
+            marker="s",
+            linewidth=2.0,
+            label="Descuento medio (%)",
+        )
         ax1_t.set_ylabel("Descuento medio sobre lista (%)", color="#D97706")
         ax1_t.grid(False)
         ax1.legend(
@@ -442,7 +526,9 @@ def _render_charts(
         ax2.set_xticks(x2)
         ax2.set_xticklabels(w_lbls)
         ax2.set_ylabel("Incidencia promo1 (% de observaciones)")
-        ax2.set_title("Incidencia de promociones por día de la semana\n(solo cadenas informantes en SEPA)")
+        ax2.set_title(
+            "Incidencia de promociones por día de la semana\n(solo cadenas informantes en SEPA)"
+        )
         fig.tight_layout()
         p = charts_dir / "05_promo_cycles_reporting_chains.png"
         fig.savefig(p, dpi=180)
@@ -451,20 +537,45 @@ def _render_charts(
 
     # 6. Poverty Penalty & Quantity Surcharges by City
     if pp_city_rows:
-        ordered = sorted(pp_city_rows, key=lambda r: float(r.get("median_penalty_pct") or 0))
+        ordered = sorted(
+            pp_city_rows, key=lambda r: float(r.get("median_penalty_pct") or 0)
+        )
         cities = [str(r["city"]) for r in ordered]
         meds = [float(r.get("median_penalty_pct") or 0) for r in ordered]
         p75s = [float(r.get("p75_penalty_pct") or 0) for r in ordered]
         y_pos = np.arange(len(cities))
         fig, ax = plt.subplots(figsize=(10.2, 5.8))
-        ax.barh(y_pos - 0.16, meds, height=0.32, color="#B91C1C", alpha=0.85, label="Mediana recargo envase chico (%)")
-        ax.barh(y_pos + 0.16, p75s, height=0.32, color="#F59E0B", alpha=0.8, label="Percentil 75 recargo (%)")
+        ax.barh(
+            y_pos - 0.16,
+            meds,
+            height=0.32,
+            color="#B91C1C",
+            alpha=0.85,
+            label="Mediana recargo envase chico (%)",
+        )
+        ax.barh(
+            y_pos + 0.16,
+            p75s,
+            height=0.32,
+            color="#F59E0B",
+            alpha=0.8,
+            label="Percentil 75 recargo (%)",
+        )
         ax.axvline(0, color="#334155", linewidth=0.9)
         ax.set_yticks(y_pos)
         ax.set_yticklabels(cities)
         ax.set_xlabel("Recargo unitario del envase chico frente al grande (%)")
-        ax.set_title("Penalización por tamaño de envase (Poverty Penalty) en las 11 ciudades", pad=26)
-        ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False, fontsize=9.5)
+        ax.set_title(
+            "Penalización por tamaño de envase (Poverty Penalty) en las 11 ciudades",
+            pad=26,
+        )
+        ax.legend(
+            loc="lower center",
+            bbox_to_anchor=(0.5, 1.01),
+            ncol=2,
+            frameon=False,
+            fontsize=9.5,
+        )
         fig.tight_layout()
         p = charts_dir / "06_poverty_penalty_distribution.png"
         fig.savefig(p, dpi=180)
@@ -472,25 +583,52 @@ def _render_charts(
         created.append(p)
 
     # 7. Commuter Arbitrage Gross vs Net Monthly Savings
-    arb_rows = [
-        r for r in commuter_summary_rows if r["basket_tier"] == "leader"
-    ]
+    arb_rows = [r for r in commuter_summary_rows if r["basket_tier"] == "leader"]
     if arb_rows:
         labels = [f"{r['origin_city']} → {r['hub_city']}" for r in arb_rows]
-        gross_m = [float(r.get("mean_gross_saving_single_ars") or 0) * 2.0 / 1000.0 for r in arb_rows]
-        net_bus = [float(r.get("mean_net_saving_monthly_bus_ars") or 0) / 1000.0 for r in arb_rows]
-        net_fuel = [float(r.get("mean_net_saving_monthly_fuel_ars") or 0) / 1000.0 for r in arb_rows]
+        gross_m = [
+            float(r.get("mean_gross_saving_single_ars") or 0) * 2.0 / 1000.0
+            for r in arb_rows
+        ]
+        net_bus = [
+            float(r.get("mean_net_saving_monthly_bus_ars") or 0) / 1000.0
+            for r in arb_rows
+        ]
+        net_fuel = [
+            float(r.get("mean_net_saving_monthly_fuel_ars") or 0) / 1000.0
+            for r in arb_rows
+        ]
         x = np.arange(len(labels))
         w = 0.25
         fig, ax = plt.subplots(figsize=(10.2, 4.8))
-        ax.bar(x - w, gross_m, width=w, color="#1E3A5F", label="Ahorro bruto mensual (2 canastas)")
-        ax.bar(x, net_bus, width=w, color="#2A9D8F", label="Ahorro neto (descontado colectivo)")
-        ax.bar(x + w, net_fuel, width=w, color="#E76F51", label="Ahorro neto (descontado combustible)")
+        ax.bar(
+            x - w,
+            gross_m,
+            width=w,
+            color="#1E3A5F",
+            label="Ahorro bruto mensual (2 canastas)",
+        )
+        ax.bar(
+            x,
+            net_bus,
+            width=w,
+            color="#2A9D8F",
+            label="Ahorro neto (descontado colectivo)",
+        )
+        ax.bar(
+            x + w,
+            net_fuel,
+            width=w,
+            color="#E76F51",
+            label="Ahorro neto (descontado combustible)",
+        )
         ax.axhline(0, color="#334155", linewidth=0.9)
         ax.set_xticks(x)
         ax.set_xticklabels(labels, rotation=12, ha="right")
         ax.set_ylabel("Miles de ARS por mes (Canasta A)")
-        ax.set_title("Arbitraje interurbano (S5): ahorro bruto vs. ahorro neto de transporte")
+        ax.set_title(
+            "Arbitraje interurbano (S5): ahorro bruto vs. ahorro neto de transporte"
+        )
         ax.legend(loc="best", frameon=True)
         fig.tight_layout()
         p = charts_dir / "07_commuter_arbitrage.png"
@@ -518,11 +656,11 @@ def _render_data_explorer_html(
         th = "".join(f"<th>{h}</th>" for h in headers)
         trs = []
         for r in rows:
-            tds = "".join(
-                f"<td>{'N/A' if v is None else v}</td>" for v in r
-            )
+            tds = "".join(f"<td>{'N/A' if v is None else v}</td>" for v in r)
             trs.append(f"<tr>{tds}</tr>")
-        return f"<table><thead><tr>{th}</tr></thead><tbody>{''.join(trs)}</tbody></table>"
+        return (
+            f"<table><thead><tr>{th}</tr></thead><tbody>{''.join(trs)}</tbody></table>"
+        )
 
     city_tbl = _tbl(
         [
@@ -627,9 +765,9 @@ def _render_data_explorer_html(
   <h1>Capa A — Paquete de Datos Congelado ({period_label})</h1>
   <div class="meta">
     <strong>Naturaleza del artefacto:</strong> Salida empírica 100% determinista (sin prosa interpretativa ni conclusiones).<br />
-    <strong>Rango temporal:</strong> {power['first_date']} a {power['last_date']} ({power['total_days']} días activos; {power['distinct_months']} meses).<br />
-    <strong>Estado de potencia estadística:</strong> <code>{power['power_status']}</code> — {power['power_note_es']}<br />
-    <strong>Generado (UTC):</strong> {manifest['generated_at_utc']} · <strong>Git SHA:</strong> <code>{manifest['git_sha']}</code>
+    <strong>Rango temporal:</strong> {power["first_date"]} a {power["last_date"]} ({power["total_days"]} días activos; {power["distinct_months"]} meses).<br />
+    <strong>Estado de potencia estadística:</strong> <code>{power["power_status"]}</code> — {power["power_note_es"]}<br />
+    <strong>Generado (UTC):</strong> {manifest["generated_at_utc"]} · <strong>Git SHA:</strong> <code>{manifest["git_sha"]}</code>
   </div>
 
   <h2>1. Resumen por Ciudad y Estrategias (S1–S2)</h2>
@@ -664,7 +802,9 @@ def generate_data_package(
     if not db_path.is_file():
         raise FileNotFoundError(f"DuckDB history database not found: {db_path}")
 
-    slots: List[ProductSlotSpec] = load_slots_yaml(slots_yaml_path)
+    slots: List[ProductSlotSpec] = [
+        s for s in load_slots_yaml(slots_yaml_path) if s.has_fixed_anchors
+    ]
     pkg_dir = output_package_dir.expanduser().resolve()
     tables_dir = pkg_dir / "tables"
     charts_dir = pkg_dir / "charts"
@@ -746,7 +886,11 @@ def generate_data_package(
                 ean_to_slot[ean] = matched_slot.slot_id
 
         slot_eans_list = sorted(ean_to_slot.keys())
-        logger.info("Mapped %d unique EANs into %d product slots", len(slot_eans_list), len(slots))
+        logger.info(
+            "Mapped %d unique EANs into %d product slots",
+            len(slot_eans_list),
+            len(slots),
+        )
 
         # Register slot mapping in DuckDB temporary table for fast join
         con.execute("CREATE TEMP TABLE tmp_slot_map (ean VARCHAR, slot_id VARCHAR)")
@@ -773,8 +917,8 @@ def generate_data_package(
             """
         ).fetchall()
 
-        offers_by_day_city: Dict[Tuple[date, str], Dict[str, List[SlotOffer]]] = defaultdict(
-            lambda: defaultdict(list)
+        offers_by_day_city: Dict[Tuple[date, str], Dict[str, List[SlotOffer]]] = (
+            defaultdict(lambda: defaultdict(list))
         )
         for d, city, slot_id, sc, ean, p_list, u_price in slot_rows:
             offers_by_day_city[(d, str(city))][str(slot_id)].append(
@@ -789,10 +933,8 @@ def generate_data_package(
 
         daily_results: List[DailyCityStrategyResult] = []
         by_day_city_res: Dict[Tuple[date, str], DailyCityStrategyResult] = {}
-        for (d, city) in sorted(offers_by_day_city.keys()):
-            city_stores = {
-                sc: st for sc, st in stores_map.items() if st.city == city
-            }
+        for d, city in sorted(offers_by_day_city.keys()):
+            city_stores = {sc: st for sc, st in stores_map.items() if st.city == city}
             res = evaluate_city_day_strategies(
                 price_date=d,
                 city=city,
@@ -962,8 +1104,16 @@ def generate_data_package(
             meta = CHUBUT_CITY_METADATA.get(city)
             cens = census_by_city.get(city, {})
             # Compute leader & economy total change first->last day (on fallback series)
-            lead_pts = [(r.price_date, r.leader_fallback_total) for r in c_rows if r.leader_fallback_total is not None]
-            econ_pts = [(r.price_date, r.economy_fallback_total) for r in c_rows if r.economy_fallback_total is not None]
+            lead_pts = [
+                (r.price_date, r.leader_fallback_total)
+                for r in c_rows
+                if r.leader_fallback_total is not None
+            ]
+            econ_pts = [
+                (r.price_date, r.economy_fallback_total)
+                for r in c_rows
+                if r.economy_fallback_total is not None
+            ]
             lead_chg = (
                 round(100.0 * (lead_pts[-1][1] - lead_pts[0][1]) / lead_pts[0][1], 2)  # type: ignore[operator]
                 if len(lead_pts) >= 2 and lead_pts[0][1]
@@ -985,25 +1135,63 @@ def generate_data_package(
                     "max_active_chains": max(r.active_chains for r in c_rows),
                     "census_index_chubut100": cens.get("census_index"),
                     "census_comparable_eans": cens.get("comparable_eans"),
-                    "leader_strict_complete_days": sum(1 for r in c_rows if r.leader_complete_strict),
-                    "economy_strict_complete_days": sum(1 for r in c_rows if r.economy_complete_strict),
-                    "mean_leader_fallback_ars": _safe_mean([r.leader_fallback_total for r in c_rows]),
-                    "mean_economy_fallback_ars": _safe_mean([r.economy_fallback_total for r in c_rows]),
-                    "mean_agnostic_ref_ars": _safe_mean([r.agnostic_ref_total for r in c_rows]),
-                    "mean_leader_best_single_ars": _safe_mean([r.leader_best_single_strict for r in c_rows]),
-                    "mean_leader_two_store_ars": _safe_mean([r.leader_two_store_opt for r in c_rows]),
-                    "mean_economy_best_single_ars": _safe_mean([r.economy_best_single_strict for r in c_rows]),
-                    "mean_economy_two_store_ars": _safe_mean([r.economy_two_store_opt for r in c_rows]),
-                    "mean_s1_brand_saving_pct": _safe_mean([r.s1_brand_saving_pct for r in c_rows]),
-                    "mean_s1_agnostic_saving_pct": _safe_mean([r.s1_agnostic_saving_pct for r in c_rows]),
-                    "mean_s2_leader_two_store_pct": _safe_mean([r.s2_leader_two_store_saving_pct for r in c_rows]),
-                    "mean_s2_leader_multi_pct": _safe_mean([r.s2_leader_multi_saving_pct for r in c_rows]),
-                    "mean_s2_economy_two_store_pct": _safe_mean([r.s2_economy_two_store_saving_pct for r in c_rows]),
-                    "mean_s2_economy_multi_pct": _safe_mean([r.s2_economy_multi_saving_pct for r in c_rows]),
-                    "mean_slot_poverty_penalty_pct": _safe_mean([r.slot_poverty_penalty_pct for r in c_rows]),
-                    "mean_combined_max_saving_pct": _safe_mean([r.combined_max_saving_pct for r in c_rows]),
-                    "mean_leader_sub_rate_pct": _safe_mean([r.leader_substitution_rate_pct for r in c_rows]),
-                    "mean_economy_sub_rate_pct": _safe_mean([r.economy_substitution_rate_pct for r in c_rows]),
+                    "leader_strict_complete_days": sum(
+                        1 for r in c_rows if r.leader_complete_strict
+                    ),
+                    "economy_strict_complete_days": sum(
+                        1 for r in c_rows if r.economy_complete_strict
+                    ),
+                    "mean_leader_fallback_ars": _safe_mean(
+                        [r.leader_fallback_total for r in c_rows]
+                    ),
+                    "mean_economy_fallback_ars": _safe_mean(
+                        [r.economy_fallback_total for r in c_rows]
+                    ),
+                    "mean_agnostic_ref_ars": _safe_mean(
+                        [r.agnostic_ref_total for r in c_rows]
+                    ),
+                    "mean_leader_best_single_ars": _safe_mean(
+                        [r.leader_best_single_strict for r in c_rows]
+                    ),
+                    "mean_leader_two_store_ars": _safe_mean(
+                        [r.leader_two_store_opt for r in c_rows]
+                    ),
+                    "mean_economy_best_single_ars": _safe_mean(
+                        [r.economy_best_single_strict for r in c_rows]
+                    ),
+                    "mean_economy_two_store_ars": _safe_mean(
+                        [r.economy_two_store_opt for r in c_rows]
+                    ),
+                    "mean_s1_brand_saving_pct": _safe_mean(
+                        [r.s1_brand_saving_pct for r in c_rows]
+                    ),
+                    "mean_s1_agnostic_saving_pct": _safe_mean(
+                        [r.s1_agnostic_saving_pct for r in c_rows]
+                    ),
+                    "mean_s2_leader_two_store_pct": _safe_mean(
+                        [r.s2_leader_two_store_saving_pct for r in c_rows]
+                    ),
+                    "mean_s2_leader_multi_pct": _safe_mean(
+                        [r.s2_leader_multi_saving_pct for r in c_rows]
+                    ),
+                    "mean_s2_economy_two_store_pct": _safe_mean(
+                        [r.s2_economy_two_store_saving_pct for r in c_rows]
+                    ),
+                    "mean_s2_economy_multi_pct": _safe_mean(
+                        [r.s2_economy_multi_saving_pct for r in c_rows]
+                    ),
+                    "mean_slot_poverty_penalty_pct": _safe_mean(
+                        [r.slot_poverty_penalty_pct for r in c_rows]
+                    ),
+                    "mean_combined_max_saving_pct": _safe_mean(
+                        [r.combined_max_saving_pct for r in c_rows]
+                    ),
+                    "mean_leader_sub_rate_pct": _safe_mean(
+                        [r.leader_substitution_rate_pct for r in c_rows]
+                    ),
+                    "mean_economy_sub_rate_pct": _safe_mean(
+                        [r.economy_substitution_rate_pct for r in c_rows]
+                    ),
                     "period_leader_change_pct": lead_chg,
                     "period_economy_change_pct": econ_chg,
                 }
@@ -1049,7 +1237,9 @@ def generate_data_package(
               AND a.package_unit IS NOT NULL
             """
         ).fetchall()
-        logger.info("Computed S3 package-size aggregates (%d city-EAN rows)", len(size_rows))
+        logger.info(
+            "Computed S3 package-size aggregates (%d city-EAN rows)", len(size_rows)
+        )
 
         arts_by_city: Dict[str, List[ArticleSizePrice]] = defaultdict(list)
         for row in size_rows:
@@ -1086,14 +1276,37 @@ def generate_data_package(
                 {
                     "city": city,
                     "pairs_count": n_p,
-                    "median_penalty_pct": round(float(np.median(pens)), 2) if pens else None,
-                    "mean_penalty_pct": round(float(np.mean(pens)), 2) if pens else None,
-                    "p75_penalty_pct": round(float(np.percentile(pens, 75)), 2) if pens else None,
-                    "p90_penalty_pct": round(float(np.percentile(pens, 90)), 2) if pens else None,
-                    "poverty_penalty_count": sum(1 for pr in pairs if pr.is_poverty_penalty),
-                    "poverty_penalty_share_pct": round(100.0 * sum(1 for pr in pairs if pr.is_poverty_penalty) / n_p, 1) if n_p else None,
-                    "quantity_surcharge_count": sum(1 for pr in pairs if pr.is_quantity_surcharge),
-                    "quantity_surcharge_share_pct": round(100.0 * sum(1 for pr in pairs if pr.is_quantity_surcharge) / n_p, 1) if n_p else None,
+                    "median_penalty_pct": round(float(np.median(pens)), 2)
+                    if pens
+                    else None,
+                    "mean_penalty_pct": round(float(np.mean(pens)), 2)
+                    if pens
+                    else None,
+                    "p75_penalty_pct": round(float(np.percentile(pens, 75)), 2)
+                    if pens
+                    else None,
+                    "p90_penalty_pct": round(float(np.percentile(pens, 90)), 2)
+                    if pens
+                    else None,
+                    "poverty_penalty_count": sum(
+                        1 for pr in pairs if pr.is_poverty_penalty
+                    ),
+                    "poverty_penalty_share_pct": round(
+                        100.0 * sum(1 for pr in pairs if pr.is_poverty_penalty) / n_p, 1
+                    )
+                    if n_p
+                    else None,
+                    "quantity_surcharge_count": sum(
+                        1 for pr in pairs if pr.is_quantity_surcharge
+                    ),
+                    "quantity_surcharge_share_pct": round(
+                        100.0
+                        * sum(1 for pr in pairs if pr.is_quantity_surcharge)
+                        / n_p,
+                        1,
+                    )
+                    if n_p
+                    else None,
                 }
             )
 
@@ -1103,22 +1316,60 @@ def generate_data_package(
         for city, c_rows in sorted(res_by_city.items()):
             for ym in months_present:
                 m_rows = [
-                    r for r in c_rows if f"{r.price_date.year:04d}-{r.price_date.month:02d}" == ym
+                    r
+                    for r in c_rows
+                    if f"{r.price_date.year:04d}-{r.price_date.month:02d}" == ym
                 ]
                 if len(m_rows) < 8:
                     continue
                 specs_t = [
-                    ("leader_fallback", "all", [(r.price_date, r.leader_fallback_total) for r in m_rows]),
-                    ("leader_fallback", "storable", [(r.price_date, r.leader_storable_fallback) for r in m_rows]),
-                    ("leader_fallback", "perishable", [(r.price_date, r.leader_perishable_fallback) for r in m_rows]),
-                    ("economy_fallback", "all", [(r.price_date, r.economy_fallback_total) for r in m_rows]),
-                    ("economy_fallback", "storable", [(r.price_date, r.economy_storable_fallback) for r in m_rows]),
-                    ("economy_fallback", "perishable", [(r.price_date, r.economy_perishable_fallback) for r in m_rows]),
-                    ("agnostic_min", "all", [(r.price_date, r.agnostic_ref_total) for r in m_rows]),
-                    ("agnostic_min", "storable", [(r.price_date, r.agnostic_storable_total) for r in m_rows]),
+                    (
+                        "leader_fallback",
+                        "all",
+                        [(r.price_date, r.leader_fallback_total) for r in m_rows],
+                    ),
+                    (
+                        "leader_fallback",
+                        "storable",
+                        [(r.price_date, r.leader_storable_fallback) for r in m_rows],
+                    ),
+                    (
+                        "leader_fallback",
+                        "perishable",
+                        [(r.price_date, r.leader_perishable_fallback) for r in m_rows],
+                    ),
+                    (
+                        "economy_fallback",
+                        "all",
+                        [(r.price_date, r.economy_fallback_total) for r in m_rows],
+                    ),
+                    (
+                        "economy_fallback",
+                        "storable",
+                        [(r.price_date, r.economy_storable_fallback) for r in m_rows],
+                    ),
+                    (
+                        "economy_fallback",
+                        "perishable",
+                        [(r.price_date, r.economy_perishable_fallback) for r in m_rows],
+                    ),
+                    (
+                        "agnostic_min",
+                        "all",
+                        [(r.price_date, r.agnostic_ref_total) for r in m_rows],
+                    ),
+                    (
+                        "agnostic_min",
+                        "storable",
+                        [(r.price_date, r.agnostic_storable_total) for r in m_rows],
+                    ),
                 ]
                 for b_lbl, sub_b, pts_raw in specs_t:
-                    pts = [DailyBasketPoint(d, float(v)) for d, v in pts_raw if v is not None]
+                    pts = [
+                        DailyBasketPoint(d, float(v))
+                        for d, v in pts_raw
+                        if v is not None
+                    ]
                     tr = evaluate_monthly_timing(
                         city=city,
                         year_month=ym,
@@ -1166,20 +1417,44 @@ def generate_data_package(
                         "one_way_km": corridor.one_way_road_km,
                         "basket_tier": tier,
                         "days_compared": len(sub),
-                        "mean_origin_cost_ars": _safe_mean([c.origin_cost_ars for c in sub]),
-                        "mean_hub_single_ars": _safe_mean([c.hub_best_single_ars for c in sub]),
-                        "mean_hub_two_store_ars": _safe_mean([c.hub_two_store_ars for c in sub]),
-                        "mean_gross_saving_single_ars": _safe_mean([c.gross_saving_single_ars for c in sub]),
-                        "mean_gross_saving_single_pct": _safe_mean([c.gross_saving_single_pct for c in sub]),
+                        "mean_origin_cost_ars": _safe_mean(
+                            [c.origin_cost_ars for c in sub]
+                        ),
+                        "mean_hub_single_ars": _safe_mean(
+                            [c.hub_best_single_ars for c in sub]
+                        ),
+                        "mean_hub_two_store_ars": _safe_mean(
+                            [c.hub_two_store_ars for c in sub]
+                        ),
+                        "mean_gross_saving_single_ars": _safe_mean(
+                            [c.gross_saving_single_ars for c in sub]
+                        ),
+                        "mean_gross_saving_single_pct": _safe_mean(
+                            [c.gross_saving_single_pct for c in sub]
+                        ),
                         "bus_roundtrip_ars": corridor.default_bus_roundtrip_ars,
                         "fuel_roundtrip_ars": corridor.default_fuel_roundtrip_ars,
-                        "mean_breakeven_bus_ars": _safe_mean([c.breakeven_spend_bus_ars for c in sub]),
-                        "mean_breakeven_fuel_ars": _safe_mean([c.breakeven_spend_fuel_ars for c in sub]),
-                        "mean_net_saving_biweekly_bus_ars": _safe_mean([c.net_saving_biweekly_bus_ars for c in sub]),
-                        "mean_net_saving_monthly_bus_ars": _safe_mean([c.net_saving_monthly_bus_ars for c in sub]),
-                        "mean_net_saving_monthly_fuel_ars": _safe_mean([c.net_saving_monthly_fuel_ars for c in sub]),
-                        "mean_origin_matched_slots": _safe_mean([float(c.origin_matched_slots) for c in sub]),
-                        "mean_hub_matched_slots": _safe_mean([float(c.hub_matched_slots) for c in sub]),
+                        "mean_breakeven_bus_ars": _safe_mean(
+                            [c.breakeven_spend_bus_ars for c in sub]
+                        ),
+                        "mean_breakeven_fuel_ars": _safe_mean(
+                            [c.breakeven_spend_fuel_ars for c in sub]
+                        ),
+                        "mean_net_saving_biweekly_bus_ars": _safe_mean(
+                            [c.net_saving_biweekly_bus_ars for c in sub]
+                        ),
+                        "mean_net_saving_monthly_bus_ars": _safe_mean(
+                            [c.net_saving_monthly_bus_ars for c in sub]
+                        ),
+                        "mean_net_saving_monthly_fuel_ars": _safe_mean(
+                            [c.net_saving_monthly_fuel_ars for c in sub]
+                        ),
+                        "mean_origin_matched_slots": _safe_mean(
+                            [float(c.origin_matched_slots) for c in sub]
+                        ),
+                        "mean_hub_matched_slots": _safe_mean(
+                            [float(c.hub_matched_slots) for c in sub]
+                        ),
                     }
                 )
 
@@ -1337,7 +1612,9 @@ def generate_data_package(
             )
 
         # Model 2: Price-Reset Hazard & Conditional Reset Size (materialize single pass in DuckDB!)
-        logger.info("Running Model 2 price-reset hazard pass across full clean catalog...")
+        logger.info(
+            "Running Model 2 price-reset hazard pass across full clean catalog..."
+        )
         con.execute(
             f"""
             CREATE OR REPLACE TEMP TABLE tmp_consec_agg AS
@@ -1468,7 +1745,9 @@ def generate_data_package(
                 {
                     "dimension": "payday_bucket",
                     "key": str(hb[0]),
-                    "key_num": PAYDAY_BUCKETS.index(str(hb[0])) + 1 if str(hb[0]) in PAYDAY_BUCKETS else 0,
+                    "key_num": PAYDAY_BUCKETS.index(str(hb[0])) + 1
+                    if str(hb[0]) in PAYDAY_BUCKETS
+                    else 0,
                     "label": str(hb[0]),
                     "consec_obs": int(hb[1]),
                     "dates_n": int(hb[2]),
@@ -1600,7 +1879,9 @@ def generate_data_package(
         )
         m3_promo_depth_fe = _run_dom_fe_on_rows(
             model_name="model3_promo_depth_reporting_chains",
-            rows=[(r[0], r[1], r[2], r[4]) for r in promo_daily_store if r[4] is not None],
+            rows=[
+                (r[0], r[1], r[2], r[4]) for r in promo_daily_store if r[4] is not None
+            ],
             is_log_outcome=False,
         )
 
@@ -1668,7 +1949,9 @@ def generate_data_package(
                 city_bucket_means[city] = {
                     b: float(np.mean(bkt_vals[b])) for b in PAYDAY_BUCKETS
                 }
-        friedman_res = friedman_city_buckets("chubut_11_cities_leader", city_bucket_means)
+        friedman_res = friedman_city_buckets(
+            "chubut_11_cities_leader", city_bucket_means
+        )
 
         # 10. Data Quality Audit Tables
         dq_summary_raw = con.execute(
@@ -1704,10 +1987,14 @@ def generate_data_package(
             ).fetchone()[0]  # type: ignore[index]
         )
         total_raw_rows = int(
-            con.execute(f"SELECT COUNT(*) FROM v_raw_prices WHERE {date_where}").fetchone()[0]  # type: ignore[index]
+            con.execute(
+                f"SELECT COUNT(*) FROM v_raw_prices WHERE {date_where}"
+            ).fetchone()[0]  # type: ignore[index]
         )
         total_clean_rows = int(
-            con.execute(f"SELECT COUNT(*) FROM v_clean_prices WHERE {date_where}").fetchone()[0]  # type: ignore[index]
+            con.execute(
+                f"SELECT COUNT(*) FROM v_clean_prices WHERE {date_where}"
+            ).fetchone()[0]  # type: ignore[index]
         )
 
         feed_summary_raw = con.execute(
@@ -1878,25 +2165,47 @@ def generate_data_package(
             (r["cut_prob_pct"] for r in hazard_dow_rows if r.get("key_num") == 4),
             None,
         ),
-        "econ.m3_promo_inc_joint_f": m3_promo_inc_fe.joint_wald_f if m3_promo_inc_fe else None,
-        "econ.m3_promo_inc_joint_p": m3_promo_inc_fe.joint_wald_p if m3_promo_inc_fe else None,
-        "econ.m3_promo_depth_joint_p": m3_promo_depth_fe.joint_wald_p if m3_promo_depth_fe else None,
+        "econ.m3_promo_inc_joint_f": m3_promo_inc_fe.joint_wald_f
+        if m3_promo_inc_fe
+        else None,
+        "econ.m3_promo_inc_joint_p": m3_promo_inc_fe.joint_wald_p
+        if m3_promo_inc_fe
+        else None,
+        "econ.m3_promo_depth_joint_p": m3_promo_depth_fe.joint_wald_p
+        if m3_promo_depth_fe
+        else None,
         "econ.friedman_stat": friedman_res.statistic,
         "econ.friedman_p": friedman_res.p_value,
     }
     for cs_row in city_summary_rows:
-        slug = str(cs_row["city"]).lower().replace(" ", "_").replace("ó", "o").replace("í", "i")
+        slug = (
+            str(cs_row["city"])
+            .lower()
+            .replace(" ", "_")
+            .replace("ó", "o")
+            .replace("í", "i")
+        )
         kpi_registry[f"city.{slug}.leader_ars"] = cs_row["mean_leader_fallback_ars"]
         kpi_registry[f"city.{slug}.economy_ars"] = cs_row["mean_economy_fallback_ars"]
         kpi_registry[f"city.{slug}.agnostic_ars"] = cs_row["mean_agnostic_ref_ars"]
-        kpi_registry[f"city.{slug}.s1_brand_saving_pct"] = cs_row["mean_s1_brand_saving_pct"]
+        kpi_registry[f"city.{slug}.s1_brand_saving_pct"] = cs_row[
+            "mean_s1_brand_saving_pct"
+        ]
         kpi_registry[f"city.{slug}.census_index"] = cs_row["census_index_chubut100"]
 
     for cm_row in commuter_summary_rows:
         if cm_row["basket_tier"] == "leader":
-            slug = f"{cm_row['origin_city']}_to_{cm_row['hub_city']}".lower().replace(" ", "_").replace("ó", "o")
-            kpi_registry[f"commuter.{slug}.gross_pct"] = cm_row["mean_gross_saving_single_pct"]
-            kpi_registry[f"commuter.{slug}.net_monthly_bus_ars"] = cm_row["mean_net_saving_monthly_bus_ars"]
+            slug = (
+                f"{cm_row['origin_city']}_to_{cm_row['hub_city']}".lower()
+                .replace(" ", "_")
+                .replace("ó", "o")
+            )
+            kpi_registry[f"commuter.{slug}.gross_pct"] = cm_row[
+                "mean_gross_saving_single_pct"
+            ]
+            kpi_registry[f"commuter.{slug}.net_monthly_bus_ars"] = cm_row[
+                "mean_net_saving_monthly_bus_ars"
+            ]
 
     manifest: Dict[str, Any] = {
         "schema_version": "1.0",

@@ -431,16 +431,16 @@ class _RawStreamParser:
             if p1_clean is not None:
                 self.promo1_count += 1
 
-            meta = self._resolve_article(ean, parts[11], parts[12], parts[13], parts[14])
+            meta = self._resolve_article(
+                ean, parts[11], parts[12], parts[13], parts[14]
+            )
             self.articles_seen[ean] = meta
 
             unit_price, unit_base = normalize_unit_price(
                 p_list, meta.package_amount, meta.package_unit
             )
             if unit_price is None and p_ref is not None and p_ref > 0 and u_ref:
-                unit_price, unit_base = normalize_unit_price(
-                    p_ref, q_ref or 1.0, u_ref
-                )
+                unit_price, unit_base = normalize_unit_price(p_ref, q_ref or 1.0, u_ref)
 
             self.prices[(store_code, ean)] = (
                 self._price_date_iso,
@@ -558,9 +558,7 @@ def _iter_local_zip_tsv_lines(zip_path: Path, target_region: str) -> Iterable[st
                         header_bytes = pf.readline()
                         cols = [
                             c.strip()
-                            for c in header_bytes.decode(
-                                "utf-8-sig", errors="replace"
-                            )
+                            for c in header_bytes.decode("utf-8-sig", errors="replace")
                             .strip()
                             .split("|")
                         ]
@@ -624,7 +622,11 @@ def _iter_local_zip_tsv_lines(zip_path: Path, target_region: str) -> Iterable[st
                             seen_keys.add(key)
 
                             def g(idx: int) -> str:
-                                return clean_cell(parts[idx]) if (0 <= idx < n_parts) else ""
+                                return (
+                                    clean_cell(parts[idx])
+                                    if (0 <= idx < n_parts)
+                                    else ""
+                                )
 
                             p1 = g(i_p1)
                             l1 = g(i_l1)
@@ -1253,6 +1255,7 @@ class DuckDbHistoryStore:
                   ON p.price_date = b.price_date
                  AND p.store_code = b.store_code
                  AND p.ean = b.ean
+                WHERE p.price_list_int > 0
                 """
             )
 

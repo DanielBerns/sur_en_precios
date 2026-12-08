@@ -157,3 +157,44 @@ def test_article_cleaner_untagged_articles():
     assert "acondicionador aclarante recargabler doypack" in res3.clean_description
     assert res3.brand_name == "Tío Nacho"
     assert res3.package == "400 ml"
+
+
+def test_sepa_units_fractional_repair_and_unbranded_placeholders():
+    from sur_en_precios.domain.services import calculate_unit_price
+
+    # All SEPA unit aliases
+    assert parse_package("1.00 kgm").display == "1 kg"
+    assert parse_package("500.0 grm").display == "500 g"
+    assert parse_package("12 ea").display == "12 u"
+    assert parse_package("6 uni").display == "6 u"
+    assert parse_package("1000.00 cm3").display == "1000 ml"
+    assert parse_package("900 mlt").display == "900 ml"
+    assert parse_package("1.5 lts").display == "1.5 L"
+
+    # SEPA 1000x fractional-gram/ml bug repaired against raw_description
+    repaired = parse_package(
+        ".48 gr.",
+        raw_description="HARINA LEUDANTE PUREZA 480 GR",
+    )
+    assert repaired.amount == 480.0
+    assert repaired.unit == "g"
+    assert repaired.display == "480 g"
+
+    repaired_ml = parse_package(
+        ".50 ml.",
+        raw_description="ACEITE OLIVA 500 ML",
+    )
+    assert repaired_ml.amount == 500.0
+    assert repaired_ml.unit == "ml"
+
+    # Unbranded placeholder variants
+    assert clean_brand_name("No Aplica Marca") is None
+    assert clean_brand_name("NO APLICA") is None
+    assert clean_brand_name("N/A") is None
+    assert clean_brand_name("Sin Especificar") is None
+
+    # Unit price rejects <= 0 and supports SEPA aliases
+    assert calculate_unit_price(0, 1.0, "kg") == (None, None)
+    assert calculate_unit_price(-100, 1.0, "kg") == (None, None)
+    assert calculate_unit_price(1500, 500.0, "grm") == (3000.0, "kg")
+    assert calculate_unit_price(2400, 12.0, "ea") == (200.0, "u")

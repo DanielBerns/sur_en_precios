@@ -4,6 +4,7 @@ __all__ = [
     "create_admin",
     "extract_chubut_history",
     "log_analyzer",
+    "repair_catalog",
     "run_basket_evolution",
     "run_daily_update",
     "run_etl",

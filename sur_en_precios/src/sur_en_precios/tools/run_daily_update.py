@@ -65,7 +65,7 @@ def run_daily_update_sync(
 
     try:
         # Step 1: Harvest daily SEPA archives
-        print("\n[1/4] Iniciando recolección de archivos SEPA...")
+        print("\n[1/5] Iniciando recolección de archivos SEPA...")
         harvest_result = asyncio.run(
             run_harvest(
                 workdir_override=config.workdir,
@@ -86,7 +86,7 @@ def run_daily_update_sync(
             )
         else:
             # Step 2: Run Regional ETL to update public.sqlite
-            print("\n[2/4] Procesando datos regionales y actualizando catálogo...")
+            print("\n[2/5] Procesando datos regionales y actualizando catálogo...")
             run_etl_pipeline(
                 workdir_override=config.workdir,
                 should_create_override=False,
@@ -100,66 +100,14 @@ def run_daily_update_sync(
             and public_db.exists()
             and public_db.stat().st_size > 0
         ):
-            print("\n[3/4] Sincronizando catálogo con el servidor público...")
+            print("\n[3/5] Sincronizando catálogo con el servidor público...")
             sync_res = asyncio.run(sync_catalog_to_web(config))
             print(f"Sincronización remota finalizada: {sync_res.get('status')}")
 
-        # Step 4: Evaluate basket price evolution across regional cities
-        if (
-            config.get_evolution_settings().auto_evaluate_daily
-            and public_db.exists()
-            and public_db.stat().st_size > 0
-        ):
-            print("\n[4/4] Evaluando evolución de precios de canastas...")
-            try:
-                from datetime import date
-
-                from sur_en_precios.tools.run_basket_evolution import (
-                    generate_evolution_html_report,
-                    run_basket_evolution,
-                )
-
-                evo_res = run_basket_evolution(config)
-                print(
-                    f"Evolución registrada: {evo_res.baskets_evaluated} canastas evaluadas "
-                    f"en {evo_res.cities_count} ciudades ({evo_res.evaluations_count} observaciones)."
-                )
-
-                if (
-                    config.get_evolution_settings().auto_generate_html_report
-                    and evo_res.is_success
-                ):
-                    date_str = (
-                        evo_res.price_date.isoformat()
-                        if evo_res.price_date
-                        else date.today().isoformat()
-                    )
-                    latest_html = config.evolution_reports_dir / "evolution_latest.html"
-                    archive_html = (
-                        config.evolution_reports_dir / f"evolution_{date_str}.html"
-                    )
-                    generate_evolution_html_report(
-                        config=config,
-                        output_path=latest_html,
-                        archive_path=archive_html,
-                    )
-                    print(
-                        f"Reporte HTML interactivo generado: {latest_html} y archivo {archive_html}"
-                    )
-            except Exception as evo_exc:
-                logger.warning(
-                    "Fallo no crítico en evaluación de evolución de canastas: %s",
-                    evo_exc,
-                )
-                print(
-                    f"[AVISO] No se pudo completar la evaluación de canastas: {evo_exc}",
-                    file=sys.stderr,
-                )
-
-        # Step 5 (optional): Append exact-date AR-U history to DuckDB/Parquet & refresh Layer A
+        # Step 4: Append any pending raw SEPA dates into DuckDB/Parquet history store
         hist_cfg = config.get_history_settings()
         if hist_cfg.auto_extract_daily:
-            print("\n[5/5] Actualizando almacén histórico AR-U (DuckDB/Parquet)...")
+            print("\n[4/5] Actualizando almacén histórico AR-U (DuckDB/Parquet)...")
             try:
                 from sur_en_precios.tools.extract_chubut_history import (
                     extract_history,
@@ -196,6 +144,72 @@ def run_daily_update_sync(
                 )
                 print(
                     f"[AVISO] No se pudo actualizar el almacén histórico AR-U: {hist_exc}",
+                    file=sys.stderr,
+                )
+
+        # Step 5: Backfill newly added baskets (if DuckDB is present) and evaluate daily evolution
+        evo_cfg = config.get_evolution_settings()
+        if (
+            evo_cfg.auto_evaluate_daily
+            and public_db.exists()
+            and public_db.stat().st_size > 0
+        ):
+            print("\n[5/5] Evaluando evolución de precios de canastas...")
+            try:
+                from datetime import date
+
+                from sur_en_precios.adapters.history_reader import LocalHistoryReader
+                from sur_en_precios.tools.run_basket_evolution import (
+                    backfill_basket_evolution,
+                    generate_evolution_html_report,
+                    run_basket_evolution,
+                )
+
+                if (
+                    evo_cfg.auto_backfill_new_baskets
+                    and LocalHistoryReader(config.history_dir).is_available
+                ):
+                    bf_res = backfill_basket_evolution(
+                        config=config,
+                        only_missing_baskets=True,
+                    )
+                    if bf_res.baskets_evaluated > 0:
+                        print(
+                            f"Backfill histórico automático: {bf_res.baskets_evaluated} canasta(s) nueva(s), "
+                            f"{bf_res.evaluations_count} evaluaciones ({bf_res.dates_count} días)."
+                        )
+
+                evo_res = run_basket_evolution(config)
+                print(
+                    f"Evolución registrada: {evo_res.baskets_evaluated} canastas evaluadas "
+                    f"en {evo_res.cities_count} ciudades ({evo_res.evaluations_count} observaciones)."
+                )
+
+                if evo_cfg.auto_generate_html_report and evo_res.is_success:
+                    date_str = (
+                        evo_res.price_date.isoformat()
+                        if evo_res.price_date
+                        else date.today().isoformat()
+                    )
+                    latest_html = config.evolution_reports_dir / "evolution_latest.html"
+                    archive_html = (
+                        config.evolution_reports_dir / f"evolution_{date_str}.html"
+                    )
+                    generate_evolution_html_report(
+                        config=config,
+                        output_path=latest_html,
+                        archive_path=archive_html,
+                    )
+                    print(
+                        f"Reporte HTML interactivo generado: {latest_html} y archivo {archive_html}"
+                    )
+            except Exception as evo_exc:
+                logger.warning(
+                    "Fallo no crítico en evaluación de evolución de canastas: %s",
+                    evo_exc,
+                )
+                print(
+                    f"[AVISO] No se pudo completar la evaluación de canastas: {evo_exc}",
                     file=sys.stderr,
                 )
 
