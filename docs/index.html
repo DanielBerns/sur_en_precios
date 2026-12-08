@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sur en Precios — Portal de Reportes (UNPSJB)</title>
+    <meta name="description" content="Portal de reportes interactivos de evolución de canastas, informes periódicos y análisis de precios minoristas en Chubut (UNPSJB).">
+    <style>
+        :root {
+            --bg-main: #0b1120;
+            --bg-card: #1e293b;
+            --bg-card-elev: #162033;
+            --bg-card-hover: #24344d;
+            --bg-input: #0f172a;
+            --border: #334155;
+            --border-subtle: #253247;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dim: #64748b;
+            --accent: #38bdf8;
+            --accent-strong: #0284c7;
+            --accent-subtle: rgba(56, 189, 248, 0.14);
+            --success: #22c55e;
+            --success-subtle: rgba(34, 197, 94, 0.14);
+            --warning: #f59e0b;
+            --warning-subtle: rgba(245, 158, 11, 0.14);
+            --purple: #a78bfa;
+            --purple-subtle: rgba(167, 139, 250, 0.14);
+            --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font);
+            background: radial-gradient(circle at top right, #13223b 0%, var(--bg-main) 52%);
+            color: var(--text-main);
+            line-height: 1.55;
+            min-height: 100vh;
+            padding: 1.75rem 1.25rem 3rem;
+        }
+        .container { max-width: 1240px; margin: 0 auto; }
+
+        /* Hero Header */
+        .hero {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.75rem 2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.25rem;
+        }
+        .hero-copy { max-width: 760px; }
+        .hero-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.45rem;
+        }
+        .hero h1 {
+            font-size: 1.9rem;
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.5rem;
+        }
+        .hero p { color: var(--text-muted); font-size: 0.96rem; }
+        .hero-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.9rem;
+        }
+        .hero-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.6rem;
+        }
+
+        /* Buttons & Pills */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.52rem 1rem;
+            border-radius: 9px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            background: var(--bg-card-elev);
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--bg-card-hover); }
+        .btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+        .btn.primary:hover { background: #0369a1; border-color: #0369a1; color: #fff; }
+        .btn-lg { padding: 0.7rem 1.2rem; font-size: 0.92rem; }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+        .pill-accent { background: var(--accent-subtle); color: var(--accent); border-color: rgba(56, 189, 248, 0.35); }
+        .pill-success { background: var(--success-subtle); color: var(--success); border-color: rgba(34, 197, 94, 0.35); }
+        .pill-muted { color: var(--text-dim); font-family: var(--mono); font-size: 0.7rem; }
+
+        /* Filter Bar */
+        .filter-bar {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.85rem;
+        }
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .filter-btn {
+            background: var(--bg-input);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 0.38rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: var(--font);
+            transition: all 0.14s ease;
+        }
+        .filter-btn:hover { color: var(--text-main); border-color: var(--accent); }
+        .filter-btn.active { background: var(--accent-subtle); border-color: var(--accent); color: var(--accent); }
+        .filter-count {
+            display: inline-block;
+            margin-left: 0.3rem;
+            font-size: 0.72rem;
+            opacity: 0.8;
+            font-family: var(--mono);
+        }
+        .search-wrap {
+            flex: 0 1 300px;
+            width: 100%;
+        }
+        .search-wrap input {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.45rem 0.8rem;
+            border-radius: 8px;
+            font-size: 0.86rem;
+            outline: none;
+            font-family: var(--font);
+        }
+        .search-wrap input:focus { border-color: var(--accent); }
+
+        /* Cards Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.15rem;
+        }
+        .report-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.3rem 1.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        .report-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .report-card.featured {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, rgba(14, 116, 144, 0.18), rgba(30, 41, 59, 0.96));
+            border-color: rgba(56, 189, 248, 0.55);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .cat-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+        }
+        .cat-evolution { background: var(--accent-subtle); color: var(--accent); }
+        .cat-periodic { background: var(--success-subtle); color: var(--success); }
+        .cat-articulos { background: var(--purple-subtle); color: var(--purple); }
+        .cat-documentos { background: var(--warning-subtle); color: var(--warning); }
+
+        .card-date {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-family: var(--mono);
+        }
+        .card-title {
+            font-size: 1.1rem;
+            line-height: 1.35;
+        }
+        .card-title a {
+            color: var(--text-main);
+            text-decoration: none;
+        }
+        .card-title a:hover { color: var(--accent); }
+        .card-subtitle {
+            color: var(--text-muted);
+            font-size: 0.87rem;
+            flex: 1;
+        }
+        .card-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .card-thumbs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 0.45rem;
+            margin-top: 0.15rem;
+        }
+        .thumb-link {
+            display: block;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            overflow: hidden;
+            background: #fff;
+            aspect-ratio: 16 / 10;
+        }
+        .thumb-link img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+        .thumb-link:hover img { transform: scale(1.04); }
+
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.65rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid var(--border-subtle);
+            margin-top: auto;
+        }
+        .card-downloads {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+        .dl-link {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 0.28rem 0.55rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: var(--text-muted);
+            transition: all 0.14s ease;
+        }
+        .dl-link:hover { border-color: var(--accent); color: var(--accent); }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+        }
+
+        footer {
+            margin-top: 2.25rem;
+            padding-top: 1.15rem;
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+        footer a { color: var(--accent); text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        @media (max-width: 640px) {
+            .hero { padding: 1.25rem; }
+            .hero h1 { font-size: 1.45rem; }
+            .hero-actions { align-items: stretch; width: 100%; }
+            .reports-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="hero">
+            <div class="hero-copy">
+                <div class="hero-kicker">UNPSJB · Chubut (AR-U) · Datos Oficiales SEPA</div>
+                <h1>🛒 Sur en Precios — Portal de Reportes</h1>
+                <p>Repositorio navegable de tableros interactivos de evolución de canastas, informes empíricos periódicos, paquetes de datos congelados y artículos metodológicos sobre precios minoristas en la provincia del Chubut.</p>
+                <div class="hero-meta">
+                    <span class="pill pill-accent">7 reportes publicados</span>
+                    <span class="pill pill-success">100% Estático · GitHub Pages</span>
+                    <span class="pill">Índice actualizado: 2026-12-08 22:09 UTC</span>
+                </div>
+            </div>
+            <div class="hero-actions">
+                <a class="btn primary btn-lg" href="./evolution/evolution_latest.html">Abrir último tablero interactivo →</a>
+                <a class="btn" href="https://surenprecios.unp.edu.ar/" target="_blank" rel="noopener">Sitio web público Sur en Precios ↗</a>
+            </div>
+        </header>
+
+        <section class="filter-bar" aria-label="Filtros de reportes">
+            <div class="filter-tabs" role="tablist">
+                <button type="button" class="filter-btn active" data-filter="all">Todos <span class="filter-count">7</span></button>
+                <button type="button" class="filter-btn" data-filter="evolution">Evolución Interactiva <span class="filter-count">2</span></button>
+                <button type="button" class="filter-btn" data-filter="periodic">Informes Periódicos <span class="filter-count">2</span></button>
+                <button type="button" class="filter-btn" data-filter="articulos">Artículos <span class="filter-count">1</span></button>
+                <button type="button" class="filter-btn" data-filter="documentos">Documentos <span class="filter-count">2</span></button>
+            </div>
+            <div class="search-wrap">
+                <input type="search" id="inp-search" placeholder="Buscar reporte, período o tema…" aria-label="Buscar reportes">
+            </div>
+        </section>
+
+        <main class="reports-grid" id="reports-grid">
+            <article class="report-card featured" data-category="evolution" data-search="tablero interactivo de evolución de canastas (último) tablero interactivo con zoom, pan, minimapa y comparación interurbana. incluye: aceites comestibles, canasta hogar chubut (almacén y frescos), canasta básica de alimentos. evolución interactiva última versión 3 canastas 11 localidades zoom &amp; base 100 2026-10-01 → 2026-12-08">
+                <div class="card-top">
+                    <span class="cat-tag cat-evolution">Evolución Interactiva</span>
+                    <span class="card-date">2026-10-01 → 2026-12-08</span>
+                </div>
+                <h3 class="card-title"><a href="./evolution/evolution_latest.html">Tablero Interactivo de Evolución de Canastas (Último)</a></h3>
+                <p class="card-subtitle">Tablero interactivo con zoom, pan, minimapa y comparación interurbana. Incluye: Aceites comestibles, Canasta Hogar Chubut (Almacén y Frescos), Canasta Básica de Alimentos.</p>
+                <div class="card-badges"><span class="pill pill-accent">Última versión</span><span class="pill">3 canastas</span><span class="pill">11 localidades</span><span class="pill">Zoom &amp; Base 100</span><span class="pill pill-muted">864 KB</span></div>
+                
+                <div class="card-actions">
+                    <a class="btn primary" href="./evolution/evolution_latest.html">Abrir tablero interactivo →</a>
+                    
+                </div>
+            </article>
+            <article class="report-card" data-category="evolution" data-search="evolución de canastas — corte 2026-12-08 tablero interactivo con zoom, pan, minimapa y comparación interurbana. incluye: aceites comestibles, canasta hogar chubut (almacén y frescos), canasta básica de alimentos. evolución interactiva 3 canastas 11 localidades zoom &amp; base 100 2026-10-01 → 2026-12-08">
+                <div class="card-top">
+                    <span class="cat-tag cat-evolution">Evolución Interactiva</span>
+                    <span class="card-date">2026-10-01 → 2026-12-08</span>
+                </div>
+                <h3 class="card-title"><a href="./evolution/evolution_2026-12-08.html">Evolución de Canastas — Corte 2026-12-08</a></h3>
+                <p class="card-subtitle">Tablero interactivo con zoom, pan, minimapa y comparación interurbana. Incluye: Aceites comestibles, Canasta Hogar Chubut (Almacén y Frescos), Canasta Básica de Alimentos.</p>
+                <div class="card-badges"><span class="pill">3 canastas</span><span class="pill">11 localidades</span><span class="pill">Zoom &amp; Base 100</span><span class="pill pill-muted">864 KB</span></div>
+                
+                <div class="card-actions">
+                    <a class="btn primary" href="./evolution/evolution_2026-12-08.html">Abrir tablero interactivo →</a>
+                    
+                </div>
+            </article>
+            <article class="report-card" data-category="periodic" data-search="informe periódico de conclusiones (2026-11): estrategias de consumo, dispersión minorista y dinámica intramensual de precios en las 11 localidades del chubut análisis interpretativo sobre estrategias de consumo (s1–s5), dispersión minorista, penalización por envase y dinámica intramensual en chubut. informes periódicos período 2026-11 capa b · conclusiones exploratory 2026-10-01 → 2026-11-27 (53 días)">
+                <div class="card-top">
+                    <span class="cat-tag cat-periodic">Informes Periódicos</span>
+                    <span class="card-date">2026-10-01 → 2026-11-27 (53 días)</span>
+                </div>
+                <h3 class="card-title"><a href="./periodic/2026-11/conclusions/reporte_conclusiones_2026-11.html">Informe Periódico de Conclusiones (2026-11): Estrategias de Consumo, Dispersión Minorista y Dinámica Intramensual de Precios en las 11 Localidades del Chubut</a></h3>
+                <p class="card-subtitle">Análisis interpretativo sobre estrategias de consumo (S1–S5), dispersión minorista, penalización por envase y dinámica intramensual en Chubut.</p>
+                <div class="card-badges"><span class="pill">Período 2026-11</span><span class="pill">Capa B · Conclusiones</span><span class="pill">EXPLORATORY</span><span class="pill pill-muted">63 KB</span></div>
+                <div class="card-thumbs"><a href="./periodic/2026-11/data_package/charts/01_city_strategy_comparison.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/01_city_strategy_comparison.png" alt="Vista previa del gráfico" loading="lazy"></a><a href="./periodic/2026-11/data_package/charts/02_daily_basket_evolution.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/02_daily_basket_evolution.png" alt="Vista previa del gráfico" loading="lazy"></a><a href="./periodic/2026-11/data_package/charts/03_dom_list_price_profile.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/03_dom_list_price_profile.png" alt="Vista previa del gráfico" loading="lazy"></a><a href="./periodic/2026-11/data_package/charts/04_price_reset_hazard_dom_dow.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/04_price_reset_hazard_dom_dow.png" alt="Vista previa del gráfico" loading="lazy"></a></div>
+                <div class="card-actions">
+                    <a class="btn primary" href="./periodic/2026-11/conclusions/reporte_conclusiones_2026-11.html">Abrir reporte HTML →</a>
+                    <div class="card-downloads"><a class="dl-link dl-pdf" href="./periodic/2026-11/conclusions/reporte_conclusiones_2026-11.pdf" target="_blank" rel="noopener">PDF (1.33 MB)</a><a class="dl-link dl-md" href="./periodic/2026-11/conclusions/reporte_conclusiones_2026-11.md" target="_blank" rel="noopener">Markdown (36 KB)</a><a class="dl-link dl-json" href="./periodic/2026-11/conclusions/parity_check.json" target="_blank" rel="noopener">Parity JSON</a></div>
+                </div>
+            </article>
+            <article class="report-card" data-category="periodic" data-search="capa a — paquete de datos congelado (2026-11) salida empírica 100% determinista con 15 tablas csv/json y 7 gráficos reproducibles verificados por checksum sha-256. informes periódicos período 2026-11 capa a · datos 15 tablas 7 gráficos 2026-10-01 → 2026-11-27 (53 días)">
+                <div class="card-top">
+                    <span class="cat-tag cat-periodic">Informes Periódicos</span>
+                    <span class="card-date">2026-10-01 → 2026-11-27 (53 días)</span>
+                </div>
+                <h3 class="card-title"><a href="./periodic/2026-11/data_package/data_explorer.html">Capa A — Paquete de Datos Congelado (2026-11)</a></h3>
+                <p class="card-subtitle">Salida empírica 100% determinista con 15 tablas CSV/JSON y 7 gráficos reproducibles verificados por checksum SHA-256.</p>
+                <div class="card-badges"><span class="pill">Período 2026-11</span><span class="pill">Capa A · Datos</span><span class="pill">15 tablas</span><span class="pill">7 gráficos</span><span class="pill pill-muted">9 KB</span></div>
+                <div class="card-thumbs"><a href="./periodic/2026-11/data_package/charts/01_city_strategy_comparison.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/01_city_strategy_comparison.png" alt="Vista previa del gráfico" loading="lazy"></a><a href="./periodic/2026-11/data_package/charts/02_daily_basket_evolution.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/02_daily_basket_evolution.png" alt="Vista previa del gráfico" loading="lazy"></a><a href="./periodic/2026-11/data_package/charts/03_dom_list_price_profile.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/03_dom_list_price_profile.png" alt="Vista previa del gráfico" loading="lazy"></a><a href="./periodic/2026-11/data_package/charts/04_price_reset_hazard_dom_dow.png" target="_blank" rel="noopener" class="thumb-link"><img src="./periodic/2026-11/data_package/charts/04_price_reset_hazard_dom_dow.png" alt="Vista previa del gráfico" loading="lazy"></a></div>
+                <div class="card-actions">
+                    <a class="btn primary" href="./periodic/2026-11/data_package/data_explorer.html">Abrir reporte HTML →</a>
+                    <div class="card-downloads"><a class="dl-link dl-json" href="./periodic/2026-11/data_package/manifest.json" target="_blank" rel="noopener">Manifest JSON</a><a class="dl-link dl-csv" href="./periodic/2026-11/data_package/tables/city_monthly_summary.csv" target="_blank" rel="noopener">Resumen Ciudades CSV</a><a class="dl-link dl-csv" href="./periodic/2026-11/data_package/tables/poverty_penalty_city_summary.csv" target="_blank" rel="noopener">Poverty Penalty CSV</a><a class="dl-link dl-csv" href="./periodic/2026-11/data_package/tables/commuter_summary.csv" target="_blank" rel="noopener">Arbitraje CSV</a></div>
+                </div>
+            </article>
+            <article class="report-card" data-category="articulos" data-search="de «saber comprar mejor» a la cartografía material de la exclusión: implicancias prácticas de articular sur en precios con el proyecto «estrategias de consumo y posición social de hogares en trelew» en la provincia del chubut artículo de análisis aplicado sobre la articulación de sur en precios con estudios de consumo y posición social de hogares en trelew y chubut. artículos y notas artículo fce-unpsjb 2026-11-30">
+                <div class="card-top">
+                    <span class="cat-tag cat-articulos">Artículos y Notas</span>
+                    <span class="card-date">2026-11-30</span>
+                </div>
+                <h3 class="card-title"><a href="./articulos/implicancia_practica_surenprecios_proyecto_trelew_chubut.html">De «saber comprar mejor» a la cartografía material de la exclusión: implicancias prácticas de articular Sur en Precios con el proyecto «Estrategias de consumo y posición social de hogares en Trelew» en la provincia del Chubut</a></h3>
+                <p class="card-subtitle">Artículo de análisis aplicado sobre la articulación de Sur en Precios con estudios de consumo y posición social de hogares en Trelew y Chubut.</p>
+                <div class="card-badges"><span class="pill">Artículo</span><span class="pill">FCE-UNPSJB</span><span class="pill pill-muted">42 KB</span></div>
+                
+                <div class="card-actions">
+                    <a class="btn primary" href="./articulos/implicancia_practica_surenprecios_proyecto_trelew_chubut.html">Abrir reporte HTML →</a>
+                    <div class="card-downloads"><a class="dl-link dl-pdf" href="./articulos/implicancia_practica_surenprecios_proyecto_trelew_chubut.pdf" target="_blank" rel="noopener">PDF (328 KB)</a><a class="dl-link dl-md" href="./articulos/implicancia_practica_surenprecios_proyecto_trelew_chubut.md" target="_blank" rel="noopener">Markdown (36 KB)</a></div>
+                </div>
+            </article>
+            <article class="report-card" data-category="documentos" data-search="uso de sur en precios como infraestructura empírica para el proyecto «estrategias de consumo y posición social de hogares en trelew» documento de referencia (v2-draft) sobre el uso de sur en precios como infraestructura empírica para estudios de consumo en trelew. documentos de proyecto v2-draft proyecto trelew 2026-11-27">
+                <div class="card-top">
+                    <span class="cat-tag cat-documentos">Documentos de Proyecto</span>
+                    <span class="card-date">2026-11-27</span>
+                </div>
+                <h3 class="card-title"><a href="./V2-draft/reporte_surenprecios_consumo_trelew.html">Uso de Sur en Precios como infraestructura empírica para el proyecto «Estrategias de consumo y posición social de hogares en Trelew»</a></h3>
+                <p class="card-subtitle">Documento de referencia (V2-draft) sobre el uso de Sur en Precios como infraestructura empírica para estudios de consumo en Trelew.</p>
+                <div class="card-badges"><span class="pill">V2-draft</span><span class="pill">Proyecto Trelew</span><span class="pill pill-muted">129 KB</span></div>
+                
+                <div class="card-actions">
+                    <a class="btn primary" href="./V2-draft/reporte_surenprecios_consumo_trelew.html">Abrir reporte HTML →</a>
+                    <div class="card-downloads"><a class="dl-link dl-pdf" href="./V2-draft/reporte_surenprecios_consumo_trelew.pdf" target="_blank" rel="noopener">PDF (926 KB)</a><a class="dl-link dl-md" href="./V2-draft/reporte_surenprecios_consumo_trelew.md" target="_blank" rel="noopener">Markdown (70 KB)</a></div>
+                </div>
+            </article>
+            <article class="report-card" data-category="documentos" data-search="uso de sur en precios como infraestructura empírica de alta frecuencia para el proyecto «estrategias de consumo y posición social de hogares en trelew» documento de referencia (v1) sobre el uso de sur en precios como infraestructura empírica para estudios de consumo en trelew. documentos de proyecto v1 proyecto trelew 2026-11-27">
+                <div class="card-top">
+                    <span class="cat-tag cat-documentos">Documentos de Proyecto</span>
+                    <span class="card-date">2026-11-27</span>
+                </div>
+                <h3 class="card-title"><a href="./V1/reporte_surenprecios_consumo_trelew.html">Uso de Sur en Precios como infraestructura empírica de alta frecuencia para el proyecto «Estrategias de consumo y posición social de hogares en Trelew»</a></h3>
+                <p class="card-subtitle">Documento de referencia (V1) sobre el uso de Sur en Precios como infraestructura empírica para estudios de consumo en Trelew.</p>
+                <div class="card-badges"><span class="pill">V1</span><span class="pill">Proyecto Trelew</span><span class="pill pill-muted">129 KB</span></div>
+                
+                <div class="card-actions">
+                    <a class="btn primary" href="./V1/reporte_surenprecios_consumo_trelew.html">Abrir reporte HTML →</a>
+                    <div class="card-downloads"><a class="dl-link dl-pdf" href="./V1/reporte_surenprecios_consumo_trelew.pdf" target="_blank" rel="noopener">PDF (921 KB)</a><a class="dl-link dl-md" href="./V1/reporte_surenprecios_consumo_trelew.md" target="_blank" rel="noopener">Markdown (71 KB)</a></div>
+                </div>
+            </article>
+            <div class="empty-state" id="no-results" style="display:none;">
+                No se encontraron reportes que coincidan con el filtro seleccionado.
+            </div>
+        </main>
+
+        <footer>
+            <span>Sur en Precios — Universidad Nacional de la Patagonia San Juan Bosco (UNPSJB).</span>
+            <span>Datos fuente: SEPA (Sistema Electrónico de Publicidad de Precios Argentinos).</span>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+            let activeCat = 'all';
+            const inp = document.getElementById('inp-search');
+            const cards = Array.from(document.querySelectorAll('.report-card'));
+            const emptyEl = document.getElementById('no-results');
+
+            function applyFilters() {
+                const q = (inp.value || '').trim().toLowerCase();
+                let visible = 0;
+                cards.forEach(card => {
+                    const cat = card.getAttribute('data-category');
+                    const hay = card.getAttribute('data-search') || '';
+                    const matchCat = (activeCat === 'all' || cat === activeCat);
+                    const matchQ = (!q || hay.includes(q));
+                    const show = matchCat && matchQ;
+                    card.style.display = show ? '' : 'none';
+                    if (show) visible++;
+                });
+                if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
+            }
+
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeCat = btn.getAttribute('data-filter') || 'all';
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+                    applyFilters();
+                });
+            });
+
+            if (inp) inp.addEventListener('input', applyFilters);
+        })();
+    </script>
+</body>
+</html>
