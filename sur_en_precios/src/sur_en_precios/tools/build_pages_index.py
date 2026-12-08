@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Sequence
 logger = logging.getLogger("sur_en_precios.build_pages_index")
 
 __all__ = [
+    "DEFAULT_EXCLUDE_CONTENT_PATTERNS",
     "PagesIndexResult",
     "ReportCard",
     "build_pages_index",
@@ -38,6 +39,25 @@ _EVOLUTION_DATA_RE = re.compile(
     re.DOTALL,
 )
 _DATED_EVOLUTION_RE = re.compile(r"^evolution_(\d{4}-\d{2}-\d{2})\.html$")
+
+DEFAULT_EXCLUDE_CONTENT_PATTERNS: tuple[re.Pattern[str], ...] = (
+    re.compile(r"\bmansilla\b", re.IGNORECASE),
+    re.compile(
+        r"estrategias\s+de\s+consumo\s+y\s+posici[oó]n\s+social\s+de\s+hogares\s+en\s+trelew",
+        re.IGNORECASE,
+    ),
+)
+
+
+def _should_exclude_report(
+    html_path: Path,
+    exclude_patterns: Sequence[re.Pattern[str]] = DEFAULT_EXCLUDE_CONTENT_PATTERNS,
+) -> bool:
+    """Returns True if the HTML report content matches any exclusion pattern."""
+    if not exclude_patterns:
+        return False
+    text = html_path.read_text(encoding="utf-8", errors="replace")
+    return any(pat.search(text) is not None for pat in exclude_patterns)
 
 
 @dataclass(frozen=True)
@@ -173,8 +193,12 @@ def sync_evolution_reports_to_docs(
     return copied
 
 
-def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
-    """Discovers all HTML reports under ``docs_dir`` and classifies them into cards."""
+def discover_docs_reports(
+    docs_dir: Path,
+    *,
+    exclude_patterns: Sequence[re.Pattern[str]] = DEFAULT_EXCLUDE_CONTENT_PATTERNS,
+) -> List[ReportCard]:
+    """Discovers HTML reports under ``docs_dir``, filtering excluded content."""
     root = Path(docs_dir).expanduser().resolve()
     cards: List[ReportCard] = []
 
@@ -197,6 +221,8 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
             else []
         ) + dated_evos
         for p in ordered_evos:
+            if _should_exclude_report(p, exclude_patterns):
+                continue
             meta = _extract_evolution_metadata(p)
             raw_baskets = meta.get("baskets")
             baskets: List[Any] = raw_baskets if isinstance(raw_baskets, list) else []
@@ -295,6 +321,8 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
             conc_dir = pdir / "conclusions"
             if conc_dir.is_dir():
                 for html_p in sorted(conc_dir.glob("*.html")):
+                    if _should_exclude_report(html_p, exclude_patterns):
+                        continue
                     title, h1 = _extract_html_headings(html_p)
                     downloads = _collect_sibling_downloads(html_p, root)
                     parity_p = conc_dir / "parity_check.json"
@@ -333,7 +361,9 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
 
             # Layer A: Frozen data package explorer
             dp_html = pdir / "data_package" / "data_explorer.html"
-            if dp_html.is_file():
+            if dp_html.is_file() and not _should_exclude_report(
+                dp_html, exclude_patterns
+            ):
                 title, h1 = _extract_html_headings(dp_html)
                 dp_downloads: List[RelatedLink] = []
                 if manifest_path.is_file():
@@ -396,6 +426,8 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
     art_dir = root / "articulos"
     if art_dir.is_dir():
         for html_p in sorted(art_dir.glob("*.html")):
+            if _should_exclude_report(html_p, exclude_patterns):
+                continue
             title, h1 = _extract_html_headings(html_p)
             mtime_str = datetime.fromtimestamp(
                 html_p.stat().st_mtime, tz=timezone.utc
@@ -406,8 +438,8 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
                     category_label="Artículos y Notas",
                     title=h1 or title or html_p.stem,
                     subtitle=(
-                        "Artículo de análisis aplicado sobre la articulación de Sur en Precios "
-                        "con estudios de consumo y posición social de hogares en Trelew y Chubut."
+                        "Artículo de análisis aplicado y metodología sobre precios minoristas "
+                        "en la provincia del Chubut."
                     ),
                     primary_href=_rel_posix(html_p, root),
                     period_or_date=mtime_str,
@@ -431,6 +463,8 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
     )
     for odir in other_dirs:
         for html_p in sorted(odir.glob("*.html")):
+            if _should_exclude_report(html_p, exclude_patterns):
+                continue
             title, h1 = _extract_html_headings(html_p)
             mtime_str = datetime.fromtimestamp(
                 html_p.stat().st_mtime, tz=timezone.utc
@@ -439,16 +473,16 @@ def discover_docs_reports(docs_dir: Path) -> List[ReportCard]:
             cards.append(
                 ReportCard(
                     category="documentos",
-                    category_label="Documentos de Proyecto",
+                    category_label="Documentos",
                     title=h1 or title or html_p.stem,
                     subtitle=(
-                        f"Documento de referencia ({ver_badge}) sobre el uso de Sur en Precios "
-                        "como infraestructura empírica para estudios de consumo en Trelew."
+                        f"Documento técnico de referencia ({ver_badge}) sobre el observatorio "
+                        "Sur en Precios en Chubut."
                     ),
                     primary_href=_rel_posix(html_p, root),
                     period_or_date=mtime_str,
                     size_bytes=html_p.stat().st_size,
-                    badges=(ver_badge, "Proyecto Trelew"),
+                    badges=(ver_badge, "Referencia"),
                     downloads=tuple(_collect_sibling_downloads(html_p, root)),
                     sort_key=f"3_{ver_badge}_{html_p.name}",
                 )
@@ -522,6 +556,24 @@ def render_docs_index_html(
         "articulos": sum(1 for c in cards if c.category == "articulos"),
         "documentos": sum(1 for c in cards if c.category == "documentos"),
     }
+
+    filter_specs = (
+        ("evolution", "Evolución Interactiva"),
+        ("periodic", "Informes Periódicos"),
+        ("articulos", "Artículos"),
+        ("documentos", "Documentos"),
+    )
+    filter_tabs_html = [
+        f'<button type="button" class="filter-btn active" data-filter="all">'
+        f'Todos <span class="filter-count">{counts["all"]}</span></button>'
+    ]
+    for cat_key, cat_lbl in filter_specs:
+        if counts[cat_key] > 0:
+            filter_tabs_html.append(
+                f'<button type="button" class="filter-btn" data-filter="{cat_key}">'
+                f'{cat_lbl} <span class="filter-count">{counts[cat_key]}</span></button>'
+            )
+    filter_buttons_markup = "\n                ".join(filter_tabs_html)
 
     featured_card = next((c for c in cards if c.featured), cards[0] if cards else None)
     hero_cta = (
@@ -873,7 +925,7 @@ def render_docs_index_html(
             <div class="hero-copy">
                 <div class="hero-kicker">UNPSJB · Chubut (AR-U) · Datos Oficiales SEPA</div>
                 <h1>🛒 Sur en Precios — Portal de Reportes</h1>
-                <p>Repositorio navegable de tableros interactivos de evolución de canastas, informes empíricos periódicos, paquetes de datos congelados y artículos metodológicos sobre precios minoristas en la provincia del Chubut.</p>
+                <p>Repositorio navegable de tableros interactivos de evolución de canastas, informes empíricos periódicos y paquetes de datos reproducibles sobre precios minoristas en la provincia del Chubut.</p>
                 <div class="hero-meta">
                     <span class="pill pill-accent">{counts["all"]} reportes publicados</span>
                     <span class="pill pill-success">100% Estático · GitHub Pages</span>
@@ -888,11 +940,7 @@ def render_docs_index_html(
 
         <section class="filter-bar" aria-label="Filtros de reportes">
             <div class="filter-tabs" role="tablist">
-                <button type="button" class="filter-btn active" data-filter="all">Todos <span class="filter-count">{counts["all"]}</span></button>
-                <button type="button" class="filter-btn" data-filter="evolution">Evolución Interactiva <span class="filter-count">{counts["evolution"]}</span></button>
-                <button type="button" class="filter-btn" data-filter="periodic">Informes Periódicos <span class="filter-count">{counts["periodic"]}</span></button>
-                <button type="button" class="filter-btn" data-filter="articulos">Artículos <span class="filter-count">{counts["articulos"]}</span></button>
-                <button type="button" class="filter-btn" data-filter="documentos">Documentos <span class="filter-count">{counts["documentos"]}</span></button>
+                {filter_buttons_markup}
             </div>
             <div class="search-wrap">
                 <input type="search" id="inp-search" placeholder="Buscar reporte, período o tema…" aria-label="Buscar reportes">
@@ -1003,6 +1051,7 @@ def build_pages_index(
     *,
     sync_evolution_dir: Optional[Path] = None,
     write_root_redirect: bool = True,
+    exclude_patterns: Sequence[re.Pattern[str]] = DEFAULT_EXCLUDE_CONTENT_PATTERNS,
 ) -> PagesIndexResult:
     """Builds ``<repo_root>/docs/index.html``, ``.nojekyll``, and optional root redirect."""
     resolved_root = Path(repo_root).expanduser().resolve()
@@ -1013,7 +1062,7 @@ def build_pages_index(
     if sync_evolution_dir is not None:
         synced = sync_evolution_reports_to_docs(sync_evolution_dir, docs_dir)
 
-    cards = discover_docs_reports(docs_dir)
+    cards = discover_docs_reports(docs_dir, exclude_patterns=exclude_patterns)
     docs_index = docs_dir / "index.html"
     docs_index.write_text(render_docs_index_html(cards), encoding="utf-8")
 
