@@ -1,5 +1,6 @@
 """Unit tests for the landing page, institutional information, help page, and static assets."""
 
+import re
 from pathlib import Path
 
 from flask import url_for
@@ -22,20 +23,50 @@ def test_landing_page_institutional_content(tmp_path: Path):
     assert "favicon.ico" in html
     assert 'rel="icon" type="image/svg+xml"' in html
 
-    # 2. Required institutional information
+    # 2. Required institutional information (Marco Institucional y Académico)
     assert "Universidad Nacional de la Patagonia San Juan Bosco" in html
     assert "Facultad de Ciencias Económicas" in html
     assert "Observatorio de Economía de los Recursos Naturales de la Patagonia" in html
 
-    # 3. Reserved space for partner entities
-    assert "Facultad de Ingeniería" in html
-    assert (
-        "Grupo de Investigación en Procesamiento de la Información y Sensores" in html
+    # 3. Unified Facultad de Ingeniería (UNPSJB) card inside #institucional
+    inst_section_match = re.search(
+        r'<section id="institucional".*?</section>', html, flags=re.DOTALL
     )
-    assert "Facultad de Humanidades y Ciencias Sociales" in html
-    assert "Espacio Reservado" in html
+    assert inst_section_match is not None
+    inst_section = inst_section_match.group(0)
 
-    # 4. Spanish UI check
+    fi_card_match = re.search(
+        r'<article class="inst-box" id="fi">.*?</article>',
+        inst_section,
+        flags=re.DOTALL,
+    )
+    assert fi_card_match is not None
+    fi_card = fi_card_match.group(0)
+    assert "Facultad de Ingeniería (UNPSJB)" in fi_card
+    assert "Departamento de Ingeniería Electrónica" in fi_card
+    assert (
+        "Grupo de Investigación en Procesamiento de la Información y Sensores"
+        in fi_card
+    )
+
+    # GIPIS must not exist as a standalone card heading
+    assert not re.search(
+        r"<h3[^>]*>[^<]*Grupo de Investigación en Procesamiento de la Información y Sensores",
+        html,
+    )
+
+    # 4. Interdisciplinary collaboration and removal of "Espacio reservado"
+    assert "Facultad de Humanidades y Ciencias Sociales (UNPSJB)" in html
+    html_lower = html.lower()
+    assert "espacio reservado" not in html_lower
+    assert "espacios reservados" not in html_lower
+    assert "espacios-reservados" not in html_lower
+    assert "(Res.)" not in html
+    assert "GI Proc. Información" not in html
+    assert "#fi" in html
+    assert "#fhcs" in html
+
+    # 5. Spanish UI check
     assert "Sur en Precios" in html
     assert "Buscar Productos" in html
     assert "Mis Canastas" in html
