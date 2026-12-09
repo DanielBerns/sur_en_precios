@@ -24,24 +24,54 @@ def test_landing_page_institutional_content(tmp_path: Path):
     assert 'rel="icon" type="image/svg+xml"' in html
 
     # 2. Required institutional information (Marco Institucional y Académico)
-    assert "Universidad Nacional de la Patagonia San Juan Bosco" in html
-    assert "Facultad de Ciencias Económicas" in html
-    assert "Observatorio de Economía de los Recursos Naturales de la Patagonia" in html
-
-    # 3. Unified Facultad de Ingeniería (UNPSJB) card inside #institucional
     inst_section_match = re.search(
         r'<section id="institucional".*?</section>', html, flags=re.DOTALL
     )
     assert inst_section_match is not None
     inst_section = inst_section_match.group(0)
 
+    assert "Universidad Nacional de la Patagonia San Juan Bosco" in inst_section
+
+    # 3. Three equal Facultad cards inside #institucional
+    fce_card_match = re.search(
+        r'<article class="inst-box" id="fce">.*?</article>',
+        inst_section,
+        flags=re.DOTALL,
+    )
     fi_card_match = re.search(
         r'<article class="inst-box" id="fi">.*?</article>',
         inst_section,
         flags=re.DOTALL,
     )
+    fhcs_card_match = re.search(
+        r'<article class="inst-box" id="fhcs">.*?</article>',
+        inst_section,
+        flags=re.DOTALL,
+    )
+    assert fce_card_match is not None
     assert fi_card_match is not None
+    assert fhcs_card_match is not None
+
+    fce_card = fce_card_match.group(0)
     fi_card = fi_card_match.group(0)
+    fhcs_card = fhcs_card_match.group(0)
+
+    # All three Facultades share the exact same contributor badge
+    for card in (fce_card, fi_card, fhcs_card):
+        assert '<span class="badge badge-active">Unidad Académica</span>' in card
+    assert "Unidad Académica Responsable" not in html
+    assert "Unidad Académica Colaboradora" not in html
+
+    # FCE card includes Observatorio de Economía content and contact details
+    assert "Facultad de Ciencias Económicas (FCE - UNPSJB)" in fce_card
+    assert (
+        "Observatorio de Economía de los Recursos Naturales de la Patagonia" in fce_card
+    )
+    assert "observatorioFCE@gmail.com" in fce_card
+    assert "@observatoriofce.unpsjb" in fce_card
+    assert "(0297) 537-2525" in fce_card
+
+    # FI card includes Departamento de Ingeniería Electrónica and GIPIS
     assert "Facultad de Ingeniería (UNPSJB)" in fi_card
     assert "Departamento de Ingeniería Electrónica" in fi_card
     assert (
@@ -49,20 +79,33 @@ def test_landing_page_institutional_content(tmp_path: Path):
         in fi_card
     )
 
-    # GIPIS must not exist as a standalone card heading
+    # FHCS card is inside #institucional
+    assert "Facultad de Humanidades y Ciencias Sociales (UNPSJB)" in fhcs_card
+
+    # Neither OERNP nor GIPIS exist as standalone card headings
+    assert not re.search(
+        r"<h3[^>]*>[^<]*Observatorio de Economía de los Recursos Naturales de la Patagonia",
+        html,
+    )
     assert not re.search(
         r"<h3[^>]*>[^<]*Grupo de Investigación en Procesamiento de la Información y Sensores",
         html,
     )
 
-    # 4. Interdisciplinary collaboration and removal of "Espacio reservado"
-    assert "Facultad de Humanidades y Ciencias Sociales (UNPSJB)" in html
+    # 4. Removed sections, reserved labels, and obsolete footer anchors
     html_lower = html.lower()
+    assert "articulación académica interdisciplinaria" not in html_lower
+    assert "alianzas interdisciplinarias" not in html_lower
+    assert "articulacion-academica" not in html_lower
     assert "espacio reservado" not in html_lower
     assert "espacios reservados" not in html_lower
     assert "espacios-reservados" not in html_lower
     assert "(Res.)" not in html
     assert "GI Proc. Información" not in html
+    assert "#oernp" not in html
+    assert 'id="oernp"' not in html
+    assert "#unpsjb" in html
+    assert "#fce" in html
     assert "#fi" in html
     assert "#fhcs" in html
 

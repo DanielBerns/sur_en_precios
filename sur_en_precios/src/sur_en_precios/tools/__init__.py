@@ -1,6 +1,7 @@
 """CLI tools package."""
 
 __all__ = [
+    "archive_raw",
     "create_admin",
     "extract_chubut_history",
     "log_analyzer",

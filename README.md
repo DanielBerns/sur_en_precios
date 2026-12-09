@@ -175,6 +175,12 @@ logging:
   log_dir: "logs"
   max_bytes: 10485760          # 10MB rotation
   backup_count: 5
+
+raw_archive:
+  archive_dir: "~/Archive/datasets/sur_en_precios/raw"   # Cold per-day .tar.gz + .sha256 store
+  auto_archive_older_than_days: null                      # Opt-in retention for run_daily_update (disabled by default)
+  compress_level: 1                                       # Fast gzip (inner SEPA chain zips are already DEFLATE-compressed)
+  require_history_ingested: false                         # Set true to skip dates not yet in data/history
 ```
 
 ---
@@ -458,9 +464,52 @@ application = create_app()
 | **Sync Client** | `sur_en_precios.tools.sync_client` | Streams `public.sqlite` to the inactive Red/Green slot or triggers rollback. | `--workdir`, `--rollback` |
 | **Run Harvest** | `sur_en_precios.tools.run_harvest` | Scrapes remote SEPA web portal and downloads archives. | `--workdir`, `--force` |
 | **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--region`, `--date`, `--workdir` |
+| **Archive / Restore Raw** | `sur_en_precios.tools.archive_raw` | Archives raw SEPA dates older than a cutoff to per-day `.tar.gz` + `.sha256` bundles and restores them on demand. | `archive`, `restore`, `list`, `verify`, `--before`, `--older-than-days`, `--date`, `--from`, `--to`, `--dry-run` |
 | **Log Analyzer** | `sur_en_precios.tools.log_analyzer` | Queries and filters structured JSON execution logs. | `--summary`, `--level`, `--search`, `--tail` |
 | **MCP Server** | `sur_en_precios.mcp.server` (`sur-en-precios-mcp`) | Runs the local read-only `stdio` Model Context Protocol server for AI assistants. | `--workdir` |
 | **Target DB Sync** | `scripts/sync_databases.py` *(standalone stdlib)* | Pulls verified `public.sqlite`, `evolution.sqlite`, `data/baskets/`, and `reports/` from the ingestion host over SSH. | `--source`, `--workdir`, `--dry-run`, `--allow-offline`, `--rollback` |
+
+---
+
+## 📦 Archiving & Restoring Raw SEPA Data (`sur_en_precios.tools.archive_raw`)
+
+Each harvested raw SEPA day under `data/raw/YYYY-MM-DD/` stores both the canonical `sepa_YYYY-MM-DD.zip` (~315 MB) and its extracted subfolder `sepa_YYYY-MM-DD/` (~315 MB). To reclaim disk space while keeping full lossless reproducibility, use `sur_en_precios.tools.archive_raw` to move older dates into verified per-day `.tar.gz` + `.sha256` bundles organized by month (`<archive_dir>/YYYY-MM/sepa_raw_YYYY-MM-DD.tar.gz`) — storing only the canonical zip plus an integrity `manifest.json` (halving cold storage size) and automatically re-extracting `sepa_YYYY-MM-DD/` upon restore.
+
+```bash
+cd sur_en_precios
+
+# 1. Inspect raw, archived, and DuckDB history status across all dates
+uv run python -m sur_en_precios.tools.archive_raw list
+
+# 2. Preview archiving all raw dates strictly older than 2026-11-01 (no files modified)
+uv run python -m sur_en_precios.tools.archive_raw archive --before 2026-11-01 --dry-run
+
+# 3. Archive dates older than 2026-11-01 (only after verifying .tar.gz + .sha256 on disk)
+uv run python -m sur_en_precios.tools.archive_raw archive --before 2026-11-01
+
+# Optional safety flags: --older-than-days 30, --require-history, --keep-raw, --keep-latest, --archive-dir /custom/path
+
+# 4. Verify all archived .tar.gz files, GNU sha256sum sidecars, and manifest file hashes
+uv run python -m sur_en_precios.tools.archive_raw verify
+
+# 5. Restore specific date(s) or a date range back into data/raw/ for further processing
+uv run python -m sur_en_precios.tools.archive_raw restore --date 2026-10-15
+uv run python -m sur_en_precios.tools.archive_raw restore --from 2026-10-01 --to 2026-10-07
+# Use --no-extract to restore sepa_YYYY-MM-DD.zip only (sufficient for extract_chubut_history)
+```
+
+### Opt-In Automatic Retention in `run_daily_update`
+
+Automatic archiving is **disabled by default** (`auto_archive_older_than_days: null`). To enable it on an ingestion host, add to `~/Info/sur_en_precios/config.yaml`:
+
+```yaml
+raw_archive:
+  archive_dir: "~/Archive/datasets/sur_en_precios/raw"
+  auto_archive_older_than_days: 30
+  require_history_ingested: true
+```
+
+When enabled, `run_daily_update` archives raw dates older than the configured threshold at the end of the pipeline (always keeping the most recent raw date intact).
 
 ---
 

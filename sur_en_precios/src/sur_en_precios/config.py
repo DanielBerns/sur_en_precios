@@ -76,6 +76,13 @@ class HistorySettings(BaseModel):
     auto_update_data_package: bool = False
 
 
+class RawArchiveSettings(BaseModel):
+    archive_dir: str = "~/Archive/datasets/sur_en_precios/raw"
+    auto_archive_older_than_days: int | None = Field(default=None, ge=1)
+    compress_level: int = Field(default=1, ge=0, le=9)
+    require_history_ingested: bool = False
+
+
 class AppConfig(BaseModel):
     app: AppSettings = Field(default_factory=AppSettings)
     database: DatabaseSettings = Field(default_factory=DatabaseSettings)
@@ -86,6 +93,7 @@ class AppConfig(BaseModel):
     sync: SyncSettings = Field(default_factory=SyncSettings)
     evolution: EvolutionSettings = Field(default_factory=EvolutionSettings)
     history: HistorySettings = Field(default_factory=HistorySettings)
+    raw_archive: RawArchiveSettings = Field(default_factory=RawArchiveSettings)
 
 
 class Config:
@@ -171,6 +179,22 @@ class Config:
 
     def get_history_settings(self) -> HistorySettings:
         return self._settings.history
+
+    def get_raw_archive_settings(self) -> RawArchiveSettings:
+        return self._settings.raw_archive
+
+    def get_raw_archive_dir(self, create: bool = False) -> Path:
+        raw_path = Path(self._settings.raw_archive.archive_dir).expanduser()
+        if not raw_path.is_absolute():
+            raw_path = self._workdir / raw_path
+        resolved = raw_path.resolve()
+        if create:
+            resolved.mkdir(parents=True, exist_ok=True)
+        return resolved
+
+    @property
+    def raw_archive_dir(self) -> Path:
+        return self.get_raw_archive_dir(create=False)
 
     @property
     def history_dir(self) -> Path:

@@ -3,6 +3,7 @@
 from sur_en_precios.use_cases.analyze_basket_evolution import (
     AnalyzeBasketEvolutionUseCase,
 )
+from sur_en_precios.use_cases.archive_raw_data import ManageRawArchiveUseCase
 from sur_en_precios.use_cases.evaluate_basket_evolution import (
     EvaluateBasketEvolutionUseCase,
     EvolutionExecutionResult,
@@ -21,6 +22,7 @@ __all__ = [
     "EvolutionExecutionResult",
     "GenerateBasketEvolutionReportUseCase",
     "HarvestDailyDataUseCase",
+    "ManageRawArchiveUseCase",
     "OptimizeBasketUseCase",
     "ProcessAndPublishRegionUseCase",
     "SearchArticlesUseCase",

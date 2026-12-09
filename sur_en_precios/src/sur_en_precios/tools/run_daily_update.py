@@ -8,7 +8,7 @@ import asyncio
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -156,8 +156,6 @@ def run_daily_update_sync(
         ):
             print("\n[5/5] Evaluando evolución de precios de canastas...")
             try:
-                from datetime import date
-
                 from sur_en_precios.adapters.history_reader import LocalHistoryReader
                 from sur_en_precios.tools.run_basket_evolution import (
                     backfill_basket_evolution,
@@ -210,6 +208,57 @@ def run_daily_update_sync(
                 )
                 print(
                     f"[AVISO] No se pudo completar la evaluación de canastas: {evo_exc}",
+                    file=sys.stderr,
+                )
+
+        # Optional post-pipeline retention step: archive raw dates older than configured threshold
+        archive_cfg = config.get_raw_archive_settings()
+        if archive_cfg.auto_archive_older_than_days is not None:
+            cutoff_date = date.today() - timedelta(
+                days=archive_cfg.auto_archive_older_than_days
+            )
+            print(
+                f"\n[ARCHIVO] Archivando datos crudos anteriores a {cutoff_date.isoformat()}..."
+            )
+            try:
+                from sur_en_precios.use_cases.archive_raw_data import (
+                    ManageRawArchiveUseCase,
+                )
+
+                archive_uc = ManageRawArchiveUseCase(
+                    raw_dir=config.raw_dir,
+                    archive_dir=config.raw_archive_dir,
+                    use_case_logger=logger,
+                )
+                arch_res = archive_uc.archive_before(
+                    before_date=cutoff_date,
+                    inclusive=False,
+                    keep_raw=False,
+                    overwrite=False,
+                    dry_run=False,
+                    require_history_ingested=archive_cfg.require_history_ingested,
+                    history_dir=(
+                        config.workdir / config.get_history_settings().history_dir
+                    ).resolve(),
+                    compress_level=archive_cfg.compress_level,
+                    keep_latest=True,
+                )
+                print(
+                    f"Archivo de datos crudos finalizado: {arch_res.archived_count} archivada(s), "
+                    f"{arch_res.skipped_count} omitida(s), {arch_res.failed_count} error(es)."
+                )
+                if arch_res.failed_count > 0:
+                    logger.warning(
+                        "Archivado automático de datos crudos reportó %d error(es).",
+                        arch_res.failed_count,
+                    )
+            except Exception as arch_exc:
+                logger.warning(
+                    "Fallo no crítico en archivado automático de datos crudos: %s",
+                    arch_exc,
+                )
+                print(
+                    f"[AVISO] No se pudo completar el archivado automático de datos crudos: {arch_exc}",
                     file=sys.stderr,
                 )
 

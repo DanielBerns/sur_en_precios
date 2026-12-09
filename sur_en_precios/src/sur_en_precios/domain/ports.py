@@ -10,6 +10,12 @@ from sur_en_precios.domain.models import (
     ArticleSearchPage,
     PriceWindow,
 )
+from sur_en_precios.domain.models_archive import (
+    ArchiveDateOutcome,
+    ArchivedDateRecord,
+    RestoreDateOutcome,
+    VerifyDateOutcome,
+)
 from sur_en_precios.domain.models_public import (
     ArticleCard,
     ArticleMetric,
@@ -266,3 +272,52 @@ class UserRepositoryPort(ABC):
     def get_user_by_email(self, email: str) -> Optional[User]:
         """Backward-compatible lookup delegating to username."""
         return self.get_user_by_username(email)
+
+
+class RawArchivePort(ABC):
+    """Port for cold-archiving, verifying, and restoring raw daily SEPA datasets."""
+
+    @abstractmethod
+    def list_raw_dates(self, raw_dir: Path) -> List[date]:
+        """Lists all YYYY-MM-DD raw date directories available in raw_dir."""
+        ...
+
+    @abstractmethod
+    def list_archived_dates(self, archive_dir: Path) -> List[ArchivedDateRecord]:
+        """Lists all archived SEPA dates available in archive_dir."""
+        ...
+
+    @abstractmethod
+    def archive_date(
+        self,
+        raw_dir: Path,
+        archive_dir: Path,
+        target_date: date,
+        *,
+        keep_raw: bool = False,
+        overwrite: bool = False,
+        dry_run: bool = False,
+        compress_level: int = 1,
+    ) -> ArchiveDateOutcome:
+        """Archives a single raw SEPA date directory into cold storage."""
+        ...
+
+    @abstractmethod
+    def restore_date(
+        self,
+        raw_dir: Path,
+        archive_dir: Path,
+        target_date: date,
+        *,
+        extract: bool = True,
+        overwrite: bool = False,
+        verify: bool = True,
+        dry_run: bool = False,
+    ) -> RestoreDateOutcome:
+        """Restores a single archived SEPA date back into raw_dir for processing."""
+        ...
+
+    @abstractmethod
+    def verify_date(self, archive_dir: Path, target_date: date) -> VerifyDateOutcome:
+        """Verifies sidecar checksum, archive readability, and manifest hashes for a date."""
+        ...
