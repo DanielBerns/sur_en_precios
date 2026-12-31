@@ -27,6 +27,9 @@ from typing import Dict, Iterable, List, Literal, Optional, Sequence, Tuple
 logger = logging.getLogger(__name__)
 
 __all__ = [
+    "CARRY_FORWARD_DAYS",
+    "PRICE_METHOD_CARRY_CLEAN",
+    "PRICE_METHOD_CARRY_RAW",
     "BasketEvolutionEvaluator",
     "CityBasketEvaluation",
     "CityComparisonRow",
@@ -45,6 +48,16 @@ __all__ = [
     "pct_change",
     "rank_best_stores",
 ]
+
+
+# A store's latest price stays valid for this many days after it was observed, so
+# evaluations look at a 7-day window (same length as the public catalog window).
+CARRY_FORWARD_DAYS: int = 6
+
+# How the prices behind a stored evaluation were selected. Rows written before the
+# method was recorded have no value.
+PRICE_METHOD_CARRY_CLEAN = "carry7_clean"  # 7-day carry-forward, outliers removed
+PRICE_METHOD_CARRY_RAW = "carry7_raw"  # public.sqlite fallback: outliers not removed
 
 
 # ---------------------------------------------------------------------------
@@ -155,6 +168,7 @@ class StorePriceObservation:
     store_code: str
     store_label: str
     price: int
+    price_date: Optional[date] = None
 
 
 @dataclass
@@ -200,6 +214,9 @@ class CityBasketEvaluation:
     dispersion_pct: Optional[float] = None
     store_dispersion_pct: Optional[float] = None
     items: List[ItemEvaluation] = field(default_factory=list)
+    # Store-level prices used, and how many of them predate the evaluated day.
+    prices_count: int = 0
+    carried_prices_count: int = 0
 
     @property
     def is_complete(self) -> bool:
@@ -239,6 +256,9 @@ class EvolutionSummaryRecord:
     worst_store_total: Optional[int]
     dispersion_pct: Optional[float]
     store_dispersion_pct: Optional[float]
+    price_method: Optional[str] = None
+    prices_count: Optional[int] = None
+    carried_prices_count: Optional[int] = None
 
     @property
     def is_complete(self) -> bool:
@@ -288,6 +308,7 @@ class BasketEvolutionEvaluator:
         city: str,
         basket: EvolutionBasketSpec,
         observations: Sequence[StorePriceObservation],
+        price_date: Optional[date] = None,
     ) -> CityBasketEvaluation:
         """Evaluates ``basket`` against the price ``observations`` of one city.
 
@@ -301,17 +322,22 @@ class BasketEvolutionEvaluator:
 
         Totals only include matched items (items with at least one price in
         the city); check ``is_complete`` before comparing across cities/days.
+
+        When ``price_date`` is given, observations dated before it are counted
+        in ``carried_prices_count``.
         """
         basket_eans = {it.ean for it in basket.items}
 
         # (ean -> store_code -> price) and store labels; ignore invalid prices.
         prices: Dict[str, Dict[str, int]] = defaultdict(dict)
         labels: Dict[str, str] = {}
+        observed_on: Dict[Tuple[str, str], Optional[date]] = {}
         for obs in observations:
             if obs.ean not in basket_eans or obs.price <= 0:
                 continue
             prices[obs.ean][obs.store_code] = obs.price
             labels[obs.store_code] = obs.store_label
+            observed_on[(obs.ean, obs.store_code)] = obs.price_date
 
         item_evals: List[ItemEvaluation] = []
         total_min = total_ref = total_max = 0
@@ -376,6 +402,12 @@ class BasketEvolutionEvaluator:
             worst_store_label=labels.get(worst_code) if worst_code else None,
             worst_store_total=store_totals.get(worst_code) if worst_code else None,
             items=item_evals,
+            prices_count=len(observed_on),
+            carried_prices_count=(
+                sum(1 for d in observed_on.values() if d and d < price_date)
+                if price_date
+                else 0
+            ),
         )
         evaluation.dispersion_pct = _spread_pct(
             evaluation.total_max_price, evaluation.total_min_price

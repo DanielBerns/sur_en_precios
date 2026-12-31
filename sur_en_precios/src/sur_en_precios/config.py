@@ -7,6 +7,9 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, Field, ValidationError
 
+# Published in the repository, so the server never accepts it.
+DEFAULT_SYNC_TOKEN = "sur_precios_sync_secret_token_change_in_production"
+
 
 class AppSettings(BaseModel):
     name: str = "Sur en Precios"
@@ -26,6 +29,8 @@ class ScraperSettings(BaseModel):
     sepa_url: str = "https://datos.produccion.gob.ar/dataset/sepa-precios"
     raw_storage_dir: str = "data/raw"
     timeout_seconds: int = 120
+    max_attempts: int = Field(default=4, ge=1)
+    retry_wait_seconds: float = Field(default=30.0, ge=0)
     target_date: str | None = None
     local_archive_file: str | None = None
 
@@ -54,7 +59,7 @@ class LogAnalyzerSettings(BaseModel):
 class SyncSettings(BaseModel):
     sync_to_web: bool = False
     server_url: str = "https://surenprecios.pythonanywhere.com"
-    api_token: str = "sur_precios_sync_secret_token_change_in_production"
+    api_token: str = DEFAULT_SYNC_TOKEN
     chunk_size_bytes: int = 2_097_152  # 2MB chunks
     timeout_seconds: int = 900  # 15 minutes
     staging_dir: str = "data/tmp/sync"

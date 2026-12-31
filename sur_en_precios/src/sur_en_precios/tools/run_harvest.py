@@ -44,7 +44,10 @@ async def run_harvest(
     )
 
     scraper = AiohttpScraperAdapter(
-        sepa_url=url, timeout_seconds=scraper_settings.timeout_seconds
+        sepa_url=url,
+        timeout_seconds=scraper_settings.timeout_seconds,
+        max_attempts=scraper_settings.max_attempts,
+        retry_wait_seconds=scraper_settings.retry_wait_seconds,
     )
     use_case = HarvestDailyDataUseCase(storage=storage, scraper=scraper, logger=logger)
 

@@ -1686,7 +1686,7 @@
                 : 'Sin registros en la ventana seleccionada';
         }
         if (!series.length) {
-            tbody.innerHTML = '<tr><td colspan="10" class="empty-state">No hay registros históricos en la ventana activa.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="11" class="empty-state">No hay registros históricos en la ventana activa.</td></tr>';
             return;
         }
 
@@ -1719,9 +1719,14 @@
                 <td class="text-right ${chgColor}">${formatPct(r.change_prev_pct)}</td>
                 <td class="text-right">${formatPct(r.dispersion_pct, false)}</td>
                 <td class="text-center font-mono">${r.matched_items}/${r.requested_items}</td>
+                <td class="text-right font-mono">${formatCarried(r)}</td>
             `;
             tbody.appendChild(tr);
         });
+    }
+
+    function formatCarried(r) {
+        return r.prices === null || r.prices === undefined ? 'N/D' : `${r.carried_prices} de ${r.prices}`;
     }
 
     function updateSortHeaders(tableId, activeKey, dir) {
@@ -1740,10 +1745,10 @@
 
     function exportFilteredCSV() {
         const series = getVisibleSeries(STATE.basketKey, STATE.city);
-        let csv = 'fecha,canasta,ciudad,precio_referencia,precio_minimo,precio_maximo,mejor_comercio,precio_mejor_comercio,dispersion_pct,articulos_cubiertos,articulos_solicitados\n';
+        let csv = 'fecha,canasta,ciudad,precio_referencia,precio_minimo,precio_maximo,mejor_comercio,precio_mejor_comercio,dispersion_pct,articulos_cubiertos,articulos_solicitados,precios_usados,precios_arrastrados\n';
         series.forEach(r => {
             const storeEsc = String(r.best_store_label || '').replace(/"/g, '""');
-            csv += `${r.date},"${STATE.basketKey}","${STATE.city}",${r.ref ?? ''},${r.min ?? ''},${r.max ?? ''},"${storeEsc}",${r.best_store_total ?? ''},${r.dispersion_pct ?? ''},${r.matched_items},${r.requested_items}\n`;
+            csv += `${r.date},"${STATE.basketKey}","${STATE.city}",${r.ref ?? ''},${r.min ?? ''},${r.max ?? ''},"${storeEsc}",${r.best_store_total ?? ''},${r.dispersion_pct ?? ''},${r.matched_items},${r.requested_items},${r.prices ?? ''},${r.carried_prices ?? ''}\n`;
         });
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);

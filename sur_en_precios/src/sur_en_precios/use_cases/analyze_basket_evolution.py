@@ -116,6 +116,9 @@ class AnalyzeBasketEvolutionUseCase:
                     "dispersion_pct": s.dispersion_pct,
                     "store_dispersion_pct": s.store_dispersion_pct,
                     "is_complete": s.is_complete,
+                    "price_method": s.price_method,
+                    "prices_count": s.prices_count,
+                    "carried_prices_count": s.carried_prices_count,
                 }
             )
         return rows

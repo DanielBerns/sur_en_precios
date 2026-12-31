@@ -170,6 +170,8 @@ scraper:
   sepa_url: "https://datos.produccion.gob.ar/dataset/sepa-precios"
   raw_storage_dir: "data/raw"
   timeout_seconds: 120
+  max_attempts: 4             # Portal attempts before giving up
+  retry_wait_seconds: 30      # Doubles after each failed attempt
 
 logging:
   level: "INFO"
@@ -282,7 +284,7 @@ Standalone dashboard monitoring ETL job execution status, file sizes, and errors
 uv run python -m sur_en_precios.web.control_app.app
 ```
 Open browser at: `http://localhost:5001`  
-*(Default Credentials: `admin` / `sur_precios_2026`)*
+Set `CONTROL_PASSWORD` (and optionally `CONTROL_USERNAME`, default `admin`) before launching. Without a password, a random one is printed for that run.
 
 ### 4. Launch the Local-Network Visual Color Palette Editor (`style.css`)
 
@@ -323,6 +325,8 @@ from sur_en_precios.web.public_app.app import create_app
 application = create_app()
 ```
 
+3. **Session signing key**: set a private `SECRET_KEY` environment variable before the import above (generate one with `python -c "import secrets; print(secrets.token_urlsafe(64))"`). If it is missing, the application generates one and keeps it in `<workdir>/data/secret_key`, readable only by its owner. Never commit either.
+
 ---
 
 ## 🛠️ CLI Tools Reference
@@ -333,7 +337,7 @@ application = create_app()
 | **Create Admin** | `sur_en_precios.tools.create_admin` | Bootstraps the unique server administrator. | `--username`, `--password`, `--workdir` |
 | **Daily Update** | `sur_en_precios.tools.run_daily_update` | Orchestrates daily harvest + regional ETL + logging. | `--workdir`, `--force` |
 | **Run Harvest** | `sur_en_precios.tools.run_harvest` | Scrapes remote SEPA web portal and downloads archives. | `--workdir`, `--force` |
-| **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--region`, `--date`, `--workdir` |
+| **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--workdir` (region and date come from `config.yaml`) |
 | **Log Analyzer** | `sur_en_precios.tools.log_analyzer` | Queries and filters structured JSON execution logs. | `--summary`, `--level`, `--search`, `--tail` |
 | **Style Editor** | `sur_en_precios.tools.run_style_editor` | Launches the local-network visual color palette editor for `style.css`. | `--host`, `--port`, `--workdir`, `--style-css` |
 | **MCP Server** | `sur_en_precios.mcp.server` (`sur-en-precios-mcp`) | Runs the local read-only `stdio` Model Context Protocol server for AI assistants. | `--workdir` |

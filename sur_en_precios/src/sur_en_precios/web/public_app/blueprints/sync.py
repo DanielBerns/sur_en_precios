@@ -13,7 +13,7 @@ import time
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, List, Optional
 
 from flask import Blueprint, current_app, jsonify, request
 from sqlalchemy import create_engine
@@ -234,10 +234,17 @@ def sync_status() -> Any:
 def sync_start() -> Any:
     """Initiates a zero-downtime Red/Green sync session targeting the inactive slot."""
     config: Config = current_app.config["APP_CONFIG"]
-    payload: Dict[str, Any] = request.get_json(silent=True) or {}
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"error": "El cuerpo debe ser un objeto JSON"}), 400
 
-    expected_chunks = int(payload.get("expected_chunks", 1))
-    expected_size_bytes = int(payload.get("expected_size_bytes", 0))
+    try:
+        expected_chunks = int(payload.get("expected_chunks", 1))
+        expected_size_bytes = int(payload.get("expected_size_bytes", 0))
+    except (TypeError, ValueError, OverflowError):
+        return jsonify(
+            {"error": "expected_chunks y expected_size_bytes deben ser enteros"}
+        ), 400
     target_sha256 = str(payload.get("sha256", "")).strip().lower()
     expected_db_sha256 = str(payload.get("db_sha256", "")).strip().lower()
 

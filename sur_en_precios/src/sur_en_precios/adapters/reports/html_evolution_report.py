@@ -77,6 +77,8 @@ class HtmlBasketEvolutionReportRenderer(EvolutionReportRendererPort):
                         "requested_items": r.record.requested_items_count,
                         "active_stores": r.record.active_stores_count,
                         "complete_stores": r.record.complete_stores_count,
+                        "prices": r.record.prices_count,
+                        "carried_prices": r.record.carried_prices_count,
                     }
                     for r in rows
                 ]
@@ -460,6 +462,7 @@ class HtmlBasketEvolutionReportRenderer(EvolutionReportRendererPort):
                                 <th class="text-right sortable" data-sort="change_prev_pct">Var. vs Ayer <span class="sort-ind">⇅</span></th>
                                 <th class="text-right sortable" data-sort="dispersion_pct">Dispersión <span class="sort-ind">⇅</span></th>
                                 <th class="text-center">Completitud</th>
+                                <th class="text-right sortable" data-sort="carried_prices" title="Precios de hasta 6 días antes, usados cuando un comercio no informó ese día">Precios Arrastrados <span class="sort-ind">⇅</span></th>
                             </tr>
                         </thead>
                         <tbody></tbody>

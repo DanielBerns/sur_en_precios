@@ -185,7 +185,7 @@ def basket_detail(uuid_str: str):
 
     if not basket_entity:
         flash(_("La canasta solicitada no existe."), "error")
-        return redirect(url_for("admin.baskets"))
+        return redirect(url_for("admin.all_baskets"))
 
     items_data = []
     with get_public_session() as p_session:

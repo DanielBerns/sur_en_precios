@@ -5,7 +5,7 @@ import re
 import urllib.parse
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Awaitable, Callable, Dict, List, Optional, TypeVar
 
 import aiohttp
 
@@ -13,10 +13,22 @@ from sur_en_precios.domain.ports import ScraperPort
 
 logger = logging.getLogger("sur_en_precios.harvester")
 
+T = TypeVar("T")
+
 DEFAULT_USER_AGENT = (
     "Mozilla/5.0 (compatible; SurEnPreciosHarvester/0.1.0; "
     "+https://github.com/DanielBerns/sur_en_precios)"
 )
+
+
+class TransientHarvestError(RuntimeError):
+    """A portal failure worth retrying: timeouts, dropped connections, 429 and 5xx."""
+
+
+def _http_error(message: str, status: int) -> RuntimeError:
+    if status == 429 or status >= 500:
+        return TransientHarvestError(message)
+    return RuntimeError(message)
 
 
 def extract_sepa_zip_resources(
@@ -182,28 +194,53 @@ class AiohttpScraperAdapter(ScraperPort):
         sepa_url: str,
         timeout_seconds: int = 120,
         user_agent: Optional[str] = None,
+        max_attempts: int = 1,
+        retry_wait_seconds: float = 30.0,
     ):
         self._sepa_url = sepa_url
         self._timeout = aiohttp.ClientTimeout(
             total=None, sock_read=timeout_seconds, connect=30.0
         )
         self._headers = {"User-Agent": user_agent or DEFAULT_USER_AGENT}
+        self._max_attempts = max(1, max_attempts)
+        self._retry_wait_seconds = retry_wait_seconds
+
+    async def _with_retries(self, operation: Callable[[], Awaitable[T]]) -> T:
+        """Runs ``operation``, doubling the wait after each transient failure."""
+        for attempt in range(1, self._max_attempts):
+            try:
+                return await operation()
+            except TransientHarvestError as exc:
+                wait = self._retry_wait_seconds * 2 ** (attempt - 1)
+                logger.warning(
+                    "Attempt %d of %d failed, retrying in %.0fs: %s",
+                    attempt,
+                    self._max_attempts,
+                    wait,
+                    exc,
+                )
+                await asyncio.sleep(wait)
+        return await operation()
 
     async def fetch_webpage(self, url: Optional[str] = None) -> str:
-        """Fetches the webpage HTML content asynchronously."""
+        """Fetches the webpage HTML content, retrying transient failures."""
         target_url = url or self._sepa_url
+        return await self._with_retries(lambda: self._fetch_webpage_once(target_url))
+
+    async def _fetch_webpage_once(self, target_url: str) -> str:
         try:
             async with aiohttp.ClientSession(
                 timeout=self._timeout, headers=self._headers
             ) as session:
                 async with session.get(target_url, allow_redirects=True) as response:
                     if response.status != 200:
-                        raise RuntimeError(
-                            f"Failed to fetch webpage from {target_url}. HTTP status: {response.status}"
+                        raise _http_error(
+                            f"Failed to fetch webpage from {target_url}. HTTP status: {response.status}",
+                            response.status,
                         )
                     return await response.text()
         except (asyncio.TimeoutError, aiohttp.ClientError) as exc:
-            raise RuntimeError(
+            raise TransientHarvestError(
                 f"Network error while fetching webpage from '{target_url}': {exc}"
             ) from exc
 
@@ -236,7 +273,14 @@ class AiohttpScraperAdapter(ScraperPort):
     async def download_file(
         self, file_url: str, target_dir: Path, filename: Optional[str] = None
     ) -> Path:
-        """Downloads a specific remote file into target_dir."""
+        """Downloads a specific remote file into target_dir, retrying transient failures."""
+        return await self._with_retries(
+            lambda: self._download_file_once(file_url, target_dir, filename)
+        )
+
+    async def _download_file_once(
+        self, file_url: str, target_dir: Path, filename: Optional[str] = None
+    ) -> Path:
         target_dir.mkdir(parents=True, exist_ok=True)
         if filename:
             file_path = target_dir / filename
@@ -255,8 +299,9 @@ class AiohttpScraperAdapter(ScraperPort):
             ) as session:
                 async with session.get(file_url, allow_redirects=True) as response:
                     if response.status != 200:
-                        raise RuntimeError(
-                            f"Failed to download file from {file_url}. HTTP status: {response.status}"
+                        raise _http_error(
+                            f"Failed to download file from {file_url}. HTTP status: {response.status}",
+                            response.status,
                         )
 
                     with open(temp_path, "wb") as f:
@@ -270,7 +315,7 @@ class AiohttpScraperAdapter(ScraperPort):
         except (asyncio.TimeoutError, aiohttp.ClientError) as exc:
             if temp_path.exists():
                 temp_path.unlink()
-            raise RuntimeError(
+            raise TransientHarvestError(
                 f"Network timeout or error while downloading file from '{file_url}': {exc}"
             ) from exc
         except Exception:

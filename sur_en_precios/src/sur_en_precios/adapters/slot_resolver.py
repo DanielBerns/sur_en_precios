@@ -247,11 +247,11 @@ class PublicDbSlotResolver:
                         label,
                     )
 
-        by_ean_offers: Dict[str, List[Tuple[str, int, Optional[float], str]]] = (
+        by_ean_offers: Dict[str, List[Tuple[str, int, Optional[float], str, date]]] = (
             defaultdict(list)
         )
-        for (row_ean, st_code), (_, price_val, uprice, label) in deduped.items():
-            by_ean_offers[row_ean].append((st_code, price_val, uprice, label))
+        for (row_ean, st_code), (obs_dt, price_val, uprice, label) in deduped.items():
+            by_ean_offers[row_ean].append((st_code, price_val, uprice, label, obs_dt))
 
         all_obs: List[StorePriceObservation] = []
         winning_by_slot: Dict[str, Dict[str, str]] = {}
@@ -264,7 +264,9 @@ class PublicDbSlotResolver:
             for row in matched_map.get(slot.slot_id, []):
                 row_ean = row[0]
                 base_amt = row[4]
-                for st_code, price_val, uprice, label in by_ean_offers.get(row_ean, []):
+                for st_code, price_val, uprice, label, obs_dt in by_ean_offers.get(
+                    row_ean, []
+                ):
                     candidates.append(
                         SlotPriceCandidate(
                             ean=row_ean,
@@ -273,6 +275,7 @@ class PublicDbSlotResolver:
                             price=price_val,
                             unit_price=uprice,
                             pkg_base_amount=base_amt,
+                            price_date=obs_dt,
                         )
                     )
             obs, winners = resolve_slot_line_observations(

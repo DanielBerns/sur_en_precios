@@ -73,7 +73,14 @@ PUBLISH_PAGES="${PUBLISH_EVOLUTION_PAGES:-1}"
 PUBLISH_SCRIPT="$(cd -- "${SCRIPT_DIR}/.." && pwd -P)/scripts/publish_evolution_latest.sh"
 EVOLUTION_REPORT="${WORKDIR}/reports/evolution_latest.html"
 
-if (( EXIT_CODE == 0 )) && [[ "${PUBLISH_PAGES}" != "0" && "${PUBLISH_PAGES}" != "false" ]]; then
+# Publish only a report this run regenerated, even if another step (e.g. web sync) failed.
+REPORT_TS="$(stat -c %Y "${EVOLUTION_REPORT}" 2>/dev/null || echo 0)"
+
+if [[ "${PUBLISH_PAGES}" == "0" || "${PUBLISH_PAGES}" == "false" ]]; then
+    :
+elif (( REPORT_TS < START_TS )); then
+    echo "[$(date -Is)] PUBLISH: Skipped, this run did not generate a new report."
+else
     if [[ -x "${PUBLISH_SCRIPT}" && -s "${EVOLUTION_REPORT}" ]]; then
         echo "[$(date -Is)] PUBLISH: Updating GitHub Pages evolution_latest.html from ${EVOLUTION_REPORT}"
         set +e

@@ -4,16 +4,23 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
 from sqlalchemy.orm import Session
 
 from sur_en_precios.adapters.basket_files import load_baskets_from_directory
-from sur_en_precios.adapters.history_reader import LocalHistoryReader
+from sur_en_precios.adapters.history_reader import (
+    HistoryBasketAnalysis,
+    LocalHistoryReader,
+)
 from sur_en_precios.adapters.slot_resolver import PublicDbSlotResolver
+from sur_en_precios.domain.cleaner.text_utils import strip_accents
 from sur_en_precios.domain.evolution import (
+    CARRY_FORWARD_DAYS,
+    PRICE_METHOD_CARRY_CLEAN,
+    PRICE_METHOD_CARRY_RAW,
     BasketEvolutionEvaluator,
     CityBasketEvaluation,
     EvolutionBasketSpec,
@@ -28,6 +35,10 @@ from sur_en_precios.domain.product_slots import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Bounce-back outliers are only recognizable once the following days arrive, so
+# each update also refreshes this many already evaluated days.
+_REVISION_DAYS = 10
 
 __all__ = [
     "BackfillExecutionResult",
@@ -124,6 +135,52 @@ class EvaluateBasketEvolutionUseCase:
                     load_errors.append(f"{res.path.name}: {res.error}")
         return specs, load_errors
 
+    def _analyze_history(
+        self,
+        spec: EvolutionBasketSpec,
+        *,
+        history_reader: LocalHistoryReader,
+        slots: Sequence[ProductSlotSpec],
+        region: str,
+        cities: Optional[List[str]],
+        since: Optional[date],
+        until: Optional[date],
+    ) -> tuple[HistoryBasketAnalysis, str]:
+        """Evaluates a basket with the tracked-series price method.
+
+        Uses each store's latest non-outlier price from a 7-day window. Without a
+        history store, falls back to public.sqlite, where outliers are not marked.
+        """
+        from_history = history_reader.is_available
+        analysis = history_reader.evaluate_basket_across_history(
+            spec,
+            slots=slots,
+            region=region,
+            cities=cities,
+            since=since,
+            until=until,
+            pricing_mode="list",
+            public_session=None if from_history else self._public_session,
+            carry_forward_days=CARRY_FORWARD_DAYS,
+            include_unpriced_cities=True,
+        )
+        return (
+            analysis,
+            PRICE_METHOD_CARRY_CLEAN if from_history else PRICE_METHOD_CARRY_RAW,
+        )
+
+    def _first_date_to_update(self, basket_key: str, last_date: date) -> date:
+        """First date an incremental update must evaluate for a tracked basket.
+
+        Goes back over recent days that already record their price method. Older
+        rows without one are left alone: replacing them takes an explicit backfill.
+        """
+        recent = self._evolution_repo.get_summaries(
+            basket_key=basket_key, since=last_date - timedelta(days=_REVISION_DAYS - 1)
+        )
+        revisable = [r.price_date for r in recent if r.price_method is not None]
+        return min(revisable, default=last_date + timedelta(days=1))
+
     def execute(
         self,
         region: str,
@@ -131,6 +188,7 @@ class EvaluateBasketEvolutionUseCase:
         cities: Optional[List[str]] = None,
         baskets_dir: Optional[Path] = None,
         basket_specs: Optional[List[EvolutionBasketSpec]] = None,
+        history_reader: Optional[LocalHistoryReader] = None,
     ) -> EvolutionExecutionResult:
         """Executes the daily evaluation of all baskets against the price catalog.
 
@@ -140,9 +198,17 @@ class EvaluateBasketEvolutionUseCase:
             cities: List of cities. If None, queries all cities in the target region.
             baskets_dir: Directory containing basket YAML files.
             basket_specs: In-memory basket specs (overrides baskets_dir if provided).
+            history_reader: Price history. When it has the evaluated date, prices come
+                from there (outliers removed); otherwise from public.sqlite.
         """
         # 1. Resolve target price date
-        resolved_date = target_date or self._price_repo.get_latest_price_date()
+        history_dates: Sequence[date] = ()
+        if history_reader is not None and history_reader.is_available:
+            history_dates = history_reader.get_coverage_status().ingested_dates
+        resolved_date = target_date or max(
+            filter(None, (self._price_repo.get_latest_price_date(), *history_dates)),
+            default=None,
+        )
         if not resolved_date:
             raise ValueError(
                 "No hay fechas de precios disponibles en el catálogo para evaluar."
@@ -183,7 +249,14 @@ class EvaluateBasketEvolutionUseCase:
         resolved_slots = self._resolve_slots_for_specs(specs)
         slot_resolver: Optional[PublicDbSlotResolver] = None
         matched_slot_cache = None
-        if any(s.has_slots for s in specs):
+        use_history = history_reader is not None and resolved_date in history_dates
+        if history_reader is not None and not use_history:
+            logger.warning(
+                "Price history has no data for %s; evaluating public.sqlite without "
+                "outlier removal.",
+                resolved_date,
+            )
+        if not use_history and any(s.has_slots for s in specs):
             if self._public_session is None:
                 raise RuntimeError(
                     "Evaluar canastas híbridas con slots requiere una sesión de public.sqlite."
@@ -209,11 +282,27 @@ class EvaluateBasketEvolutionUseCase:
                     basket_id = self._evolution_repo.upsert_basket(spec)
                     fixed_eans = [it.ean for it in spec.ean_items]
                     basket_evals: List[CityBasketEvaluation] = []
+                    price_method = PRICE_METHOD_CARRY_RAW
+                    history_evals: Dict[str, CityBasketEvaluation] = {}
+                    if use_history and history_reader is not None:
+                        analysis, price_method = self._analyze_history(
+                            spec,
+                            history_reader=history_reader,
+                            slots=resolved_slots,
+                            region=region,
+                            cities=resolved_cities,
+                            since=resolved_date,
+                            until=resolved_date,
+                        )
+                        history_evals = {
+                            strip_accents(c.lower()): ev
+                            for (_, c), ev in analysis.daily_evaluations.items()
+                        }
 
                     for city in resolved_cities:
                         observations: List[StorePriceObservation] = []
 
-                        if fixed_eans:
+                        if fixed_eans and not use_history:
                             daily_prices = self._price_repo.get_prices_for_basket(
                                 city=city, price_date=resolved_date, eans=fixed_eans
                             )
@@ -230,6 +319,7 @@ class EvaluateBasketEvolutionUseCase:
                                         store_code=dp.store_code,
                                         store_label=label,
                                         price=dp.price,
+                                        price_date=dp.date,
                                     )
                                 )
 
@@ -243,10 +333,13 @@ class EvaluateBasketEvolutionUseCase:
                             observations.extend(slot_obs)
 
                         # Evaluate city
-                        eval_res = BasketEvolutionEvaluator.evaluate_city(
+                        eval_res = history_evals.get(
+                            strip_accents(city.lower())
+                        ) or BasketEvolutionEvaluator.evaluate_city(
                             city=city,
                             basket=spec,
                             observations=observations,
+                            price_date=resolved_date,
                         )
 
                         # Persist evaluation
@@ -257,6 +350,7 @@ class EvaluateBasketEvolutionUseCase:
                             region=region,
                             composition_hash=spec.composition_hash,
                             evaluation=eval_res,
+                            price_method=price_method,
                         )
 
                         basket_evals.append(eval_res)
@@ -323,12 +417,19 @@ class EvaluateBasketEvolutionUseCase:
         since: Optional[date] = None,
         until: Optional[date] = None,
         only_missing_baskets: bool = False,
+        only_new_dates: bool = False,
+        include_new_baskets: bool = True,
     ) -> BackfillExecutionResult:
         """Backfills historical evaluations for benchmark baskets into evolution.sqlite.
 
-        Reads all available daily snapshots from ``chubut_history.duckdb`` plus any
-        newer tail date in ``public.sqlite`` (when ``public_session`` is supplied),
-        writing idempotently via ``replace_city_evaluation``.
+        Reads the daily snapshots in ``chubut_history.duckdb`` (or the latest one in
+        ``public.sqlite`` when there is no history), writing idempotently via
+        ``replace_city_evaluation``.
+
+        ``only_new_dates`` is the daily update: every date after each basket's last
+        evaluated one, however many days were missed, plus a refresh of recent days
+        (see ``_first_date_to_update``). Baskets never evaluated before get their full
+        history, or just the latest date when ``include_new_baskets`` is False.
         """
         specs, load_errors = self._load_specs(baskets_dir, basket_specs)
         if basket_key_filter:
@@ -356,7 +457,33 @@ class EvaluateBasketEvolutionUseCase:
             )
 
         baskets_skipped = 0
-        if only_missing_baskets:
+        since_by_basket: Dict[str, Optional[date]] = {}
+        if only_new_dates:
+            latest_history = (
+                history_reader.get_coverage_status().latest_date
+                if history_reader.is_available
+                else self._price_repo.get_latest_price_date()
+            )
+            last_dates = {
+                b.basket_key: b.last_date for b in self._evolution_repo.list_baskets()
+            }
+            pending_specs = []
+            for s in specs:
+                last_date = last_dates.get(s.key)
+                if latest_history is None or (
+                    last_date is not None and last_date >= latest_history
+                ):
+                    baskets_skipped += 1
+                    continue
+                if last_date is not None:
+                    since_by_basket[s.key] = self._first_date_to_update(
+                        s.key, last_date
+                    )
+                elif not include_new_baskets:
+                    since_by_basket[s.key] = latest_history
+                pending_specs.append(s)
+            specs = pending_specs
+        elif only_missing_baskets:
             already_tracked = {
                 b.basket_key
                 for b in self._evolution_repo.list_baskets()
@@ -405,15 +532,14 @@ class EvaluateBasketEvolutionUseCase:
         try:
             for spec in specs:
                 try:
-                    analysis = history_reader.evaluate_basket_across_history(
+                    analysis, price_method = self._analyze_history(
                         spec,
+                        history_reader=history_reader,
                         slots=resolved_slots,
                         region=region,
                         cities=cities,
-                        since=since,
+                        since=since_by_basket.get(spec.key, since),
                         until=until,
-                        pricing_mode="list",
-                        public_session=self._public_session,
                     )
                     basket_id = self._evolution_repo.upsert_basket(spec)
                     for (price_date, _city_name), eval_res in sorted(
@@ -426,6 +552,7 @@ class EvaluateBasketEvolutionUseCase:
                             region=region,
                             composition_hash=spec.composition_hash,
                             evaluation=eval_res,
+                            price_method=price_method,
                         )
                         evaluations_count += 1
                         all_dates.add(price_date)

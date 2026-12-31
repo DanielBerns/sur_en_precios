@@ -12,6 +12,7 @@ import re
 import statistics
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Dict, List, Literal, Optional, Sequence, Tuple
 
@@ -91,6 +92,7 @@ class SlotPriceCandidate:
     price: int
     unit_price: Optional[float]
     pkg_base_amount: Optional[float]
+    price_date: Optional[date] = None
 
 
 def package_to_base_amount(
@@ -266,7 +268,9 @@ def resolve_slot_line_observations(
     policy = (selection_policy or "cheapest_unit_price").strip().lower()
     slot_key = f"slot:{slot.slot_id}"
 
-    by_store: Dict[str, List[Tuple[float, str, str]]] = defaultdict(list)
+    by_store: Dict[str, List[Tuple[float, str, str, Optional[date]]]] = defaultdict(
+        list
+    )
     for cand in candidates:
         if cand.price <= 0:
             continue
@@ -278,7 +282,9 @@ def resolve_slot_line_observations(
                 continue
         if not (slot.min_unit_price_ars <= u_price <= slot.max_unit_price_ars):
             continue
-        by_store[cand.store_code].append((float(u_price), cand.ean, cand.store_label))
+        by_store[cand.store_code].append(
+            (float(u_price), cand.ean, cand.store_label, cand.price_date)
+        )
 
     observations: List[StorePriceObservation] = []
     winning_eans: Dict[str, str] = {}
@@ -288,20 +294,22 @@ def resolve_slot_line_observations(
         chosen_uprice: float
         chosen_ean: str
         store_label = offers[0][2]
+        chosen_date: Optional[date]
 
         if policy == "leader_fallback" and slot.leader_ean:
             leader_hit = next((o for o in offers if o[1] == slot.leader_ean), None)
             if leader_hit is not None:
-                chosen_uprice, chosen_ean, store_label = leader_hit
+                chosen_uprice, chosen_ean, store_label, chosen_date = leader_hit
             else:
-                chosen_uprice, chosen_ean, store_label = offers[0]
+                chosen_uprice, chosen_ean, store_label, chosen_date = offers[0]
         elif policy == "median_unit_price":
             chosen_uprice = float(statistics.median(o[0] for o in offers))
             mid_offer = min(offers, key=lambda o: (abs(o[0] - chosen_uprice), o[1]))
             chosen_ean = mid_offer[1]
             store_label = mid_offer[2]
+            chosen_date = mid_offer[3]
         else:  # cheapest_unit_price
-            chosen_uprice, chosen_ean, store_label = offers[0]
+            chosen_uprice, chosen_ean, store_label, chosen_date = offers[0]
 
         line_price = round(chosen_uprice * qty)
         if line_price <= 0:
@@ -312,6 +320,7 @@ def resolve_slot_line_observations(
                 store_code=store_code,
                 store_label=store_label,
                 price=line_price,
+                price_date=chosen_date,
             )
         )
         winning_eans[store_code] = chosen_ean

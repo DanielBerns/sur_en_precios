@@ -65,7 +65,7 @@ def run_basket_evolution(
     cities: Optional[List[str]] = None,
     baskets_dir_override: Optional[Path] = None,
 ) -> EvolutionExecutionResult:
-    """Executes the daily evaluation of benchmark baskets against public.sqlite.
+    """Evaluates benchmark baskets on one date (by default, the latest available).
 
     Idempotently records min, reference, max, and store totals into evolution.sqlite.
     """
@@ -107,6 +107,7 @@ def run_basket_evolution(
             target_date=target_date,
             cities=cities,
             baskets_dir=baskets_dir,
+            history_reader=LocalHistoryReader(config.history_dir),
         )
 
 
@@ -119,8 +120,14 @@ def backfill_basket_evolution(
     since: Optional[date] = None,
     until: Optional[date] = None,
     only_missing_baskets: bool = False,
+    only_new_dates: bool = False,
+    include_new_baskets: bool = True,
 ) -> BackfillExecutionResult:
-    """Backfills benchmark baskets in evolution.sqlite from chubut_history.duckdb + public.sqlite."""
+    """Backfills benchmark baskets in evolution.sqlite from chubut_history.duckdb.
+
+    ``only_new_dates`` limits it to what the daily update needs: every date not yet
+    evaluated since each basket's last one, plus the refresh of recent days.
+    """
     evolution_db_path = config.get_evolution_db_path()
     upgrade_evolution_schema(evolution_db_path)
 
@@ -158,6 +165,8 @@ def backfill_basket_evolution(
                 since=since,
                 until=until,
                 only_missing_baskets=only_missing_baskets,
+                only_new_dates=only_new_dates,
+                include_new_baskets=include_new_baskets,
             )
 
     with Session(evolution_engine) as evo_session:
@@ -179,6 +188,8 @@ def backfill_basket_evolution(
                 since=since,
                 until=until,
                 only_missing_baskets=only_missing_baskets,
+                only_new_dates=only_new_dates,
+                include_new_baskets=include_new_baskets,
             )
 
 
@@ -515,12 +526,12 @@ def main() -> None:
     mode_group.add_argument(
         "--evaluate",
         action="store_true",
-        help="Evalúa las canastas descargadas contra el catálogo más reciente de public.sqlite",
+        help="Evalúa las canastas en una fecha (por defecto, la más reciente disponible)",
     )
     mode_group.add_argument(
         "--backfill-history",
         action="store_true",
-        help="Reconstruye el histórico completo en evolution.sqlite desde chubut_history.duckdb + public.sqlite",
+        help="Reconstruye el histórico completo en evolution.sqlite desde chubut_history.duckdb",
     )
     mode_group.add_argument(
         "--report",

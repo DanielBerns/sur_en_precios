@@ -114,7 +114,10 @@ def login():
             user_repo = get_user_repository(u_session)
             user = user_repo.get_user_by_username(username)
 
-            if user and AuthService.verify_password(password, user.password_hash):
+            password_ok = user is not None and AuthService.verify_password(
+                password, user.password_hash
+            )
+            if user and password_ok and user.is_active:
                 session.clear()
                 session["user_id"] = user.id
                 session["username"] = user.username
@@ -132,7 +135,8 @@ def login():
                 return redirect(url_for("baskets.baskets"))
 
             # Timing-attack mitigation
-            AuthService.dummy_verify()
+            if user is None:
+                AuthService.dummy_verify()
             flash(_("Nombre de usuario o contraseña incorrectos."), "error")
 
     return render_template("auth/login.html", username="", next_url=next_url)

@@ -169,6 +169,8 @@ scraper:
   sepa_url: "https://datos.produccion.gob.ar/dataset/sepa-precios"
   raw_storage_dir: "data/raw"
   timeout_seconds: 120
+  max_attempts: 4             # Portal attempts before giving up
+  retry_wait_seconds: 30      # Doubles after each failed attempt
 
 logging:
   level: "INFO"
@@ -254,12 +256,14 @@ When `sur_en_precios.tools.run_daily_update` runs, it executes five specialized 
    - **Single-Pass Streaming Cutover (`POST /api/admin/sync/finish/<upload_id>`)**: Stream-decompresses chunks while unlinking each `.part` file on EOF (eliminating temporary archive peak overhead), verifies both compressed and uncompressed SHA-256 digests, runs lock-free read-only `PRAGMA integrity_check` (`mode=ro&immutable=1`), atomically renames the candidate into `public_<slot>.sqlite`, and atomically flips `catalog_state.json`. All uWSGI workers automatically rebind to the new slot on their next request without server reload.
 
 5. **Regional Basket Price Evolution (`run_basket_evolution`)**:
-   - Evaluates all benchmark shopping baskets downloaded from PythonAnywhere (or placed in `data/baskets/*.yaml`) against the freshly updated `public.sqlite`.
+   - Evaluates all benchmark shopping baskets downloaded from PythonAnywhere (or placed in `data/baskets/*.yaml`) against the local price history (`data/history`), or against `public.sqlite` if there is no history.
    - Computes for every regional city:
      - **Minimum Total** (multi-store optimal basket).
      - **Reference Total** (geometric mean reference prices).
      - **Maximum Total** (multi-store highest prices).
      - **Best & Worst Single-Store Totals** (cheapest and most expensive single supermarkets carrying 100% of the basket).
+   - **Price method**: each store's latest price from the last 7 days, without outliers. Cities with no matches are recorded with an empty total. Daily updates and backfills share this method, and each row stores its `price_method`, how many prices it used and how many were carried forward from earlier days.
+   - Each daily run evaluates every date missed since the last one, and refreshes the last 10 days because some outliers are only recognizable once later prices arrive. Rows without a recorded `price_method` are only replaced by an explicit `--backfill-history`.
    - Records the evaluation into `evolution.sqlite` with idempotent upsert, preserving full time-series history for inflation and inter-city price gap analysis.
 
 ---
@@ -328,6 +332,8 @@ Run this in Python to create a secure 64-character token:
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(64))"
 ```
+
+The default `api_token` is published in this repository, so the web server rejects it: both sides need your own.
 
 #### 2. On the UNPSJB Server (`~/Info/sur_en_precios/config.yaml`)
 Set the target region (`AR-U` for Chubut), enable `sync_to_web`, and configure the target server and credentials:
@@ -419,7 +425,7 @@ Standalone dashboard monitoring ETL job execution status, file sizes, and errors
 uv run python -m sur_en_precios.web.control_app.app
 ```
 Open browser at: `http://localhost:5001`  
-*(Default Credentials: `admin` / `sur_precios_2026`)*
+Set `CONTROL_PASSWORD` (and optionally `CONTROL_USERNAME`, default `admin`) before launching. Without a password, a random one is printed for that run.
 
 ### 4. Deploying to PythonAnywhere (Virtualenv & `pip`)
 
@@ -451,6 +457,8 @@ from sur_en_precios.web.public_app.app import create_app
 application = create_app()
 ```
 
+3. **Session signing key**: set a private `SECRET_KEY` environment variable before the import above (generate one with `python -c "import secrets; print(secrets.token_urlsafe(64))"`). If it is missing, the application generates one and keeps it in `<workdir>/data/secret_key`, readable only by its owner. Never commit either.
+
 ---
 
 ## 🛠️ CLI Tools Reference
@@ -463,7 +471,7 @@ application = create_app()
 | **Basket Evolution** | `sur_en_precios.tools.run_basket_evolution` | Evaluates basket min/ref/max prices daily & analyzes inter-city price trends. | `--evaluate`, `--report`, `--list`, `--export`, `--basket`, `--city` |
 | **Sync Client** | `sur_en_precios.tools.sync_client` | Streams `public.sqlite` to the inactive Red/Green slot or triggers rollback. | `--workdir`, `--rollback` |
 | **Run Harvest** | `sur_en_precios.tools.run_harvest` | Scrapes remote SEPA web portal and downloads archives. | `--workdir`, `--force` |
-| **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--region`, `--date`, `--workdir` |
+| **Run ETL** | `sur_en_precios.tools.run_etl` | Processes raw CSV files into regional `public.sqlite`. | `--workdir` (region and date come from `config.yaml`) |
 | **Archive / Restore Raw** | `sur_en_precios.tools.archive_raw` | Archives raw SEPA dates older than a cutoff to per-day `.tar.gz` + `.sha256` bundles and restores them on demand. | `archive`, `restore`, `list`, `verify`, `--before`, `--older-than-days`, `--date`, `--from`, `--to`, `--dry-run` |
 | **Log Analyzer** | `sur_en_precios.tools.log_analyzer` | Queries and filters structured JSON execution logs. | `--summary`, `--level`, `--search`, `--tail` |
 | **MCP Server** | `sur_en_precios.mcp.server` (`sur-en-precios-mcp`) | Runs the local read-only `stdio` Model Context Protocol server for AI assistants. | `--workdir` |

@@ -131,6 +131,18 @@ class BasketCitySummaryModel(EvolutionBase):
     dispersion_pct: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     store_dispersion_pct: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
 
+    # How prices were selected (NULL in rows written before it was recorded). Deferred
+    # so read-only consumers keep working on a database not yet migrated to 0003.
+    price_method: Mapped[Optional[str]] = mapped_column(
+        String(16), nullable=True, deferred=True
+    )
+    prices_count: Mapped[Optional[int]] = mapped_column(
+        Integer, nullable=True, deferred=True
+    )
+    carried_prices_count: Mapped[Optional[int]] = mapped_column(
+        Integer, nullable=True, deferred=True
+    )
+
     evaluated_at: Mapped[dt.datetime] = mapped_column(
         DateTime, default=_utcnow, nullable=False
     )

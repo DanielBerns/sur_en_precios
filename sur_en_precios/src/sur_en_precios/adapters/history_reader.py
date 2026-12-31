@@ -10,7 +10,7 @@ import logging
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Sequence, Tuple
 
@@ -592,8 +592,19 @@ class LocalHistoryReader:
         until: Optional[date] = None,
         pricing_mode: Literal["list", "promo"] = "list",
         public_session: Optional[Session] = None,
+        carry_forward_days: int = 0,
+        include_unpriced_cities: bool = False,
     ) -> HistoryBasketAnalysis:
-        """Evaluates any fixed-EAN or hybrid EAN+slot basket across all local historical dates."""
+        """Evaluates any fixed-EAN or hybrid EAN+slot basket across all local historical dates.
+
+        Outliers are always excluded (``v_clean_prices``). With
+        ``carry_forward_days`` > 0, a store that has no clean price for an article
+        on a given day uses its latest clean price from up to that many days
+        earlier. ``include_unpriced_cities`` also evaluates, on every date, the
+        cities where nothing in the basket was priced.
+        """
+        if carry_forward_days < 0:
+            raise ValueError("carry_forward_days cannot be negative")
         requested_cities: List[str] = []
         if cities:
             requested_cities.extend(c.strip() for c in cities if c and c.strip())
@@ -658,11 +669,37 @@ class LocalHistoryReader:
                     for pf_dt, pf_city in con.execute(pf_sql, pf_params).fetchall():
                         partial_feed_keys.add((_to_date(pf_dt), str(pf_city)))
 
-                    # Fetch all price observations in one vectorized DuckDB query
+                    # Fetch all price observations in one vectorized DuckDB query.
+                    # Each price applies from its own date until the store's next price
+                    # for the article, and at most ``carry_forward_days`` after it.
                     ean_list = sorted(all_eans)
                     placeholders = ",".join(["?"] * len(ean_list))
+                    window_sql = ""
+                    window_params: List[Any] = []
+                    if since:
+                        window_sql += " AND price_date >= ?"
+                        window_params.append(since - timedelta(days=carry_forward_days))
+                    if until:
+                        window_sql += " AND price_date <= ?"
+                        window_params.append(until)
                     sql = f"""
+                        WITH eval_dates AS (
+                            SELECT DISTINCT price_date AS eval_date
+                            FROM v_clean_prices
+                            WHERE price_list_int > 0{window_sql}
+                        ),
+                        priced AS (
+                            SELECT
+                                *,
+                                LEAD(price_date) OVER (
+                                    PARTITION BY store_code, ean ORDER BY price_date
+                                ) AS next_date
+                            FROM v_clean_prices
+                            WHERE price_list_int > 0
+                              AND ean IN ({placeholders}){window_sql}
+                        )
                         SELECT
+                            d.eval_date,
                             p.price_date,
                             p.city,
                             p.store_code,
@@ -672,22 +709,22 @@ class LocalHistoryReader:
                             p.price_list_int,
                             CAST(ROUND(p.promo1_price) AS INTEGER) AS promo1_int,
                             p.unit_price_list
-                        FROM v_clean_prices p
+                        FROM priced p
+                        JOIN eval_dates d
+                          ON d.eval_date >= p.price_date
+                         AND d.eval_date <= p.price_date + {int(carry_forward_days)}
+                         AND (p.next_date IS NULL OR d.eval_date < p.next_date)
                         LEFT JOIN v_stores s ON s.store_code = p.store_code
-                        WHERE p.price_list_int > 0
-                          AND p.ean IN ({placeholders})
+                        WHERE TRUE
                     """
-                    params: List[Any] = list(ean_list)
+                    params: List[Any] = [*window_params, *ean_list, *window_params]
                     if resolved_duck_cities:
                         c_ph = ",".join(["?"] * len(resolved_duck_cities))
                         sql += f" AND LOWER(p.city) IN ({c_ph})"
                         params.extend(resolved_duck_cities)
                     if since:
-                        sql += " AND p.price_date >= ?"
+                        sql += " AND d.eval_date >= ?"
                         params.append(since)
-                    if until:
-                        sql += " AND p.price_date <= ?"
-                        params.append(until)
 
                     # Partition rows by (price_date, city)
                     fixed_obs_by_dc: Dict[
@@ -699,6 +736,7 @@ class LocalHistoryReader:
                     dc_keys: set[Tuple[date, str]] = set()
 
                     for (
+                        r_eval_dt,
                         r_dt,
                         r_city,
                         r_sc,
@@ -709,7 +747,8 @@ class LocalHistoryReader:
                         promo1_int,
                         uprice_list,
                     ) in con.execute(sql, params).fetchall():
-                        d = _to_date(r_dt)
+                        d = _to_date(r_eval_dt)
+                        observed_on = _to_date(r_dt)
                         city_str = str(r_city)
                         seen_cities.add(city_str)
                         dc_keys.add((d, city_str))
@@ -738,6 +777,7 @@ class LocalHistoryReader:
                                     store_code=str(r_sc),
                                     store_label=label,
                                     price=eff_price,
+                                    price_date=observed_on,
                                 )
                             )
                         for sid in ean_to_slots.get(ean_str, ()):
@@ -749,8 +789,39 @@ class LocalHistoryReader:
                                     price=eff_price,
                                     unit_price=eff_uprice,
                                     pkg_base_amount=ean_base_amt.get(ean_str),
+                                    price_date=observed_on,
                                 )
                             )
+
+                    if include_unpriced_cities:
+                        dates_sql = (
+                            "SELECT DISTINCT price_date FROM v_clean_prices "
+                            "WHERE price_list_int > 0"
+                        )
+                        dates_params: List[Any] = []
+                        if since:
+                            dates_sql += " AND price_date >= ?"
+                            dates_params.append(since)
+                        if until:
+                            dates_sql += " AND price_date <= ?"
+                            dates_params.append(until)
+                        eval_dates = [
+                            _to_date(r[0])
+                            for r in con.execute(dates_sql, dates_params).fetchall()
+                        ]
+                        display_names = {
+                            str(r[0]).strip().lower(): str(r[0])
+                            for r in con.execute(
+                                "SELECT DISTINCT city FROM v_stores "
+                                "WHERE city IS NOT NULL AND city != ''"
+                            ).fetchall()
+                        }
+                        dc_keys.update(
+                            (d, display_names[c])
+                            for d in eval_dates
+                            for c in (resolved_duck_cities or display_names)
+                            if c in display_names
+                        )
 
                     for d, city_str in sorted(dc_keys):
                         obs: List[StorePriceObservation] = list(
@@ -774,6 +845,7 @@ class LocalHistoryReader:
                                 city=city_str,
                                 basket=spec,
                                 observations=obs,
+                                price_date=d,
                             )
                         )
                     source_notes.append(
@@ -866,13 +938,14 @@ class LocalHistoryReader:
                             if k not in dedup_tail or dt_v > dedup_tail[k][0]:
                                 lbl = f"{r_ch or ''} {r_br or ''}".strip() or str(r_sc)
                                 dedup_tail[k] = (dt_v, int(r_p), lbl)
-                        for (r_ean, r_sc), (_, r_p, lbl) in dedup_tail.items():
+                        for (r_ean, r_sc), (dt_v, r_p, lbl) in dedup_tail.items():
                             obs_tail.append(
                                 StorePriceObservation(
                                     ean=r_ean,
                                     store_code=r_sc,
                                     store_label=lbl,
                                     price=r_p,
+                                    price_date=dt_v,
                                 )
                             )
                     if slot_resolver is not None and spec.slot_items:
@@ -883,12 +956,13 @@ class LocalHistoryReader:
                             matched_articles_cache=matched_cache,
                         )
                         obs_tail.extend(s_obs)
-                    if obs_tail:
+                    if obs_tail or include_unpriced_cities:
                         daily_evals[(latest_pub_date, c_name)] = (
                             BasketEvolutionEvaluator.evaluate_city(
                                 city=c_name,
                                 basket=spec,
                                 observations=obs_tail,
+                                price_date=latest_pub_date,
                             )
                         )
                 source_notes.append(
@@ -920,6 +994,8 @@ class LocalHistoryReader:
                 worst_store_total=ev.worst_store_total,
                 dispersion_pct=ev.dispersion_pct,
                 store_dispersion_pct=ev.store_dispersion_pct,
+                prices_count=ev.prices_count,
+                carried_prices_count=ev.carried_prices_count,
             )
             summaries_by_city[c_name].append(rec)
             all_summaries.append(rec)

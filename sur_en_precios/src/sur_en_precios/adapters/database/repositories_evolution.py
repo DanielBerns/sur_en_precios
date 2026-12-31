@@ -7,8 +7,8 @@ import logging
 from datetime import date
 from typing import List, Optional
 
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy import func, inspect, select
+from sqlalchemy.orm import Session, undefer
 
 from sur_en_precios.adapters.database.repositories import _sql_unaccent_lower
 from sur_en_precios.domain.cleaner.text_utils import strip_accents
@@ -120,6 +120,7 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
         region: str,
         composition_hash: str,
         evaluation: CityBasketEvaluation,
+        price_method: Optional[str] = None,
     ) -> None:
         existing = self._session.scalars(
             select(BasketCitySummaryModel).where(
@@ -154,6 +155,9 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
             worst_store_total=evaluation.worst_store_total,
             dispersion_pct=evaluation.dispersion_pct,
             store_dispersion_pct=evaluation.store_dispersion_pct,
+            price_method=price_method,
+            prices_count=evaluation.prices_count,
+            carried_prices_count=evaluation.carried_prices_count,
             evaluated_at=_utcnow(),
             items=[
                 BasketCityItemModel(
@@ -183,6 +187,13 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
         self._session.rollback()
 
     # -- reads --------------------------------------------------------------
+
+    def _has_price_method_columns(self) -> bool:
+        """False on a database not yet migrated to 0003 (opened read-only)."""
+        columns = inspect(self._session.connection()).get_columns(
+            BasketCitySummaryModel.__tablename__
+        )
+        return any(col["name"] == "price_method" for col in columns)
 
     def list_baskets(self) -> List[TrackedBasketInfo]:
         stats = (
@@ -232,6 +243,13 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
             TrackedBasketModel,
             BasketCitySummaryModel.basket_id == TrackedBasketModel.id,
         )
+        has_method = self._has_price_method_columns()
+        if has_method:
+            stmt = stmt.options(
+                undefer(BasketCitySummaryModel.price_method),
+                undefer(BasketCitySummaryModel.prices_count),
+                undefer(BasketCitySummaryModel.carried_prices_count),
+            )
         if basket_key:
             stmt = stmt.where(TrackedBasketModel.basket_key == basket_key)
         if city:
@@ -270,6 +288,9 @@ class SqlAlchemyEvolutionRepository(EvolutionRepositoryPort):
                 worst_store_total=s.worst_store_total,
                 dispersion_pct=s.dispersion_pct,
                 store_dispersion_pct=s.store_dispersion_pct,
+                price_method=s.price_method if has_method else None,
+                prices_count=s.prices_count if has_method else None,
+                carried_prices_count=s.carried_prices_count if has_method else None,
             )
             for s, b in self._session.execute(stmt).all()
         ]

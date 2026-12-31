@@ -3,6 +3,7 @@ import io
 from datetime import date
 from pathlib import Path
 
+import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
@@ -19,7 +20,8 @@ from sur_en_precios.web.control_app.app import create_control_app
 from sur_en_precios.web.public_app.app import create_public_app
 
 
-def test_control_app_endpoints(tmp_path: Path) -> None:
+def test_control_app_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CONTROL_PASSWORD", "clave-de-prueba")
     workdir = tmp_path / "control_workdir"
     app = create_control_app(workdir=workdir)
     client = app.test_client()
@@ -29,15 +31,22 @@ def test_control_app_endpoints(tmp_path: Path) -> None:
     assert res.status_code == 401
 
     # Authorized access -> 200
-    credentials = base64.b64encode(b"admin:sur_precios_2026").decode("utf-8")
+    credentials = base64.b64encode(b"admin:clave-de-prueba").decode("utf-8")
     headers = {"Authorization": f"Basic {credentials}"}
     res_auth = client.get("/", headers=headers)
     assert res_auth.status_code == 200
     assert "Panel de Control" in res_auth.get_data(as_text=True)
 
+    # The former published password no longer works
+    old = base64.b64encode(b"admin:sur_precios_2026").decode("utf-8")
+    res_old = client.get("/", headers={"Authorization": f"Basic {old}"})
+    assert res_old.status_code == 401
+
     # Log API endpoint
+    assert client.post("/api/logs/scraper", json={}).status_code == 401
     post_res = client.post(
         "/api/logs/scraper",
+        headers=headers,
         json={
             "job_name": "test_harvester",
             "status": "SUCCESS",

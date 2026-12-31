@@ -4,7 +4,7 @@ import logging
 import os
 from pathlib import Path
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, render_template, request, session
 from flask_babel import Babel
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -22,12 +22,15 @@ from sur_en_precios.web.public_app.blueprints import (
 )
 from sur_en_precios.web.public_app.database import (
     ensure_public_session_factory,
+    get_user_repository,
+    get_user_session,
     init_user_db,
 )
 from sur_en_precios.web.public_app.maintenance import is_maintenance_mode
 from sur_en_precios.web.public_app.security import (
     generate_csrf_token,
     get_current_user,
+    resolve_secret_key,
     validate_csrf,
 )
 
@@ -80,9 +83,7 @@ def create_public_app(workdir: Path | None = None) -> Flask:
     )
 
     # Production-ready session hardening
-    app.secret_key = os.environ.get(
-        "SECRET_KEY", "sur_precios_public_secret_key_production_2026"
-    )
+    app.secret_key = resolve_secret_key(config.data_dir)
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     if os.environ.get("FLASK_ENV") == "production" or os.environ.get(
@@ -120,6 +121,17 @@ def create_public_app(workdir: Path | None = None) -> Flask:
                 503,
                 {"Retry-After": "300"},
             )
+
+    @app.before_request
+    def end_deactivated_sessions() -> None:
+        """Logs out users whose account was deactivated after they signed in."""
+        user_id = session.get("user_id")
+        if user_id is None or request.path.startswith("/static"):
+            return
+        with get_user_session() as u_session:
+            user = get_user_repository(u_session).get_user_by_id(int(user_id))
+            if user is not None and not user.is_active:
+                session.clear()
 
     @app.before_request
     def enforce_csrf_protection():

@@ -6,6 +6,8 @@ import base64
 import re
 from pathlib import Path
 
+import pytest
+
 from sur_en_precios.tools.create_admin import create_admin_user
 from sur_en_precios.web.control_app.app import create_control_app
 from sur_en_precios.web.public_app import create_public_app
@@ -186,7 +188,10 @@ def test_rendered_public_pages_link_style_css_with_no_inline_css(
         clear_maintenance_mode(config)
 
 
-def test_control_app_links_shared_style_css_without_inline_css(tmp_path: Path) -> None:
+def test_control_app_links_shared_style_css_without_inline_css(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("CONTROL_PASSWORD", "clave-de-prueba")
     """Control app dashboard also serves and links the single style.css without inline CSS."""
     workdir = tmp_path / "control_css_workdir"
     app = create_control_app(workdir=workdir)
@@ -196,7 +201,7 @@ def test_control_app_links_shared_style_css_without_inline_css(tmp_path: Path) -
     assert res_css.status_code == 200
     assert "text/css" in res_css.content_type
 
-    credentials = base64.b64encode(b"admin:sur_precios_2026").decode("utf-8")
+    credentials = base64.b64encode(b"admin:clave-de-prueba").decode("utf-8")
     res_dash = client.get("/", headers={"Authorization": f"Basic {credentials}"})
     assert res_dash.status_code == 200
     html = res_dash.get_data(as_text=True)

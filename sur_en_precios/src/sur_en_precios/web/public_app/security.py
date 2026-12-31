@@ -1,11 +1,54 @@
 """Security utilities, decorators, and CSRF protection for public_app."""
 
+import logging
+import os
 import secrets
+import tempfile
 from functools import wraps
+from pathlib import Path
 from typing import Any, Callable
 
 from flask import abort, current_app, flash, redirect, request, session, url_for
 from flask_babel import gettext as _
+
+from sur_en_precios.config import DEFAULT_SYNC_TOKEN
+
+logger = logging.getLogger("sur_en_precios.public_app.security")
+
+# Former fallback key. It is public in the repository, so it is never accepted.
+_PUBLISHED_SECRET_KEY = "sur_precios_public_secret_key_production_2026"
+
+
+def resolve_secret_key(data_dir: Path) -> str:
+    """Returns the session signing key: ``SECRET_KEY``, or one kept in ``data_dir``.
+
+    Without a usable ``SECRET_KEY`` a random key is generated once and stored
+    readable only by its owner, so every worker and restart shares it.
+    """
+    env_key = os.environ.get("SECRET_KEY", "").strip()
+    if env_key and env_key != _PUBLISHED_SECRET_KEY:
+        return env_key
+    if env_key:
+        logger.warning("SECRET_KEY is the published default; ignoring it.")
+
+    key_path = data_dir / "secret_key"
+    if not key_path.exists():
+        # mkstemp creates the file with mode 0600. Linking it into place is atomic
+        # and keeps the first key if several workers start at once.
+        fd, tmp_name = tempfile.mkstemp(dir=data_dir, prefix=".secret_key_")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(secrets.token_urlsafe(64))
+            os.link(tmp_name, key_path)
+            logger.info("Generated a session signing key at %s", key_path)
+        except FileExistsError:
+            pass
+        finally:
+            os.unlink(tmp_name)
+    key = key_path.read_text(encoding="utf-8").strip()
+    if not key:
+        raise RuntimeError(f"The session signing key file is empty: {key_path}")
+    return key
 
 
 class CurrentUser:
@@ -133,6 +176,9 @@ def sync_api_required(f: Callable) -> Callable:
             abort(500, description="Error de configuración del servidor.")
 
         expected_token = config.get_sync_settings().api_token
+        if expected_token == DEFAULT_SYNC_TOKEN:
+            logger.error("sync.api_token is the published default; rejecting sync.")
+            abort(403, description="Configure un sync.api_token propio en el servidor.")
         if not expected_token or not secrets.compare_digest(
             submitted_token, expected_token
         ):

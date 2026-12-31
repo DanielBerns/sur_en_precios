@@ -1,3 +1,5 @@
+import os
+import secrets
 from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
@@ -82,11 +84,6 @@ CONTROL_HTML_TEMPLATE = """
 """
 
 
-def check_auth(username: str, password: str) -> bool:
-    """Simple Basic Auth validator for few control users."""
-    return username == "admin" and password == "sur_precios_2026"
-
-
 def authenticate() -> Response:
     """Sends 401 response prompting for Basic Auth."""
     return Response(
@@ -96,19 +93,37 @@ def authenticate() -> Response:
     )
 
 
-def requires_auth(f):
-    @wraps(f)
-    def decorated(*args, **kwargs):
-        auth = request.authorization
-        if not auth or not check_auth(auth.username, auth.password):
-            return authenticate()
-        return f(*args, **kwargs)
-
-    return decorated
-
-
 def create_control_app(workdir: Path | None = None) -> Flask:
-    """Factory creating Flask control application."""
+    """Factory creating Flask control application.
+
+    Credentials come from ``CONTROL_USERNAME`` (default ``admin``) and
+    ``CONTROL_PASSWORD``. Without a password, a random one is printed at startup.
+    """
+    username = os.environ.get("CONTROL_USERNAME", "").strip() or "admin"
+    password = os.environ.get("CONTROL_PASSWORD", "")
+    if not password:
+        password = secrets.token_urlsafe(16)
+        print(
+            "CONTROL_PASSWORD no está definida. Acceso para esta ejecución: "
+            f"{username} / {password}"
+        )
+
+    def requires_auth(f):
+        @wraps(f)
+        def decorated(*args, **kwargs):
+            auth = request.authorization
+            user_ok = secrets.compare_digest(
+                ((auth and auth.username) or "").encode(), username.encode()
+            )
+            password_ok = secrets.compare_digest(
+                ((auth and auth.password) or "").encode(), password.encode()
+            )
+            if not (user_ok and password_ok):
+                return authenticate()
+            return f(*args, **kwargs)
+
+        return decorated
+
     config = read_config(workdir_override=workdir, should_create_override=True)
     db_path = config.get_control_db_path()
 
@@ -127,6 +142,7 @@ def create_control_app(workdir: Path | None = None) -> Flask:
             return render_template_string(CONTROL_HTML_TEMPLATE, logs=logs)
 
     @app.route("/api/logs/scraper", methods=["POST"])
+    @requires_auth
     def log_scraper_run():
         data = request.get_json() or {}
         with Session(engine) as session:
@@ -146,4 +162,4 @@ def create_control_app(workdir: Path | None = None) -> Flask:
 
 if __name__ == "__main__":
     control_app = create_control_app()
-    control_app.run(port=5001, debug=True)
+    control_app.run(port=5001)

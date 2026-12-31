@@ -81,6 +81,7 @@ class EvolutionRepositoryPort(ABC):
         region: str,
         composition_hash: str,
         evaluation: CityBasketEvaluation,
+        price_method: Optional[str] = None,
     ) -> None:
         """Stores an evaluation, replacing any previous one for the same
         (price_date, basket, city) so re-runs are idempotent."""
