@@ -69,6 +69,26 @@ set +e
 EXIT_CODE=$?
 set -e
 
+PUBLISH_PAGES="${PUBLISH_EVOLUTION_PAGES:-1}"
+PUBLISH_SCRIPT="$(cd -- "${SCRIPT_DIR}/.." && pwd -P)/scripts/publish_evolution_latest.sh"
+EVOLUTION_REPORT="${WORKDIR}/reports/evolution_latest.html"
+
+if (( EXIT_CODE == 0 )) && [[ "${PUBLISH_PAGES}" != "0" && "${PUBLISH_PAGES}" != "false" ]]; then
+    if [[ -x "${PUBLISH_SCRIPT}" && -s "${EVOLUTION_REPORT}" ]]; then
+        echo "[$(date -Is)] PUBLISH: Updating GitHub Pages evolution_latest.html from ${EVOLUTION_REPORT}"
+        set +e
+        "${PUBLISH_SCRIPT}" --source "${EVOLUTION_REPORT}"
+        PUBLISH_EXIT=$?
+        set -e
+        if (( PUBLISH_EXIT != 0 )); then
+            echo "[$(date -Is)] ERROR: publish_evolution_latest.sh failed (exit_code=${PUBLISH_EXIT})" >&2
+            EXIT_CODE=${PUBLISH_EXIT}
+        fi
+    else
+        echo "[$(date -Is)] WARN: Skipping GitHub Pages publish (script=${PUBLISH_SCRIPT}, report=${EVOLUTION_REPORT})" >&2
+    fi
+fi
+
 ELAPSED=$(( $(date +%s) - START_TS ))
 echo "[$(date -Is)] END: exit_code=${EXIT_CODE} duration=${ELAPSED}s"
 exit "${EXIT_CODE}"

@@ -923,8 +923,16 @@ class DuckDbHistoryStore:
             )
         return self._persist_parsed_day(parser, price_date, f"ssh:{ssh_target}")
 
-    def finalize_catalog_and_dq(self) -> Dict[str, int]:
+    def finalize_catalog_and_dq(
+        self,
+        *,
+        memory_limit: str = "2GB",
+        threads: int = 2,
+    ) -> Dict[str, int]:
         """Materializes dimension tables, cross-store & bounce-back DQ anomalies, and DuckDB views."""
+        if threads < 1:
+            raise ValueError(f"threads must be >= 1, got {threads}")
+
         ingested = self.list_ingested_dates()
         if not ingested:
             raise ValueError(f"No daily Parquet partitions found in {self.prices_dir}")
@@ -938,8 +946,18 @@ class DuckDbHistoryStore:
         )
         audit_glob = str(self.audit_dir / "day=*.parquet").replace("'", "''")
 
+        spill_dir = self.history_dir / "chubut_history.duckdb.tmp"
+        spill_dir.mkdir(parents=True, exist_ok=True)
+        spill_esc = str(spill_dir).replace("'", "''")
+        mem_esc = memory_limit.strip().replace("'", "''")
+
         con = duckdb.connect(str(self.duckdb_path))
         try:
+            con.execute(f"SET memory_limit = '{mem_esc}'")
+            con.execute(f"SET threads = {int(threads)}")
+            con.execute("SET preserve_insertion_order = false")
+            con.execute(f"SET temp_directory = '{spill_esc}'")
+
             tier_rows = [
                 (
                     info.city,
@@ -1042,32 +1060,54 @@ class DuckDbHistoryStore:
             )
 
             dq_anomalies_path = self.history_dir / "dq_anomalies.parquet"
-            _atomic_copy_parquet(
-                con,
-                f"""
-                WITH p AS (
-                    SELECT
-                        price_date,
-                        store_code,
-                        city,
-                        chain_name,
-                        ean,
-                        price_list,
-                        dq_flags
-                    FROM read_parquet('{prices_glob}', hive_partitioning=true)
-                ),
-                city_med AS (
-                    SELECT
-                        price_date,
-                        city,
-                        ean,
-                        COUNT(*) AS stores_n,
-                        MEDIAN(price_list) AS med_price
-                    FROM p
-                    GROUP BY price_date, city, ean
-                    HAVING COUNT(*) >= 3
-                ),
-                cross_store AS (
+            con.execute(
+                """
+                CREATE OR REPLACE TEMP TABLE tmp_dq_anomalies (
+                    price_date DATE,
+                    store_code VARCHAR,
+                    city VARCHAR,
+                    chain_name VARCHAR,
+                    ean VARCHAR,
+                    anomaly_flag USMALLINT,
+                    reason VARCHAR,
+                    observed_price DOUBLE,
+                    baseline_price DOUBLE,
+                    ratio DOUBLE
+                )
+                """
+            )
+            # Run each DQ detector sequentially over independent partitions so peak
+            # memory stays bounded on low-RAM hosts without spilling gigabytes to disk.
+            date_batch_size = 15
+            for idx in range(0, len(ingested), date_batch_size):
+                batch_paths = [
+                    str(self.day_price_path(d)).replace("'", "''")
+                    for d in ingested[idx : idx + date_batch_size]
+                ]
+                files_sql = ", ".join(f"'{p}'" for p in batch_paths)
+                con.execute(
+                    f"""
+                    INSERT INTO tmp_dq_anomalies
+                    WITH p AS (
+                        SELECT
+                            price_date,
+                            store_code,
+                            city,
+                            chain_name,
+                            ean,
+                            price_list
+                        FROM read_parquet([{files_sql}])
+                    ),
+                    city_med AS (
+                        SELECT
+                            price_date,
+                            city,
+                            ean,
+                            MEDIAN(price_list) AS med_price
+                        FROM p
+                        GROUP BY price_date, city, ean
+                        HAVING COUNT(*) >= 3
+                    )
                     SELECT
                         p.price_date,
                         p.store_code,
@@ -1086,25 +1126,43 @@ class DuckDbHistoryStore:
                      AND p.ean = cm.ean
                     WHERE cm.med_price > 0
                       AND (p.price_list / cm.med_price > 3.0 OR p.price_list / cm.med_price < 0.333333)
-                ),
-                seq AS (
-                    SELECT
-                        price_date,
-                        store_code,
-                        city,
-                        chain_name,
-                        ean,
-                        price_list,
-                        LAG(price_date) OVER w AS prev_date,
-                        LAG(price_list) OVER w AS prev_price,
-                        LEAD(price_date, 1) OVER w AS next1_date,
-                        LEAD(price_list, 1) OVER w AS next1_price,
-                        LEAD(price_date, 2) OVER w AS next2_date,
-                        LEAD(price_list, 2) OVER w AS next2_price
-                    FROM p
-                    WINDOW w AS (PARTITION BY store_code, ean ORDER BY price_date)
-                ),
-                bounce_back AS (
+                    """
+                )
+
+            stores_esc_early = str(dim_stores_path).replace("'", "''")
+            store_codes = [
+                str(row[0])
+                for row in con.execute(
+                    f"SELECT store_code FROM read_parquet('{stores_esc_early}') ORDER BY city, store_code"
+                ).fetchall()
+            ]
+            store_batch_size = 4
+            for idx in range(0, len(store_codes), store_batch_size):
+                batch_codes = store_codes[idx : idx + store_batch_size]
+                codes_sql = ", ".join(
+                    "'" + code.replace("'", "''") + "'" for code in batch_codes
+                )
+                con.execute(
+                    f"""
+                    INSERT INTO tmp_dq_anomalies
+                    WITH seq AS (
+                        SELECT
+                            price_date,
+                            store_code,
+                            city,
+                            chain_name,
+                            ean,
+                            price_list,
+                            LAG(price_date) OVER w AS prev_date,
+                            LAG(price_list) OVER w AS prev_price,
+                            LEAD(price_date, 1) OVER w AS next1_date,
+                            LEAD(price_list, 1) OVER w AS next1_price,
+                            LEAD(price_date, 2) OVER w AS next2_date,
+                            LEAD(price_list, 2) OVER w AS next2_price
+                        FROM read_parquet('{prices_glob}', hive_partitioning=true)
+                        WHERE store_code IN ({codes_sql})
+                        WINDOW w AS (PARTITION BY store_code, ean ORDER BY price_date)
+                    )
                     SELECT
                         price_date,
                         store_code,
@@ -1133,31 +1191,36 @@ class DuckDbHistoryStore:
                               AND ABS(next2_price - prev_price) / prev_price <= 0.10
                           )
                       )
-                ),
-                promo_err AS (
-                    SELECT
-                        price_date,
-                        store_code,
-                        city,
-                        chain_name,
-                        ean,
-                        dq_flags AS anomaly_flag,
-                        'PROMO_ANOMALY' AS reason,
-                        price_list AS observed_price,
-                        price_list AS baseline_price,
-                        1.0 AS ratio
-                    FROM p
-                    WHERE dq_flags != {DQ_CLEAN}
+                    """
                 )
-                SELECT * FROM cross_store
-                UNION ALL
-                SELECT * FROM bounce_back
-                UNION ALL
-                SELECT * FROM promo_err
+
+            con.execute(
+                f"""
+                INSERT INTO tmp_dq_anomalies
+                SELECT
+                    price_date,
+                    store_code,
+                    city,
+                    chain_name,
+                    ean,
+                    dq_flags AS anomaly_flag,
+                    'PROMO_ANOMALY' AS reason,
+                    price_list AS observed_price,
+                    price_list AS baseline_price,
+                    1.0 AS ratio
+                FROM read_parquet('{prices_glob}', hive_partitioning=true)
+                WHERE dq_flags != {DQ_CLEAN}
+                """
+            )
+            _atomic_copy_parquet(
+                con,
+                """
+                SELECT * FROM tmp_dq_anomalies
                 ORDER BY price_date, city, store_code, ean
                 """,
                 dq_anomalies_path,
             )
+            con.execute("DROP TABLE IF EXISTS tmp_dq_anomalies")
 
             feed_comp_path = self.history_dir / "feed_completeness.parquet"
             _atomic_copy_parquet(
